@@ -5,6 +5,7 @@
     "https://docs.z.ai/guides/overview/pricing"
   ],
   "model_urls": [
+    "https://docs.z.ai/guides/llm/glm-5.4",
     "https://docs.z.ai/guides/overview/overview",
     "https://docs.z.ai/guides/llm/glm-5.3",
     "https://docs.z.ai/guides/vlm/glm-5.3-flash",
@@ -13,8 +14,33 @@
     "https://docs.z.ai/guides/llm/glm-5"
   ],
   "verified_at": "2026-12-01",
-  "notes": "International USD prices. Cached-input storage is free for a limited time, so no cache write price is recorded. GLM-5.4 has a model page but no Model API price yet (Coding Plan only). Web search tool: $0.01 per use.",
+  "notes": "International USD prices. Cached-input storage is free for a limited time, so no cache write price is recorded. Web search tool: $0.01 per use.",
   "models": [
+    {
+      "id": "glm-5.4",
+      "name": "GLM-5.4",
+      "mode": "chat",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "notes": "Available on the GLM Coding Plan only; the pay-as-you-go Model API is not open yet, so no per-token price is published. Add the price when Z.ai lists one."
+    },
     {
       "id": "glm-5.3",
       "name": "GLM-5.3",
