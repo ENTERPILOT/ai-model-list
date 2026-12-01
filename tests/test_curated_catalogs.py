@@ -1,0 +1,202 @@
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from pipeline.curated_catalogs import (
+    catalog_age_days,
+    catalog_canonical_id,
+    catalog_errors,
+    load_curated_catalogs,
+    normalize_curated_catalogs,
+)
+from pipeline.loaders import load_curated_config
+from pipeline.resolve import resolve_registry
+
+CURATED_DIR = Path(__file__).resolve().parents[1] / "registry" / "curated"
+
+
+def _catalog(**overrides):
+    catalog = {
+        "provider": "coreweave",
+        "kind": "reseller",
+        "pricing_urls": ["https://example.com/pricing"],
+        "verified_at": "2026-12-01",
+        "models": [
+            {
+                "id": "openai/gpt-oss-120b",
+                "name": "GPT OSS 120B",
+                "mode": "chat",
+                "context_window": 131000,
+                "capabilities": {"reasoning": True, "vision": False},
+                "modalities": {"input": ["text", "smell"], "output": ["text"]},
+                "prices": {"input_mtok": 0.03, "output_mtok": 0.17, "cache_read_mtok": 0.03},
+            }
+        ],
+    }
+    catalog.update(overrides)
+    return catalog
+
+
+def _resolve(catalogs, extra_evidence=()):
+    evidence = [*extra_evidence, *normalize_curated_catalogs(catalogs)]
+    registry, _ = resolve_registry(evidence, {"providers": {}, "canonical_aliases": {}, "source_policies": {}})
+    return registry
+
+
+def test_canonical_id_defaults_to_the_lowercased_last_path_segment() -> None:
+    assert catalog_canonical_id({"id": "zai-org/GLM-5.3"}) == "glm-5.3"
+    assert catalog_canonical_id({"id": "k3", "canonical": "kimi-k3"}) == "kimi-k3"
+
+
+def test_reseller_catalog_prices_the_provider_model_under_its_api_id() -> None:
+    registry = _resolve([_catalog()])
+
+    provider_model = registry["provider_models"]["coreweave/openai/gpt-oss-120b"]
+    assert provider_model["model_ref"] == "gpt-oss-120b"
+    assert provider_model["context_window"] == 131000
+    assert provider_model["pricing"] == {
+        "currency": "USD",
+        "input_per_mtok": 0.03,
+        "output_per_mtok": 0.17,
+        "cached_input_per_mtok": 0.03,
+    }
+
+
+def test_reseller_catalog_does_not_replace_the_vendors_canonical_price() -> None:
+    vendor = normalize_curated_catalogs(
+        [
+            _catalog(
+                provider="openai",
+                kind="vendor",
+                models=[{"id": "gpt-oss-120b", "mode": "chat", "prices": {"input_mtok": 0.15, "output_mtok": 0.6}}],
+            )
+        ]
+    )
+
+    registry = _resolve([_catalog()], extra_evidence=vendor)
+
+    assert registry["models"]["gpt-oss-120b"]["pricing"]["input_per_mtok"] == 0.15
+    assert registry["provider_models"]["coreweave/openai/gpt-oss-120b"]["pricing"]["input_per_mtok"] == 0.03
+
+
+def test_vendor_catalog_owns_the_canonical_model() -> None:
+    catalog = _catalog(
+        provider="zai",
+        kind="vendor",
+        models=[{"id": "glm-5.3", "name": "GLM-5.3", "mode": "chat", "max_output_tokens": 128000, "prices": {"input_mtok": 1.4, "output_mtok": 4.4}}],
+    )
+
+    registry = _resolve([catalog])
+
+    model = registry["models"]["glm-5.3"]
+    assert model["owned_by"] == "zai"
+    assert model["max_output_tokens"] == 128000
+    assert model["pricing"]["input_per_mtok"] == 1.4
+    assert registry["provider_models"]["zai/glm-5.3"]["model_ref"] == "glm-5.3"
+
+
+def test_catalog_keeps_only_stated_capabilities_and_known_modalities() -> None:
+    record = normalize_curated_catalogs([_catalog()])[0]
+
+    assert record.fields["capabilities"] == {"reasoning": True}
+    assert record.fields["modalities"] == {"input": ["text"], "output": ["text"]}
+    assert "owned_by" not in record.fields or record.fields["owned_by"] != "coreweave"
+
+
+def test_catalog_without_prices_still_describes_the_model() -> None:
+    catalog = _catalog(models=[{"id": "kimi-for-coding", "mode": "chat", "context_window": 262144}])
+
+    registry = _resolve([catalog])
+
+    assert "pricing" not in registry["provider_models"]["coreweave/kimi-for-coding"]
+    assert registry["provider_models"]["coreweave/kimi-for-coding"]["context_window"] == 262144
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"kind": "aggregator"}, "kind must be"),
+        ({"pricing_urls": []}, "pricing_urls"),
+        ({"verified_at": "yesterday"}, "verified_at"),
+        ({"models": []}, "non-empty"),
+        ({"models": [{"id": "a", "mode": "chat"}, {"id": "a", "mode": "chat"}]}, "duplicate id"),
+        ({"models": [{"id": "a", "mode": "chat", "prices": {"input_mtok": -1}}]}, "non-negative"),
+        ({"models": [{"id": "a b", "mode": "chat"}]}, "canonical"),
+        ({"models": [{"id": "a"}]}, "missing mode"),
+        ({"models": [{"id": "a", "mode": "image"}]}, "unknown mode"),
+        ({"pricing_urls": ["docs/pricing"]}, "pricing_urls"),
+        ({"models": [{"id": "a", "mode": "chat", "prices": {"tiers": [{"up_to_tokens": 1}]}}]}, "prices.tiers"),
+    ],
+)
+def test_catalog_errors_reports_bad_catalogs(change, expected) -> None:
+    errors = catalog_errors(_catalog(**change), expected_provider="coreweave")
+
+    assert any(expected in error for error in errors)
+
+
+def test_catalog_errors_requires_the_file_name_to_match_the_provider() -> None:
+    assert catalog_errors(_catalog(), expected_provider="coreweave") == []
+    assert any("file name" in error for error in catalog_errors(_catalog(), expected_provider="zai"))
+
+
+def test_catalog_age_counts_days_since_verification() -> None:
+    assert catalog_age_days(_catalog(), date(2026, 12, 11)) == 10
+
+
+def test_load_curated_catalogs_rejects_an_invalid_file(tmp_path: Path) -> None:
+    catalogs_dir = tmp_path / "catalogs"
+    catalogs_dir.mkdir()
+    (catalogs_dir / "zai.json").write_text('{"provider": "zai"}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="zai.json"):
+        load_curated_catalogs(tmp_path)
+
+
+def test_repository_curated_files_are_valid() -> None:
+    curated = load_curated_config(CURATED_DIR)
+
+    providers = set(curated["providers"])
+    assert {catalog["provider"] for catalog in curated["catalogs"]} <= providers
+    assert {entry["key"].split("/", 1)[0] for entry in curated["overrides"]} <= providers
+
+
+def test_a_lookup_alias_points_at_the_real_api_id() -> None:
+    vendor = normalize_curated_catalogs(
+        [_catalog(provider="openai", kind="vendor", models=[{"id": "gpt-oss-120b", "mode": "chat"}])]
+    )
+
+    registry = _resolve([_catalog()], extra_evidence=vendor)
+
+    assert registry["provider_models"]["coreweave/gpt-oss-120b"]["provider_model_id"] == "openai/gpt-oss-120b"
+    assert "provider_model_id" not in registry["provider_models"]["coreweave/openai/gpt-oss-120b"]
+    assert "provider_model_id" not in registry["models"]["gpt-oss-120b"]
+
+
+def test_catalog_tiers_become_pricing_tiers() -> None:
+    catalog = _catalog(
+        provider="minimax",
+        kind="vendor",
+        models=[
+            {
+                "id": "MiniMax-M3",
+                "mode": "chat",
+                "prices": {
+                    "input_mtok": 0.3,
+                    "output_mtok": 1.2,
+                    "tiers": [
+                        {"up_to_tokens": 512000, "input_mtok": 0.3, "output_mtok": 1.2},
+                        {"up_to_tokens": 1000000, "input_mtok": 0.6, "output_mtok": 2.4},
+                    ],
+                },
+            }
+        ],
+    )
+
+    registry = _resolve([catalog])
+
+    assert registry["models"]["minimax-m3"]["pricing"]["tiers"][1] == {
+        "up_to_tokens": 1000000,
+        "input_per_mtok": 0.6,
+        "output_per_mtok": 2.4,
+    }

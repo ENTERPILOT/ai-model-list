@@ -31,6 +31,7 @@ SECONDS_PER_HOUR = 3600
 PROVIDER_SLUG_ALIASES = {
     "x-ai": "xai",
     "aws": "bedrock",
+    "bedrock_converse": "bedrock",
     "azure_ai": "azure",
     "azure-openai": "azure",
     "google": "gemini",
@@ -112,6 +113,7 @@ MODE_HINTS = (
     ("speech to text", "audio_transcription"),
     ("transcription", "audio_transcription"),
     ("transcribe", "audio_transcription"),
+    ("whisper", "audio_transcription"),
     ("realtime", "realtime"),
 )
 DISPLAY_NAME_ACRONYMS = {"ai", "api", "asr", "gpt", "json", "ocr", "oss", "pdf", "tts", "ui", "ux"}
@@ -145,6 +147,8 @@ OWNER_BY_MODEL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^deepseek"), "deepseek"),
     (re.compile(r"^(?:command|embed|rerank)"), "cohere"),
     (re.compile(r"^(?:codestral|devstral|magistral|ministral|mistral|mixtral|open-mistral|pixtral)"), "mistral"),
+    (re.compile(r"^(?:glm|cogview|cogvideox)"), "zai"),
+    (re.compile(r"^(?:minimax|hailuo)"), "minimax"),
 )
 BEDROCK_PREFIX_PATTERN = re.compile(r"^(?:(?:regional|global|us|eu|ap|sa|ca|me|af)\.)*anthropic\.")
 BEDROCK_SUFFIX_PATTERN = re.compile(r"-v\d+:\d+$")
@@ -483,6 +487,8 @@ def _pricing_from_extended_fields(entry: Mapping[str, Any]) -> dict[str, Any] | 
         "input_cost_per_audio_per_second": "per_second_input",
         "output_cost_per_audio_per_second": "per_second_output",
         "input_cost_per_character": "per_character_input",
+        "input_cost_per_query": "per_request",
+        "ocr_cost_per_page": "per_page",
     }
     for source_field, target_field in direct_price_fields.items():
         value = _to_float(entry.get(source_field))
@@ -529,6 +535,8 @@ def _pricing_from_catalog_prices(value: Any) -> dict[str, float | str] | None:
         "per_character_output": "per_character_output",
         "per_image": "per_image",
         "input_per_image": "input_per_image",
+        "per_request": "per_request",
+        "per_page": "per_page",
     }
     for source_field, target_field in field_map.items():
         raw_value = pricing_payload.get(source_field)

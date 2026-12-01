@@ -18,13 +18,17 @@ from typing import Any, Iterable
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.consistency import apply_consistency_rules
+from pipeline.curated_catalogs import normalize_curated_catalogs
 from pipeline.loaders import load_curated_config, load_snapshot_payloads
 from pipeline.normalize import NORMALIZER_BY_SOURCE, PYDANTIC_GENAI_SOURCE_URL
+from pipeline.overrides import apply_overrides
 from pipeline.rankings import apply_snapshot_rankings, seed_existing_rankings
 from pipeline.render import render_registry
 from pipeline.report import build_markdown_report, build_report
 from pipeline.resolve import resolve_registry
-from scripts.fetch_sources import fetch_sources_to, snapshot_path_for_run
+from pipeline.sanitize import sanitize_evidence, sanitize_registry
+from scripts.fetch_sources import SOURCE_DESCRIPTORS, fetch_sources_to, snapshot_path_for_run
 
 DUPLICATE_TOKEN_PATTERN = re.compile(r"[^a-z0-9]+")
 
@@ -104,6 +108,14 @@ def _normalize_snapshot_payloads(payloads: dict[str, Any], curated: dict[str, An
             kwargs["allowed_providers"] = admitted_providers
             kwargs["owner_providers"] = [*official_providers, *provider_slugs]
         evidence.extend(normalizer(payload, **kwargs))
+
+    evidence.extend(
+        normalize_curated_catalogs(
+            curated.get("catalogs", []),
+            rejection_policy=rejection_policy,
+            allowed_providers=admitted_providers,
+        )
+    )
 
     if "google_speech_official" in payloads:
         evidence = [
@@ -262,6 +274,7 @@ def build_registry_artifacts(
             )
         )
     ]
+    evidence, dropped_prices = sanitize_evidence(evidence)
     resolved_registry, resolve_report = resolve_registry(evidence, curated)
     allowed_providers = set(resolved_registry["providers"])
     resolved_registry["provider_models"] = {
@@ -270,6 +283,9 @@ def build_registry_artifacts(
         if provider_model_key.split("/", 1)[0] in allowed_providers
     }
     _prune_orphan_models(resolved_registry, resolve_report["quarantine"])
+    dropped_prices.extend(sanitize_registry(resolved_registry))
+    consistency_changes = apply_consistency_rules(resolved_registry)
+    override_results = apply_overrides(resolved_registry, curated.get("overrides", []))
     seed_existing_rankings(resolved_registry, existing_registry)
     apply_snapshot_rankings(resolved_registry, snapshot_payloads)
     updated_at = _resolve_updated_at(snapshot_payloads)
@@ -280,6 +296,9 @@ def build_registry_artifacts(
         duplicate_clusters=_duplicate_like_clusters(registry["models"]),
         quarantine=quarantine,
         source_freshness=source_freshness or None,
+        dropped_prices=dropped_prices,
+        override_results=override_results,
+        consistency_changes=consistency_changes,
     )
     return registry, report, quarantine
 
@@ -287,10 +306,30 @@ def build_registry_artifacts(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build models.json and related artifacts")
     parser.add_argument("--report-md", type=Path, help="Path to write the Markdown report")
+    parser.add_argument(
+        "--no-fetch",
+        action="store_true",
+        help="Rebuild from the snapshots of the last run instead of fetching the sources again",
+    )
     args = parser.parse_args(argv)
 
     curated_dir = Path("registry/curated")
-    snapshot_dir = fetch_sources_to(_default_snapshot_dir())
+    snapshot_dir = _default_snapshot_dir()
+    if not args.no_fetch:
+        fetch_sources_to(snapshot_dir)
+    else:
+        # An interrupted fetch leaves a partial directory; building from it
+        # would publish a registry with whole sources missing.
+        missing = [
+            descriptor.filename
+            for descriptor in SOURCE_DESCRIPTORS
+            if not (snapshot_dir / descriptor.filename).is_file()
+        ]
+        if missing:
+            parser.error(
+                f"--no-fetch needs the snapshots of a complete earlier run in {snapshot_dir}; "
+                f"missing: {', '.join(missing)}"
+            )
     existing_registry = _load_existing_registry(Path("models.json"))
 
     build_kwargs: dict[str, Any] = {

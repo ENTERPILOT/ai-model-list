@@ -1,4 +1,4 @@
-"""Helpers for extracting the official Runway pricing catalog from docs HTML."""
+"""Helpers for extracting the official Runway pricing catalog from the docs Markdown."""
 
 from __future__ import annotations
 
@@ -7,23 +7,30 @@ from typing import Any
 
 
 USD_PER_CREDIT = 0.01
-SECTION_PATTERN = re.compile(
-    r"<h2 id=\"(?P<section>[^\"]+)\">.*?</h2>.*?<table><thead><tr><th>Model</th><th>Pricing</th></tr></thead><tbody>(?P<body>.*?)</tbody></table>",
-    re.S,
-)
-ROW_PATTERN = re.compile(r"<tr><td><code dir=\"auto\">(?P<model>[^<]+)</code></td><td>(?P<pricing>.*?)</td></tr>", re.S)
+# The docs publish a Markdown copy of the pricing page, which stays stable
+# while the HTML layout keeps changing. Sections are top-level headings and
+# each holds a "| `model` | pricing |" table.
+HEADING_PATTERN = re.compile(r"^#\s+(?P<title>.+?)\s*$")
+ROW_PATTERN = re.compile(r"^\|\s*`(?P<model>[^`]+)`\s*\|\s*(?P<pricing>.*?)\s*\|\s*$")
 
 
-def build_runway_models_snapshot(html_text: str, source_url: str) -> list[dict[str, Any]]:
+def build_runway_models_snapshot(markdown_text: str, source_url: str) -> list[dict[str, Any]]:
     models: list[dict[str, Any]] = []
-    for section_match in SECTION_PATTERN.finditer(html_text):
-        section = section_match.group("section")
-        for row_match in ROW_PATTERN.finditer(section_match.group("body")):
-            model_id = row_match.group("model").strip()
-            pricing_text = row_match.group("pricing").strip()
-            model = _build_model(section, model_id, pricing_text)
-            if model is not None:
-                models.append(model)
+    section: str | None = None
+    for line in markdown_text.splitlines():
+        heading = HEADING_PATTERN.match(line)
+        if heading is not None:
+            section = re.sub(r"[^a-z0-9]+", "-", heading.group("title").lower()).strip("-")
+            continue
+        row = ROW_PATTERN.match(line)
+        if row is None or section is None:
+            continue
+        model = _build_model(section, row.group("model").strip(), row.group("pricing").strip())
+        if model is not None:
+            models.append(model)
+
+    if not models:
+        raise ValueError("unable to locate Runway model pricing rows")
 
     return [
         {

@@ -7,6 +7,7 @@ from copy import deepcopy
 import re
 from typing import Any, Iterable
 
+from pipeline.canonical import derive_canonical_key, plain_model_spelling
 from pipeline.normalize import _strip_deployment_tier_suffix, infer_owned_by, split_provider_model_name
 from pipeline.rules import CONFIDENCE_RANK, is_canonical_model_key, sort_candidates_by_authority
 from pipeline.types import SourceEvidence
@@ -199,6 +200,7 @@ def resolve_registry(
         evidence_clusters[canonical_key].append(record)
 
     evidence_clusters = merge_separator_variant_clusters(evidence_clusters)
+    evidence_clusters = merge_host_spelling_clusters(evidence_clusters)
 
     for canonical_key, records in evidence_clusters.items():
         canonical_records = select_canonical_records(canonical_key, records, alias_map)
@@ -278,6 +280,28 @@ def merge_separator_variant_clusters(
     return merged
 
 
+def merge_host_spelling_clusters(
+    evidence_clusters: dict[str, list[SourceEvidence]],
+) -> dict[str, list[SourceEvidence]]:
+    """Fold a host's respelling of a model into the model's plain key.
+
+    ``glm-5p3`` (Fireworks), ``fw-glm-5.3`` (Azure) and ``zai-glm-5-3``
+    (Mistral) are all ``glm-5.3``. A respelled key is folded only when the
+    plain key already has evidence of its own, so a name that merely looks
+    like a respelling stays a model. The host's spelling remains an alias and
+    a provider_models key.
+    """
+    key_by_token = {_separator_token(key): key for key in evidence_clusters}
+    merged: dict[str, list[SourceEvidence]] = defaultdict(list)
+    for key, records in evidence_clusters.items():
+        target = key
+        plain = plain_model_spelling(key)
+        if plain != key.lower() and is_canonical_model_key(key):
+            target = key_by_token.get(_separator_token(plain), key)
+        merged[target].extend(records)
+    return merged
+
+
 def _is_safe_separator_variant_group(keys: list[str]) -> bool:
     if not all(is_canonical_model_key(key) for key in keys):
         return False
@@ -323,6 +347,8 @@ def build_provider_model_record(
         "enabled": True,
     }
     retained_provider_model_id = choose_provider_model_id(provider_model_key, canonical_key, records)
+    if retained_provider_model_id is None:
+        retained_provider_model_id = stated_provider_model_id(provider_model_key, records)
     if retained_provider_model_id is not None:
         provider_model["provider_model_id"] = retained_provider_model_id
 
@@ -382,7 +408,11 @@ def select_canonical_records(
     provider_alias_records = [record for record in records if is_clean_provider_alias_record(record, canonical_key)]
     if provider_alias_records:
         return provider_alias_records
-    return [record for record in records if is_clean_alias_record(record, canonical_key, alias_map)]
+    alias_records = [record for record in records if is_clean_alias_record(record, canonical_key, alias_map)]
+    if alias_records:
+        return alias_records
+    # Last resort: the model is only known through providers' own spellings.
+    return [record for record in records if derived_canonical_key(record, alias_map) == canonical_key]
 
 
 def build_provider_clusters(
@@ -398,10 +428,28 @@ def build_provider_clusters(
         if provider_model_key is not None:
             provider_clusters[provider_model_key].append(record)
 
-        if record.provider_slug in aggregate_provider_slugs:
+        # A host's respelled offering ("FW-GLM-5.3" on Azure) is priced on its
+        # own; it must not blend into the provider's entry for the plain name.
+        respelled_elsewhere = (
+            _is_host_respelling(record.canonical_hint) and record.canonical_hint.lower() != canonical_key
+        )
+        if record.provider_slug in aggregate_provider_slugs and not respelled_elsewhere:
             aggregate_key = f"{record.provider_slug}/{canonical_key}"
             if aggregate_key != provider_model_key:
                 provider_clusters[aggregate_key].append(record)
+
+        # Canonical keys are lower-case and plainly spelled; keep the
+        # provider's own name addressable too ("azure/MAI-DS-R1" next to
+        # "azure/mai-ds-r1", "azure/FW-GLM-5.3" for glm-5.3).
+        hint = record.canonical_hint
+        if isinstance(hint, str) and hint != canonical_key and is_canonical_model_key(hint):
+            respelled = _is_host_respelling(hint) and _separator_token(
+                plain_model_spelling(hint)
+            ) == _separator_token(canonical_key)
+            recased = record.provider_slug in aggregate_provider_slugs and hint.lower() == canonical_key
+            own_key = f"{record.provider_slug}/{hint}"
+            if record.provider_slug is not None and (respelled or recased) and own_key != provider_model_key:
+                provider_clusters[own_key].append(record)
 
     for provider_slug in aggregate_provider_slugs:
         provider_clusters.setdefault(f"{provider_slug}/{canonical_key}", [])
@@ -409,12 +457,16 @@ def build_provider_clusters(
     return provider_clusters
 
 
+def _is_host_respelling(model_id: Any) -> bool:
+    return isinstance(model_id, str) and plain_model_spelling(model_id) != model_id.lower()
+
+
 def is_exact_canonical_record(
     record: SourceEvidence,
     canonical_key: str,
 ) -> bool:
     return (
-        record.source_model_id == canonical_key
+        record.source_model_id.lower() == canonical_key
         and is_canonical_model_key(record.source_model_id)
         and not has_unapproved_clean_alias_hint(record)
     )
@@ -427,9 +479,10 @@ def is_clean_alias_record(
 ) -> bool:
     approved_alias = lookup_alias(record.source_model_id, alias_map)
     return (
-        record.source_model_id != canonical_key
+        record.source_model_id.lower() != canonical_key
         and is_canonical_model_key(record.source_model_id)
-        and approved_alias == canonical_key
+        and isinstance(approved_alias, str)
+        and approved_alias.lower() == canonical_key
     )
 
 
@@ -440,8 +493,9 @@ def is_clean_provider_alias_record(record: SourceEvidence, canonical_key: str) -
     normalized_provider_hint = _strip_deployment_tier_suffix(stripped_provider_hint) or stripped_provider_hint
     return (
         isinstance(record.canonical_hint, str)
-        and record.canonical_hint == canonical_key
-        and normalized_provider_hint == canonical_key
+        and record.canonical_hint.lower() == canonical_key
+        and isinstance(normalized_provider_hint, str)
+        and normalized_provider_hint.lower() == canonical_key
     )
 
 
@@ -484,6 +538,19 @@ def choose_provider_model_id(
     return None
 
 
+def stated_provider_model_id(provider_model_key: str, records: list[SourceEvidence]) -> str | None:
+    """The API id a source names outright, for a key that is only a lookup alias."""
+    stated = {
+        record.fields["provider_model_id"]
+        for record in records
+        if isinstance(record.fields.get("provider_model_id"), str)
+    }
+    if len(stated) != 1:
+        return None
+    provider_model_id = next(iter(stated))
+    return None if provider_model_id == provider_model_key.split("/", 1)[1] else provider_model_id
+
+
 def _strip_provider_prefix(source_model_id: str, provider_slug: str) -> str:
     prefix = f"{provider_slug}/"
     if source_model_id.startswith(prefix):
@@ -492,6 +559,16 @@ def _strip_provider_prefix(source_model_id: str, provider_slug: str) -> str:
 
 
 def resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str:
+    """Pick the canonical key a record belongs to.
+
+    Keys are lower-cased so one model never ends up under two spellings that
+    differ only by case (``Cohere-Embed-V5-Pro`` / ``cohere-embed-v5-pro``);
+    the original spelling stays reachable as an alias and a provider_models key.
+    """
+    return _lowercase_key(_resolve_canonical_key(record, alias_map))
+
+
+def _resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str:
     approved_source_alias = canonicalize_model_id(record.source_model_id, alias_map)
     if is_canonical_model_key(record.source_model_id):
         return approved_source_alias or record.source_model_id
@@ -499,12 +576,31 @@ def resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> 
     for candidate in (record.canonical_hint, record.source_model_id):
         if not candidate:
             continue
-
         resolved = canonicalize_model_id(candidate, alias_map)
-        if resolved:
+        if is_canonical_model_key(resolved):
             return resolved
 
-    return record.canonical_hint or record.source_model_id
+    derived = derived_canonical_key(record, alias_map)
+    if derived is not None:
+        return derived
+
+    for candidate in (record.canonical_hint, record.source_model_id):
+        if candidate:
+            return canonicalize_model_id(candidate, alias_map)
+    return record.source_model_id
+
+
+def derived_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str | None:
+    """The canonical key behind a provider-specific id, e.g. Bedrock's or a host's."""
+    derived = derive_canonical_key(record.source_model_id, record.provider_slug)
+    if derived is None:
+        return None
+    resolved = canonicalize_model_id(derived, alias_map)
+    return resolved if is_canonical_model_key(resolved) else None
+
+
+def _lowercase_key(key: str) -> str:
+    return key.lower() if is_canonical_model_key(key) else key
 
 
 def canonicalize_model_id(model_id: str, alias_map: dict[str, Any]) -> str:

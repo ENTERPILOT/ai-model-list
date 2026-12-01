@@ -485,7 +485,7 @@ def test_load_curated_config_reads_authority_files(tmp_path: Path) -> None:
         (tmp_path / f"{name}.json").write_text(json.dumps(payload), encoding="utf-8")
 
     config = load_curated_config(tmp_path)
-    assert config == expected
+    assert config == {**expected, "catalogs": [], "overrides": []}
 
 
 def test_build_registry_artifacts_promotes_grok_from_pydantic_catalog(tmp_path: Path) -> None:
