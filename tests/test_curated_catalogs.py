@@ -124,6 +124,9 @@ def test_catalog_without_prices_still_describes_the_model() -> None:
         ({"models": [{"id": "a", "mode": "chat", "prices": {"input_mtok": -1}}]}, "non-negative"),
         ({"models": [{"id": "a b", "mode": "chat"}]}, "canonical"),
         ({"models": [{"id": "a"}]}, "missing mode"),
+        ({"models": [{"id": "a", "mode": "image"}]}, "unknown mode"),
+        ({"pricing_urls": ["docs/pricing"]}, "pricing_urls"),
+        ({"models": [{"id": "a", "mode": "chat", "prices": {"tiers": [{"up_to_tokens": 1}]}}]}, "prices.tiers"),
     ],
 )
 def test_catalog_errors_reports_bad_catalogs(change, expected) -> None:
@@ -156,3 +159,44 @@ def test_repository_curated_files_are_valid() -> None:
     providers = set(curated["providers"])
     assert {catalog["provider"] for catalog in curated["catalogs"]} <= providers
     assert {entry["key"].split("/", 1)[0] for entry in curated["overrides"]} <= providers
+
+
+def test_a_lookup_alias_points_at_the_real_api_id() -> None:
+    vendor = normalize_curated_catalogs(
+        [_catalog(provider="openai", kind="vendor", models=[{"id": "gpt-oss-120b", "mode": "chat"}])]
+    )
+
+    registry = _resolve([_catalog()], extra_evidence=vendor)
+
+    assert registry["provider_models"]["coreweave/gpt-oss-120b"]["provider_model_id"] == "openai/gpt-oss-120b"
+    assert "provider_model_id" not in registry["provider_models"]["coreweave/openai/gpt-oss-120b"]
+    assert "provider_model_id" not in registry["models"]["gpt-oss-120b"]
+
+
+def test_catalog_tiers_become_pricing_tiers() -> None:
+    catalog = _catalog(
+        provider="minimax",
+        kind="vendor",
+        models=[
+            {
+                "id": "MiniMax-M3",
+                "mode": "chat",
+                "prices": {
+                    "input_mtok": 0.3,
+                    "output_mtok": 1.2,
+                    "tiers": [
+                        {"up_to_tokens": 512000, "input_mtok": 0.3, "output_mtok": 1.2},
+                        {"up_to_tokens": 1000000, "input_mtok": 0.6, "output_mtok": 2.4},
+                    ],
+                },
+            }
+        ],
+    )
+
+    registry = _resolve([catalog])
+
+    assert registry["models"]["minimax-m3"]["pricing"]["tiers"][1] == {
+        "up_to_tokens": 1000000,
+        "input_per_mtok": 0.6,
+        "output_per_mtok": 2.4,
+    }

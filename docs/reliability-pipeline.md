@@ -10,9 +10,10 @@ Every build refreshes the published snapshot bundle from `ENTERPILOT/ai-model-pr
 3. Normalize raw source payloads and curated catalogs into shared evidence records.
 4. Drop prices no provider could have published.
 5. Resolve canonical `models` and `provider_models`.
-6. Apply verified overrides.
-7. Render `models.json` and `models.min.json`.
-8. Emit audit artifacts:
+6. Check prices again, now that each model's modes are known (an OCR model at $500 per million tokens is a per-page price).
+7. Apply verified overrides.
+8. Render `models.json` and `models.min.json`.
+9. Emit audit artifacts:
    - `tmp/build/report.json`
    - `tmp/build/report.md`
    - `tmp/build/quarantine.json`

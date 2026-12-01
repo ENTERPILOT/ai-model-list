@@ -324,6 +324,8 @@ def build_provider_model_record(
         "enabled": True,
     }
     retained_provider_model_id = choose_provider_model_id(provider_model_key, canonical_key, records)
+    if retained_provider_model_id is None:
+        retained_provider_model_id = stated_provider_model_id(provider_model_key, records)
     if retained_provider_model_id is not None:
         provider_model["provider_model_id"] = retained_provider_model_id
 
@@ -502,6 +504,19 @@ def choose_provider_model_id(
             return None
         return provider_model_id
     return None
+
+
+def stated_provider_model_id(provider_model_key: str, records: list[SourceEvidence]) -> str | None:
+    """The API id a source names outright, for a key that is only a lookup alias."""
+    stated = {
+        record.fields["provider_model_id"]
+        for record in records
+        if isinstance(record.fields.get("provider_model_id"), str)
+    }
+    if len(stated) != 1:
+        return None
+    provider_model_id = next(iter(stated))
+    return None if provider_model_id == provider_model_key.split("/", 1)[1] else provider_model_id
 
 
 def _strip_provider_prefix(source_model_id: str, provider_slug: str) -> str:

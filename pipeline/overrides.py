@@ -14,11 +14,18 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date
+import re
 from typing import Any, Mapping
+
+NAME_SEPARATORS = re.compile(r"[^a-z0-9]+")
 
 # Fields that exist on a provider_models entry. Anything else (modes,
 # deprecation_date, capabilities, ...) describes the model itself.
-PROVIDER_MODEL_FIELDS = frozenset({"pricing", "context_window", "max_output_tokens"})
+PROVIDER_MODEL_FIELDS = frozenset(
+    {"pricing", "context_window", "max_output_tokens", "rate_limits", "endpoints", "regions"}
+)
+# Of those, the ones a canonical model has no place for.
+PROVIDER_ONLY_FIELDS = frozenset({"rate_limits", "endpoints", "regions"})
 SCOPES = frozenset({"auto", "provider", "model"})
 
 STATUS_APPLIED = "applied"
@@ -82,14 +89,19 @@ def apply_overrides(registry: dict[str, Any], overrides: list[Mapping[str, Any]]
             results.append({"key": key, "status": STATUS_MISSING})
             continue
 
-        provider_slug = key.split("/", 1)[0]
+        provider_slug, _, model_id = key.partition("/")
         model_key = provider_model.get("model_ref")
         model = models.get(model_key)
         scope = entry.get("scope", "auto")
+        # A dated or preview id often shares its canonical model with other
+        # ids that have their own prices and retirement dates. Only the id
+        # that names the model speaks for it, and only when the provider owns
+        # the model or is the one place it is served.
         touch_model = model is not None and (
             scope == "model"
             or (
                 scope == "auto"
+                and _same_name(model_id, model_key)
                 and (
                     model.get("owned_by") == provider_slug
                     or providers_by_model.get(model_key, set()) <= {provider_slug}
@@ -97,33 +109,47 @@ def apply_overrides(registry: dict[str, Any], overrides: list[Mapping[str, Any]]
             )
         )
 
-        if scope != "model" and _touches_pricing(entry) and "pricing" not in provider_model and not touch_model:
+        # Patch copies and keep them only if something changed, so an
+        # override the sources have caught up with leaves no trace.
+        patched_provider_model = deepcopy(provider_model)
+        patched_model = deepcopy(model) if touch_model else None
+        if scope != "model" and not touch_model and _touches_pricing(entry) and "pricing" not in patched_provider_model:
             # A provider_models price replaces the model's price wholesale, so
             # start from the inherited price instead of a one-field stub.
             inherited = (model or {}).get("pricing")
-            if isinstance(inherited, dict):
-                provider_model["pricing"] = deepcopy(inherited)
+            patched_provider_model["pricing"] = deepcopy(inherited) if isinstance(inherited, dict) else {}
 
-        changed = False
         for path, value in entry.get("set", {}).items():
-            if _patches_provider_model(provider_model, path, scope):
-                changed |= _set_path(provider_model, path, value)
-            if touch_model:
-                changed |= _set_path(model, path, value)
+            if _patches_provider_model(patched_provider_model, path, scope):
+                _set_path(patched_provider_model, path, value)
+            if patched_model is not None and _patches_model(path):
+                _set_path(patched_model, path, value)
         for path in entry.get("unset", []):
-            if _patches_provider_model(provider_model, path, scope):
-                changed |= _unset_path(provider_model, path)
-            if touch_model:
-                changed |= _unset_path(model, path)
-        for record in (provider_model, model if touch_model else None):
+            if _patches_provider_model(patched_provider_model, path, scope):
+                _unset_path(patched_provider_model, path)
+            if patched_model is not None and _patches_model(path):
+                _unset_path(patched_model, path)
+        for record in (patched_provider_model, patched_model):
             if record is not None and set(record.get("pricing", {"-": 0})) <= {"currency"}:
                 del record["pricing"]
                 record.pop("pricing_source_url", None)
 
-        if changed and "pricing" in provider_model and _touches_pricing(entry):
-            provider_model["pricing_source_url"] = entry["source_url"]
+        changed = _effective(patched_provider_model, model) != _effective(provider_model, model) or (
+            patched_model is not None and patched_model != model
+        )
+        if changed:
+            if "pricing" in patched_provider_model and _touches_pricing(entry):
+                patched_provider_model["pricing_source_url"] = entry["source_url"]
+            provider_models[key] = patched_provider_model
+            if patched_model is not None:
+                models[model_key] = patched_model
         results.append({"key": key, "status": STATUS_APPLIED if changed else STATUS_REDUNDANT})
     return results
+
+
+def _effective(provider_model: Mapping[str, Any], model: Mapping[str, Any] | None) -> dict[str, Any]:
+    """What a consumer reads for the provider entry: its own fields, else the model's."""
+    return {field: provider_model.get(field, (model or {}).get(field)) for field in PROVIDER_MODEL_FIELDS}
 
 
 def _patches_provider_model(provider_model: Mapping[str, Any], path: str, scope: str) -> bool:
@@ -135,27 +161,31 @@ def _patches_provider_model(provider_model: Mapping[str, Any], path: str, scope:
     return field != "pricing" or "pricing" in provider_model
 
 
+def _same_name(model_id: str, model_key: str | None) -> bool:
+    """Whether an id is the model's own name, ignoring case and punctuation ("gpt-5.6" / "gpt-5-6")."""
+    return bool(model_key) and NAME_SEPARATORS.sub("", model_id.lower()) == NAME_SEPARATORS.sub("", model_key.lower())
+
+
+def _patches_model(path: str) -> bool:
+    return path.split(".", 1)[0] not in PROVIDER_ONLY_FIELDS
+
+
 def _touches_pricing(entry: Mapping[str, Any]) -> bool:
     paths = [*entry.get("set", {}), *entry.get("unset", [])]
     return any(path.split(".", 1)[0] == "pricing" for path in paths)
 
 
-def _set_path(record: dict[str, Any], path: str, value: Any) -> bool:
+def _set_path(record: dict[str, Any], path: str, value: Any) -> None:
     parent, leaf = _walk(record, path, create=True)
-    if parent.get(leaf) == value:
-        return False
     parent[leaf] = deepcopy(value)
     if path.startswith("pricing."):
         record["pricing"].setdefault("currency", "USD")
-    return True
 
 
-def _unset_path(record: dict[str, Any], path: str) -> bool:
+def _unset_path(record: dict[str, Any], path: str) -> None:
     parent, leaf = _walk(record, path, create=False)
-    if parent is None or leaf not in parent:
-        return False
-    del parent[leaf]
-    return True
+    if parent is not None:
+        parent.pop(leaf, None)
 
 
 def _walk(record: dict[str, Any], path: str, *, create: bool) -> tuple[Any, str]:

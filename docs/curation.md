@@ -59,13 +59,17 @@ tracks, or to add models the aggregators miss.
 
 - `kind` is `vendor` when the provider builds the models (its rows describe
   the canonical model too) and `reseller` when it hosts other vendors' models
-  (its rows only feed `provider_models`).
+  (its rows feed `provider_models`, and describe the canonical model only
+  when no other source does). Give a subscription product its own `canonical`
+  keys, so its entries do not inherit another API's per-token prices.
 - `id` is the exact string the provider's API accepts. The canonical key
   defaults to the last path segment, lower-cased; set `canonical` when that is
   not the registry's spelling (`"id": "k3"`, `"canonical": "kimi-k3"`).
 - `prices` are USD. Token prices are per million tokens: `input_mtok`,
   `output_mtok`, `cache_read_mtok`, `cache_write_mtok`, `input_image_mtok`,
-  `output_image_mtok`. Unit prices: `per_image`, `per_request`, `per_page`,
+  `output_image_mtok`, and `tiers` for prices that depend on prompt size
+  (`[{"up_to_tokens": 512000, "input_mtok": 0.3, "output_mtok": 1.2}, ...]`).
+  Unit prices: `per_image`, `per_request`, `per_page`,
   `per_second_input`, `per_second_output`, `per_character_input`.
 - Record only what the provider's page states. Leave a field out rather than
   guess, and put anything that does not fit a field in `notes`.
@@ -87,9 +91,11 @@ wrong, for providers that are otherwise covered.
 }
 ```
 
-- `key` is a `provider_models` key. The entry patches that record, and the
-  canonical model behind it when the provider owns the model or is the only
-  one serving it. Force either side with `"scope": "provider"` or `"model"`.
+- `key` is a `provider_models` key. The entry patches that record. It also
+  patches the canonical model when the key names that model (`openai/gpt-4o`,
+  not a dated or preview id that shares it) and the provider owns the model or
+  is the only one serving it. Force either side with `"scope": "provider"` or
+  `"model"`.
 - `set` uses dotted paths; `unset` removes a value the provider does not
   publish. `deprecation_date` is the day the model stops working.
 - `source_url` must be the provider's own page, read on `verified_at`.

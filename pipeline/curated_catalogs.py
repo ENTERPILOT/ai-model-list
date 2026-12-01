@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from pipeline.normalize import (
+    KNOWN_MODES,
     SUPPORTED_MODALITIES,
     _maybe_url,
     extract_official_catalog_fields,
@@ -71,8 +72,9 @@ def catalog_errors(catalog: Any, *, expected_provider: str | None = None) -> lis
         errors.append(f"provider '{provider}' does not match file name '{expected_provider}'")
     if catalog.get("kind") not in CATALOG_KINDS:
         errors.append(f"kind must be one of {sorted(CATALOG_KINDS)}")
-    if not _string_list(catalog.get("pricing_urls")):
-        errors.append("pricing_urls must list the pages the catalog was read from")
+    pricing_urls = _string_list(catalog.get("pricing_urls"))
+    if not pricing_urls or any(_maybe_url(url) is None for url in pricing_urls):
+        errors.append("pricing_urls must list the http(s) pages the catalog was read from")
     if _parse_date(catalog.get("verified_at")) is None:
         errors.append("verified_at must be an ISO date")
 
@@ -93,6 +95,8 @@ def catalog_errors(catalog: Any, *, expected_provider: str | None = None) -> lis
         seen_ids.add(model["id"])
         if not isinstance(model.get("mode"), str) or not model.get("mode"):
             errors.append(f"{label}: missing mode")
+        elif model["mode"] not in KNOWN_MODES:
+            errors.append(f"{label}: unknown mode '{model['mode']}'")
         canonical = catalog_canonical_id(model)
         if not is_canonical_model_key(canonical):
             errors.append(f"{label}: canonical '{canonical}' is not a clean canonical key; set \"canonical\"")
@@ -102,7 +106,12 @@ def catalog_errors(catalog: Any, *, expected_provider: str | None = None) -> lis
                 errors.append(f"{label}: prices must be an object")
             else:
                 for field, value in prices.items():
-                    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                    if field == "tiers":
+                        if not _valid_tiers(value):
+                            errors.append(
+                                f"{label}: prices.tiers must list up_to_tokens, input_mtok and output_mtok"
+                            )
+                    elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
                         errors.append(f"{label}: prices.{field} must be a non-negative number")
     return errors
 
@@ -189,6 +198,19 @@ def _catalog_fields(
         value = model.get(field_name)
         if value is not None:
             fields[field_name] = value
+    # Lets a key that is only a lookup alias point at the real API id.
+    fields["provider_model_id"] = model["id"]
+
+    tiers = (model.get("prices") or {}).get("tiers")
+    if tiers and "pricing" in fields:
+        fields["pricing"]["tiers"] = [
+            {
+                "up_to_tokens": tier["up_to_tokens"],
+                "input_per_mtok": tier["input_mtok"],
+                "output_per_mtok": tier["output_mtok"],
+            }
+            for tier in tiers
+        ]
 
     modalities = _clean_modalities(model.get("modalities"))
     if modalities:
@@ -212,6 +234,17 @@ def _clean_modalities(value: Any) -> dict[str, list[str]] | None:
     }
     cleaned = {direction: items for direction, items in cleaned.items() if items}
     return cleaned or None
+
+
+def _valid_tiers(value: Any) -> bool:
+    if not isinstance(value, list) or not value:
+        return False
+    return all(
+        isinstance(tier, Mapping)
+        and set(tier) == {"up_to_tokens", "input_mtok", "output_mtok"}
+        and all(isinstance(number, (int, float)) and not isinstance(number, bool) and number >= 0 for number in tier.values())
+        for tier in value
+    )
 
 
 def _string_list(value: Any) -> list[str]:

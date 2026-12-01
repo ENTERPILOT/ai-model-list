@@ -7,7 +7,7 @@ data, and curated files that are due for another check against the provider's
 own page.
 
     python scripts/audit_registry.py                # print the report
-    python scripts/audit_registry.py --strict       # exit 1 when action is needed
+    python scripts/audit_registry.py --strict       # exit 1 for stale data or empty providers
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def price_anomalies(registry: dict[str, Any]) -> list[str]:
         is_text = bool(TEXT_MODES & set(model.get("modes", [])))
         if is_text and base and output is not None and output < base:
             findings.append(f"{key}: output {output} is cheaper than input {base}")
-        if base and cached is not None and cached > base:
+        if base is not None and cached is not None and cached > base:
             findings.append(f"{key}: cached input {cached} is dearer than input {base}")
         if any(isinstance(value, (int, float)) and value < 0 for value in pricing.values()):
             findings.append(f"{key}: negative price")

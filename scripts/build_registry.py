@@ -27,7 +27,7 @@ from pipeline.render import render_registry
 from pipeline.report import build_markdown_report, build_report
 from pipeline.resolve import resolve_registry
 from pipeline.sanitize import sanitize_evidence, sanitize_registry
-from scripts.fetch_sources import fetch_sources_to, snapshot_path_for_run
+from scripts.fetch_sources import SOURCE_DESCRIPTORS, fetch_sources_to, snapshot_path_for_run
 
 DUPLICATE_TOKEN_PATTERN = re.compile(r"[^a-z0-9]+")
 
@@ -314,8 +314,19 @@ def main(argv: list[str] | None = None) -> int:
     snapshot_dir = _default_snapshot_dir()
     if not args.no_fetch:
         fetch_sources_to(snapshot_dir)
-    elif not snapshot_dir.is_dir():
-        parser.error(f"--no-fetch needs the snapshots of an earlier run in {snapshot_dir}")
+    else:
+        # An interrupted fetch leaves a partial directory; building from it
+        # would publish a registry with whole sources missing.
+        missing = [
+            descriptor.filename
+            for descriptor in SOURCE_DESCRIPTORS
+            if not (snapshot_dir / descriptor.filename).is_file()
+        ]
+        if missing:
+            parser.error(
+                f"--no-fetch needs the snapshots of a complete earlier run in {snapshot_dir}; "
+                f"missing: {', '.join(missing)}"
+            )
     existing_registry = _load_existing_registry(Path("models.json"))
 
     build_kwargs: dict[str, Any] = {

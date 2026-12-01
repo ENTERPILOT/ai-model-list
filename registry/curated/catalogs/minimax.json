@@ -68,7 +68,19 @@
       "prices": {
         "input_mtok": 0.3,
         "output_mtok": 1.2,
-        "cache_read_mtok": 0.06
+        "cache_read_mtok": 0.06,
+        "tiers": [
+          {
+            "up_to_tokens": 512000,
+            "input_mtok": 0.3,
+            "output_mtok": 1.2
+          },
+          {
+            "up_to_tokens": 1000000,
+            "input_mtok": 0.6,
+            "output_mtok": 2.4
+          }
+        ]
       },
       "notes": "Standard tier, 'Permanent 50% off' prices recorded (list prices struck through: $0.60/$2.40/$0.12). Requests with > 512k input tokens: input $0.60, output $2.40, cache read $0.12 per M tokens. Priority tier (service_tier=priority, 1.5x standard): <=512k input $0.45 / output $1.80 / cache read $0.09; >512k input $0.90 / output $3.60 / cache read $0.18."
     },

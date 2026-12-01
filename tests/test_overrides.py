@@ -111,3 +111,50 @@ def test_override_errors_reports_bad_entries() -> None:
 
 def test_override_errors_accepts_a_valid_file() -> None:
     assert override_errors([_override(key="openai/a", set={"context_window": 1})]) == []
+
+
+def test_a_dated_id_does_not_speak_for_the_model_it_shares() -> None:
+    registry = _registry()
+    registry["provider_models"]["openai/gpt-realtime-2025-08-28"] = {"model_ref": "gpt-realtime", "enabled": True}
+
+    results = apply_overrides(
+        registry,
+        [
+            _override(key="openai/gpt-realtime", set={"deprecation_date": "2027-01-20"}),
+            _override(key="openai/gpt-realtime-2025-08-28", set={"deprecation_date": "2026-03-01", "context_window": 16000}),
+        ],
+    )
+
+    assert [result["status"] for result in results] == ["applied", "applied"]
+    assert registry["models"]["gpt-realtime"]["deprecation_date"] == "2027-01-20"
+    assert "context_window" not in registry["models"]["gpt-realtime"]
+    assert registry["provider_models"]["openai/gpt-realtime-2025-08-28"]["context_window"] == 16000
+
+
+def test_provider_override_can_add_a_price_where_none_exists() -> None:
+    registry = _registry()
+    del registry["models"]["llama-4-scout"]["pricing"]
+
+    results = apply_overrides(registry, [_override(key="groq/llama-4-scout", set={"pricing.input_per_mtok": 0.2})])
+
+    assert results[0]["status"] == "applied"
+    assert registry["provider_models"]["groq/llama-4-scout"]["pricing"] == {"currency": "USD", "input_per_mtok": 0.2}
+    assert "pricing" not in registry["models"]["llama-4-scout"]
+
+
+def test_redundant_override_on_an_inherited_price_leaves_no_copy() -> None:
+    registry = _registry()
+
+    results = apply_overrides(registry, [_override(key="groq/llama-4-scout", set={"pricing.input_per_mtok": 0.1})])
+
+    assert results[0]["status"] == "redundant"
+    assert registry == _registry()
+
+
+def test_provider_only_fields_never_reach_the_model() -> None:
+    registry = _registry()
+
+    apply_overrides(registry, [_override(key="openai/gpt-realtime", set={"endpoints": ["/v1/realtime"]})])
+
+    assert registry["provider_models"]["openai/gpt-realtime"]["endpoints"] == ["/v1/realtime"]
+    assert "endpoints" not in registry["models"]["gpt-realtime"]

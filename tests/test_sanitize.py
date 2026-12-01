@@ -86,3 +86,22 @@ def test_sanitize_registry_uses_the_resolved_modes() -> None:
     assert registry["models"]["mistral-ocr-2505"] == {"modes": ["ocr"]}
     assert registry["provider_models"]["vertex_ai/mistral-ocr-2505"] == {"model_ref": "mistral-ocr-2505"}
     assert len(dropped) == 2
+
+
+def test_a_tier_table_with_an_impossible_rate_is_dropped() -> None:
+    cleaned, issues = sanitize_pricing(
+        {
+            "currency": "USD",
+            "input_per_mtok": 2.0,
+            "tiers": [{"up_to_tokens": 200000, "input_per_mtok": 2.0, "output_per_mtok": -1.0}],
+            "time_windows": [{"label": "off_peak", "utc_ranges": [], "pricing": {"input_per_mtok": 1.0}}],
+        }
+    )
+
+    assert "tiers" not in cleaned
+    assert "time_windows" in cleaned
+    assert issues == ["implausible tiers"]
+
+
+def test_a_price_with_nothing_but_a_currency_is_reported() -> None:
+    assert sanitize_pricing({"currency": "USD"}) == (None, ["no prices"])

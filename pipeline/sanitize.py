@@ -54,6 +54,12 @@ def sanitize_pricing(pricing: Any, *, modes: Iterable[str] | None = None) -> tup
         del cleaned[field]
         issues.append(f"implausible {field}")
 
+    for field in ("tiers", "time_windows"):
+        if field in cleaned and not _nested_rates_plausible(cleaned[field], ceiling):
+            # A tier table with one bad rate cannot be trusted for the others.
+            del cleaned[field]
+            issues.append(f"implausible {field}")
+
     cached = cleaned.get("cached_input_per_mtok")
     base = cleaned.get("input_per_mtok")
     if _is_number(cached) and _is_number(base) and cached > base:
@@ -65,7 +71,7 @@ def sanitize_pricing(pricing: Any, *, modes: Iterable[str] | None = None) -> tup
         issues.append("cached input dearer than input")
 
     if not any(key != "currency" for key in cleaned):
-        return None, issues
+        return None, issues or ["no prices"]
     return cleaned, issues
 
 
@@ -116,6 +122,17 @@ def sanitize_registry(registry: dict[str, Any]) -> list[dict[str, Any]]:
                 record["pricing"] = cleaned
             dropped.append({"source": section, "source_model_id": key, "issues": issues})
     return dropped
+
+
+def _nested_rates_plausible(entries: Any, ceiling: float) -> bool:
+    if not isinstance(entries, list):
+        return False
+    for entry in entries:
+        rates = entry.get("pricing", entry) if isinstance(entry, dict) else {}
+        for field, value in rates.items():
+            if field.endswith(TOKEN_PRICE_SUFFIX) and _is_number(value) and (value < 0 or value >= ceiling):
+                return False
+    return True
 
 
 def _is_number(value: Any) -> bool:

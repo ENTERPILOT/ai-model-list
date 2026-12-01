@@ -15,6 +15,12 @@ from pipeline.types import SourceEvidence
         ("us.anthropic.claude-sonnet-4-5-20250929-v1:0", "bedrock", "claude-sonnet-4-5-20250929"),
         ("meta.llama3-1-70b-instruct-v1:0", "bedrock", "llama-3.1-70b-instruct"),
         ("meta.llama3-70b-instruct-v1:0", "bedrock", "llama-3-70b-instruct"),
+        ("anthropic.claude-v2", "bedrock", "claude-v2"),
+        ("anthropic.claude-v2:1", "bedrock", "claude-v2.1"),
+        ("anthropic.claude-instant-v1", "bedrock", "claude-instant-v1"),
+        ("us-gov.openai.gpt-5.4", "bedrock", "gpt-5.4"),
+        ("accounts/fireworks/models/glm-5p3", "fireworks", "glm-5p3"),
+        ("accounts/fireworks/routers/kimi-k3p1-pro-us", "fireworks", "kimi-k3p1-pro-us"),
         ("claude-haiku-4-5@20251001", "vertex_ai", "claude-haiku-4-5-20251001"),
         ("mistral-large@latest", "vertex_ai", "mistral-large"),
         ("moonshotai/Kimi-K2.5", "deepinfra", "kimi-k2.5"),
@@ -33,6 +39,7 @@ def test_derives_the_canonical_key_from_a_provider_id(model_id, provider, expect
         ("nova-pro", "bedrock"),
         ("eu/gpt-4o", "azure"),
         ("a/b/c", "deepinfra"),
+        ("glm-5", "fireworks"),
         ("gpt-4o", "openai"),
         ("moonshotai/Kimi-K2.5", None),
     ],
@@ -97,3 +104,15 @@ def test_canonical_keys_are_lowercase_and_keep_the_providers_casing_reachable() 
     assert list(registry["models"]) == ["mai-ds-r1"]
     assert "MAI-DS-R1" in registry["models"]["mai-ds-r1"]["aliases"]
     assert {"azure/MAI-DS-R1", "azure/mai-ds-r1", "openrouter/mai-ds-r1"} <= set(registry["provider_models"])
+
+
+def test_a_scoped_govcloud_id_is_not_a_canonical_model() -> None:
+    registry, _ = _resolve(
+        [
+            _evidence("gpt-5.4", "openai"),
+            _evidence("us-gov.openai.gpt-5.4", "bedrock"),
+        ]
+    )
+
+    assert list(registry["models"]) == ["gpt-5.4"]
+    assert registry["provider_models"]["bedrock/us-gov.openai.gpt-5.4"]["model_ref"] == "gpt-5.4"

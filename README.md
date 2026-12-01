@@ -278,7 +278,7 @@ Reports what a curator should look at: curated data due for re-verification, pro
 
 ```bash
 python scripts/audit_registry.py
-python scripts/audit_registry.py --strict   # exit 1 when action is needed
+python scripts/audit_registry.py --strict   # exit 1 for stale data or empty providers
 ```
 
 ### `fetch_sources.py`
