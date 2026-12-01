@@ -814,29 +814,6 @@
       },
       "source_url": "https://www.together.ai/pricing"
     },
-    "claude": {
-      "aliases": [
-        "anthropic.claude-v1",
-        "anthropic.claude-v2",
-        "anthropic.claude-v2:1",
-        "bedrock/claude",
-        "bedrock/anthropic.claude-v1",
-        "bedrock/anthropic.claude-v2",
-        "bedrock/anthropic.claude-v2:1"
-      ],
-      "capabilities": {
-        "tool_choice": true
-      },
-      "display_name": "Claude",
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 8.0,
-        "output_per_mtok": 24.0
-      }
-    },
     "claude-2": {
       "aliases": [
         "anthropic/claude-2"
@@ -1755,6 +1732,7 @@
         "eu.anthropic.claude-fable-5-1-v1",
         "us.anthropic.claude-fable-5-1-v1",
         "global.anthropic.claude-fable-5-1",
+        "us-gov.anthropic.claude-fable-5-1",
         "global.anthropic.claude-fable-5-1-v1",
         "global.anthropic.claude-fable-5-1-v1:0",
         "regional.anthropic.claude-fable-5-1-v1:0",
@@ -1774,6 +1752,7 @@
         "bedrock/eu.anthropic.claude-fable-5-1-v1",
         "bedrock/us.anthropic.claude-fable-5-1-v1",
         "bedrock/global.anthropic.claude-fable-5-1",
+        "bedrock/us-gov.anthropic.claude-fable-5-1",
         "bedrock/global.anthropic.claude-fable-5-1-v1",
         "bedrock/global.anthropic.claude-fable-5-1-v1:0",
         "bedrock/regional.anthropic.claude-fable-5-1-v1:0",
@@ -1832,6 +1811,7 @@
         "eu.anthropic.claude-fable-5-2-v1",
         "us.anthropic.claude-fable-5-2-v1",
         "global.anthropic.claude-fable-5-2",
+        "us-gov.anthropic.claude-fable-5-2",
         "regional.anthropic.claude-fable-5-2",
         "global.anthropic.claude-fable-5-2-v1",
         "gemini/claude-fable-5-2",
@@ -1850,6 +1830,7 @@
         "bedrock/eu.anthropic.claude-fable-5-2-v1",
         "bedrock/us.anthropic.claude-fable-5-2-v1",
         "bedrock/global.anthropic.claude-fable-5-2",
+        "bedrock/us-gov.anthropic.claude-fable-5-2",
         "bedrock/regional.anthropic.claude-fable-5-2",
         "bedrock/global.anthropic.claude-fable-5-2-v1",
         "azure/azure_ai/claude-fable-5-2",
@@ -2233,16 +2214,17 @@
         "output_per_mtok": 0.5
       }
     },
-    "claude-instant": {
+    "claude-instant-v1": {
       "aliases": [
         "anthropic.claude-instant-v1",
-        "bedrock/claude-instant",
         "bedrock/anthropic.claude-instant-v1"
       ],
       "capabilities": {
         "tool_choice": true
       },
-      "display_name": "Claude Instant",
+      "context_window": 100000,
+      "display_name": "Anthropic Claude Instant v1",
+      "max_output_tokens": 8191,
       "modes": [
         "chat"
       ],
@@ -2329,6 +2311,7 @@
         "eu.anthropic.claude-mythos-5-2",
         "us.anthropic.claude-mythos-5-2",
         "global.anthropic.claude-mythos-5-2",
+        "us-gov.anthropic.claude-mythos-5-2",
         "regional.anthropic.claude-mythos-5-2",
         "bedrock/claude-mythos-5-2",
         "azure_ai/claude-mythos-5-2",
@@ -2339,6 +2322,7 @@
         "bedrock/eu.anthropic.claude-mythos-5-2",
         "bedrock/us.anthropic.claude-mythos-5-2",
         "bedrock/global.anthropic.claude-mythos-5-2",
+        "bedrock/us-gov.anthropic.claude-mythos-5-2",
         "bedrock/regional.anthropic.claude-mythos-5-2",
         "azure/azure_ai/claude-mythos-5-2"
       ],
@@ -2873,6 +2857,7 @@
         "eu.anthropic.claude-opus-4-8-v1",
         "us.anthropic.claude-opus-4-8-v1",
         "global.anthropic.claude-opus-4-8",
+        "us-gov.anthropic.claude-opus-4-8",
         "global.anthropic.claude-opus-4-8-v1",
         "global.anthropic.claude-opus-4-8-v1:0",
         "regional.anthropic.claude-opus-4-8-v1:0",
@@ -2895,6 +2880,7 @@
         "bedrock/eu.anthropic.claude-opus-4-8-v1",
         "bedrock/us.anthropic.claude-opus-4-8-v1",
         "bedrock/global.anthropic.claude-opus-4-8",
+        "bedrock/us-gov.anthropic.claude-opus-4-8",
         "bedrock/global.anthropic.claude-opus-4-8-v1",
         "bedrock/global.anthropic.claude-opus-4-8-v1:0",
         "bedrock/regional.anthropic.claude-opus-4-8-v1:0",
@@ -2958,6 +2944,7 @@
         "eu.anthropic.claude-opus-5-v1",
         "us.anthropic.claude-opus-5-v1",
         "global.anthropic.claude-opus-5",
+        "us-gov.anthropic.claude-opus-5",
         "regional.anthropic.claude-opus-5",
         "global.anthropic.claude-opus-5-v1",
         "gemini/claude-opus-5",
@@ -2980,6 +2967,7 @@
         "bedrock/eu.anthropic.claude-opus-5-v1",
         "bedrock/us.anthropic.claude-opus-5-v1",
         "bedrock/global.anthropic.claude-opus-5",
+        "bedrock/us-gov.anthropic.claude-opus-5",
         "bedrock/regional.anthropic.claude-opus-5",
         "bedrock/global.anthropic.claude-opus-5-v1",
         "azure/azure_ai/claude-opus-5",
@@ -3043,6 +3031,7 @@
         "jp.anthropic.claude-opus-5-5-v1",
         "us.anthropic.claude-opus-5-5-v1",
         "global.anthropic.claude-opus-5-5",
+        "us-gov.anthropic.claude-opus-5-5",
         "regional.anthropic.claude-opus-5-5",
         "global.anthropic.claude-opus-5-5-v1",
         "gemini/claude-opus-5-5",
@@ -3066,6 +3055,7 @@
         "bedrock/jp.anthropic.claude-opus-5-5-v1",
         "bedrock/us.anthropic.claude-opus-5-5-v1",
         "bedrock/global.anthropic.claude-opus-5-5",
+        "bedrock/us-gov.anthropic.claude-opus-5-5",
         "bedrock/regional.anthropic.claude-opus-5-5",
         "bedrock/global.anthropic.claude-opus-5-5-v1",
         "azure/azure_ai/claude-opus-5-5",
@@ -3482,7 +3472,7 @@
       "pricing": {
         "batch_input_per_mtok": 1.5,
         "batch_output_per_mtok": 7.5,
-        "cache_write_1h_per_mtok": 6.0,
+        "cache_write_1h_per_mtok": 6,
         "cache_write_per_mtok": 3.75,
         "cached_input_per_mtok": 0.3,
         "currency": "USD",
@@ -3652,7 +3642,7 @@
       "pricing": {
         "batch_input_per_mtok": 1.0,
         "batch_output_per_mtok": 5.0,
-        "cache_write_1h_per_mtok": 4.0,
+        "cache_write_1h_per_mtok": 4,
         "cache_write_per_mtok": 2.5,
         "cached_input_per_mtok": 0.1,
         "currency": "USD",
@@ -3702,7 +3692,9 @@
     },
     "claude-v1": {
       "aliases": [
-        "anthropic/claude-v1"
+        "anthropic.claude-v1",
+        "anthropic/claude-v1",
+        "bedrock/anthropic.claude-v1"
       ],
       "description": "Retired, here to match price sources",
       "display_name": "Claude v1",
@@ -3716,6 +3708,26 @@
         "output_per_mtok": 24.0
       },
       "source_url": "https://www.anthropic.com/pricing#api"
+    },
+    "claude-v2.1": {
+      "aliases": [
+        "anthropic.claude-v2:1",
+        "bedrock/anthropic.claude-v2:1"
+      ],
+      "capabilities": {
+        "tool_choice": true
+      },
+      "context_window": 100000,
+      "display_name": "Anthropic Claude v2 1",
+      "max_output_tokens": 8191,
+      "modes": [
+        "chat"
+      ],
+      "pricing": {
+        "currency": "USD",
+        "input_per_mtok": 8.0,
+        "output_per_mtok": 24.0
+      }
     },
     "clef": {
       "aliases": [
@@ -3806,8 +3818,7 @@
         "response_schema": true,
         "tool_choice": true
       },
-      "context_window": 128000,
-      "deprecation_date": "2026-12-31",
+      "context_window": 256000,
       "description": "Mistral's cutting-edge language model for coding. Codestral specializes in low-latency, high-frequency tasks such as fill-in-the-middle (FIM), code correction and test generation.",
       "display_name": "Codestral",
       "modes": [
@@ -4027,7 +4038,6 @@
       "context_window": 200000,
       "description": "codex-mini-latest is a fine-tuned version of o4-mini specifically for use in Codex CLI. For direct use in the API, we recommend starting with gpt-4.1.",
       "display_name": "Codex Mini",
-      "max_output_tokens": 100000,
       "modalities": {
         "input": [
           "text",
@@ -4038,7 +4048,7 @@
         ]
       },
       "modes": [
-        "responses"
+        "chat"
       ],
       "owned_by": "openai",
       "pricing": {
@@ -4399,7 +4409,6 @@
         "structured_output": true,
         "tool_choice": true
       },
-      "context_window": 256000,
       "description": "Command A is an open-weights 111B parameter model with a 256k context window focused on delivering great performance across agentic, multilingual, and coding use cases.\nCompared to other leading proprietary and open-weights models Command A delivers maximum performance with minimum hardware costs, excelling on business-critical agentic and multilingual tasks.",
       "display_name": "Command A",
       "modalities": {
@@ -4445,6 +4454,7 @@
     },
     "command-a-plus": {
       "aliases": [
+        "command-a-plus-05-2026",
         "cohere/command-a-plus",
         "cohere/command-a-plus-05-2026",
         "openrouter/cohere/command-a-plus",
@@ -4457,8 +4467,8 @@
         "structured_output": true,
         "tool_choice": true
       },
-      "context_window": 192000,
-      "display_name": "Cohere: Command A+",
+      "context_window": 128000,
+      "display_name": "Command A Plus",
       "max_output_tokens": 64000,
       "modalities": {
         "input": [
@@ -4472,29 +4482,7 @@
       "modes": [
         "chat"
       ],
-      "pricing": {
-        "cached_input_per_mtok": 0.15,
-        "currency": "USD",
-        "input_per_mtok": 0.3,
-        "output_per_mtok": 1.5
-      }
-    },
-    "command-a-plus-05-2026": {
-      "aliases": [
-        "cohere/command-a-plus-05-2026"
-      ],
-      "context_window": 128000,
-      "display_name": "Command A Plus 05 2026",
-      "max_output_tokens": 64000,
-      "modes": [
-        "chat"
-      ],
       "owned_by": "cohere",
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.0,
-        "output_per_mtok": 0.0
-      },
       "source_url": "https://cohere.com/pricing"
     },
     "command-a-reasoning-08-2025": {
@@ -4810,7 +4798,6 @@
         "cohere/command-r7b",
         "cohere/command-r7b-12-2024"
       ],
-      "context_window": 128000,
       "description": "Command R7B (12-2024) is a small, fast update of the Command R+ model, delivered in December 2024. It excels at RAG, tool use, agents, and similar tasks requiring complex reasoning and multiple steps.",
       "display_name": "Command R7B",
       "modes": [
@@ -7293,7 +7280,6 @@
         "mistral/devstral-small-latest",
         "mistral/labs-devstral-small-2512"
       ],
-      "deprecation_date": "2026-03-31",
       "description": "Devstral-Small-2505 is a 24B parameter agentic LLM fine-tuned from Mistral-Small-3.1, jointly developed by Mistral AI and All Hands AI for advanced software engineering tasks. It is optimized for codebase exploration, multi-file editing, and integration into coding agents, achieving state-of-the-art results on SWE-Bench Verified (46.8%).",
       "display_name": "Devstral Small",
       "modes": [
@@ -8860,7 +8846,7 @@
         "vision": true
       },
       "context_window": 65536,
-      "deprecation_date": "2026-01-15",
+      "deprecation_date": "2027-03-15",
       "description": "Google's specialized image generation model optimized for fast, high-quality image generation. Outputs images at 1024x1024 resolution, with each image consuming 1290 output tokens.",
       "display_name": "Gemini 2.5 Flash Image",
       "max_output_tokens": 32768,
@@ -9260,9 +9246,7 @@
         "gemini/gemini-2.5-flash-preview-tts"
       ],
       "context_window": 8192,
-      "deprecation_date": "2026-12-18",
       "display_name": "Gemini 2.5 Flash TTS",
-      "max_output_tokens": 16384,
       "modalities": {
         "input": [
           "text"
@@ -9457,9 +9441,7 @@
         "gemini/gemini-2.5-pro-preview-tts"
       ],
       "context_window": 8192,
-      "deprecation_date": "2026-12-18",
       "display_name": "Gemini 2.5 Pro TTS",
-      "max_output_tokens": 16384,
       "modalities": {
         "input": [
           "text"
@@ -11557,7 +11539,6 @@
         "vision": true
       },
       "context_window": 8192,
-      "deprecation_date": "2026-11-06",
       "description": "Google's multimodal embedding model for text, images, audio, video, and documents.",
       "display_name": "Gemini Embedding 2",
       "modalities": {
@@ -13096,7 +13077,6 @@
         "groq/gemma2-9b",
         "groq/gemma2-9b-it"
       ],
-      "deprecation_date": "2025-10-08",
       "display_name": "Gemma 2 9B 8k",
       "modes": [
         "chat"
@@ -17614,8 +17594,8 @@
       ],
       "context_window": 400000,
       "display_name": "GPT-5.1 Codex Mini",
-      "max_output_tokens": 128000,
       "modes": [
+        "chat",
         "responses"
       ],
       "owned_by": "openai",
@@ -17736,7 +17716,6 @@
       "context_window": 1050000,
       "description": "Frontier model for complex professional work.",
       "display_name": "GPT-5.6 Sol",
-      "max_output_tokens": 128000,
       "modalities": {
         "input": [
           "text",
@@ -19481,7 +19460,6 @@
       "context_window": 128000,
       "description": "GPT-5.3 Instant model used in ChatGPT",
       "display_name": "GPT-5.3 Chat",
-      "max_output_tokens": 16384,
       "modes": [
         "chat",
         "responses"
@@ -19647,6 +19625,7 @@
         "gpt-5-4-2026-03-05",
         "gpt-5.4-2026-03-05",
         "global.openai.gpt-5.4",
+        "us-gov.openai.gpt-5.4",
         "azure/gpt-5.4",
         "openai/gpt-5-4",
         "openai/gpt-5.4",
@@ -19658,6 +19637,7 @@
         "openai/gpt-5-4-2026-03-05",
         "openai/gpt-5.4-2026-03-05",
         "bedrock/global.openai.gpt-5.4",
+        "bedrock/us-gov.openai.gpt-5.4",
         "azure/azure_ai/gpt-5.4",
         "openrouter/openai/gpt-5.4",
         "openrouter/openai/gpt-5.4-20260305"
@@ -20590,9 +20570,11 @@
       "aliases": [
         "us.openai.gpt-5.6-cyber",
         "global.openai.gpt-5.6-cyber",
+        "us-gov.openai.gpt-5.6-cyber",
         "openai/gpt-5.6-cyber",
         "bedrock/us.openai.gpt-5.6-cyber",
-        "bedrock/global.openai.gpt-5.6-cyber"
+        "bedrock/global.openai.gpt-5.6-cyber",
+        "bedrock/us-gov.openai.gpt-5.6-cyber"
       ],
       "capabilities": {
         "computer_use": true,
@@ -20652,6 +20634,7 @@
         "in.openai.gpt-5.6-luna",
         "us.openai.gpt-5.6-luna",
         "global.openai.gpt-5.6-luna",
+        "us-gov.openai.gpt-5.6-luna",
         "regional.openai.gpt-5.6-luna",
         "azure/gpt-5.6-luna",
         "openai/gpt-5-6-luna",
@@ -20663,6 +20646,7 @@
         "bedrock/in.openai.gpt-5.6-luna",
         "bedrock/us.openai.gpt-5.6-luna",
         "bedrock/global.openai.gpt-5.6-luna",
+        "bedrock/us-gov.openai.gpt-5.6-luna",
         "bedrock/regional.openai.gpt-5.6-luna",
         "azure/azure_ai/gpt-5.6-luna",
         "openrouter/openai/gpt-5.6-luna",
@@ -20962,6 +20946,7 @@
         "in.openai.gpt-5.6-terra",
         "us.openai.gpt-5.6-terra",
         "global.openai.gpt-5.6-terra",
+        "us-gov.openai.gpt-5.6-terra",
         "regional.openai.gpt-5.6-terra",
         "azure/gpt-5.6-terra",
         "openai/gpt-5-6-terra",
@@ -20973,6 +20958,7 @@
         "bedrock/in.openai.gpt-5.6-terra",
         "bedrock/us.openai.gpt-5.6-terra",
         "bedrock/global.openai.gpt-5.6-terra",
+        "bedrock/us-gov.openai.gpt-5.6-terra",
         "bedrock/regional.openai.gpt-5.6-terra",
         "azure/azure_ai/gpt-5.6-terra",
         "openrouter/openai/gpt-5.6-terra",
@@ -25671,10 +25657,10 @@
         "system_messages": true,
         "tool_choice": true
       },
-      "context_window": 128000,
+      "context_window": 32000,
       "deprecation_date": "2027-01-20",
       "display_name": "GPT Realtime Mini",
-      "max_output_tokens": 32000,
+      "max_output_tokens": 4096,
       "modalities": {
         "input": [
           "image"
@@ -27837,6 +27823,7 @@
         "grok-4.6-latest",
         "us.xai.grok-4.6",
         "global.xai.grok-4.6",
+        "us-gov.xai.grok-4.6",
         "regional.xai.grok-4.6",
         "xai/grok-4.6",
         "x-ai/grok-4.6",
@@ -27848,6 +27835,7 @@
         "x-ai/grok-4.6-20260810",
         "bedrock/us.xai.grok-4.6",
         "bedrock/global.xai.grok-4.6",
+        "bedrock/us-gov.xai.grok-4.6",
         "bedrock/regional.xai.grok-4.6",
         "vertex_ai/xai/grok-4.6",
         "azure/azure_ai/grok-4.6",
@@ -27986,6 +27974,7 @@
         "grok-4.7-latest",
         "us.xai.grok-4.7",
         "global.xai.grok-4.7",
+        "us-gov.xai.grok-4.7",
         "regional.xai.grok-4.7",
         "xai/grok-4.7",
         "x-ai/grok-4.7",
@@ -27996,6 +27985,7 @@
         "x-ai/grok-4.7-20260916",
         "bedrock/us.xai.grok-4.7",
         "bedrock/global.xai.grok-4.7",
+        "bedrock/us-gov.xai.grok-4.7",
         "bedrock/regional.xai.grok-4.7",
         "vertex_ai/xai/grok-4.7",
         "azure/azure_ai/grok-4.7",
@@ -29543,6 +29533,115 @@
         "chat"
       ]
     },
+    "kimi-code-k3": {
+      "aliases": [
+        "k3",
+        "kimicode/k3",
+        "kimicode/kimi-code-k3"
+      ],
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "context_window": 1048576,
+      "display_name": "Kimi K3",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+    },
+    "kimi-code-k3-256k": {
+      "aliases": [
+        "k3-256k",
+        "kimicode/k3-256k",
+        "kimicode/kimi-code-k3-256k"
+      ],
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "context_window": 262144,
+      "display_name": "Kimi K3 (256K context)",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+    },
+    "kimi-code-k3.1-pro": {
+      "aliases": [
+        "k3.1-pro",
+        "kimicode/k3.1-pro",
+        "kimicode/kimi-code-k3.1-pro"
+      ],
+      "capabilities": {
+        "function_calling": true,
+        "reasoning": true,
+        "vision": true
+      },
+      "context_window": 1048576,
+      "display_name": "Kimi K3.1 Pro",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+    },
+    "kimi-code-k3.1-pro-highspeed": {
+      "aliases": [
+        "k3.1-pro-highspeed",
+        "kimicode/k3.1-pro-highspeed",
+        "kimicode/kimi-code-k3.1-pro-highspeed"
+      ],
+      "capabilities": {
+        "function_calling": true,
+        "reasoning": true,
+        "vision": true
+      },
+      "context_window": 1048576,
+      "display_name": "Kimi K3.1 Pro Highspeed",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+    },
     "kimi-for-coding": {
       "aliases": [
         "kimicode/kimi-for-coding"
@@ -30163,17 +30262,12 @@
     },
     "kimi-k3": {
       "aliases": [
-        "k3",
         "Kimi-K3",
-        "k3-256k",
         "moonshotai.kimi-k3",
         "in.moonshotai.kimi-k3",
         "us.moonshotai.kimi-k3",
         "global.moonshotai.kimi-k3",
         "regional.moonshotai.kimi-k3",
-        "kimicode/k3",
-        "kimicode/k3-256k",
-        "kimicode/kimi-k3",
         "fireworks/kimi-k3",
         "moonshotai/Kimi-K3",
         "moonshotai/kimi-k3",
@@ -30195,7 +30289,12 @@
         "fireworks/accounts/fireworks/models/kimi-k3"
       ],
       "capabilities": {
+        "function_calling": true,
+        "prompt_caching": true,
         "reasoning": true,
+        "response_schema": true,
+        "system_messages": true,
+        "tool_choice": true,
         "vision": true
       },
       "context_window": 1040000,
@@ -30359,11 +30458,8 @@
     },
     "kimi-k3.1-pro": {
       "aliases": [
-        "k3.1-pro",
         "Kimi-K3.1-Pro",
-        "kimicode/k3.1-pro",
         "azure_ai/kimi-k3.1-pro",
-        "kimicode/kimi-k3.1-pro",
         "moonshotai/Kimi-K3.1-Pro",
         "moonshotai/kimi-k3.1-pro",
         "ollama_cloud/kimi-k3.1-pro",
@@ -30376,17 +30472,18 @@
       ],
       "capabilities": {
         "function_calling": true,
+        "prompt_caching": true,
         "reasoning": true,
+        "tool_choice": true,
         "vision": true
       },
-      "context_window": 1048576,
-      "display_name": "Kimi K3.1 Pro",
+      "context_window": 1000000,
+      "display_name": "kimi-k3.1-pro",
       "max_output_tokens": 262144,
       "modalities": {
         "input": [
           "text",
-          "image",
-          "video"
+          "image"
         ],
         "output": [
           "text"
@@ -30402,35 +30499,7 @@
         "input_per_mtok": 2.0,
         "output_per_mtok": 10.0
       },
-      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
-    },
-    "kimi-k3.1-pro-highspeed": {
-      "aliases": [
-        "k3.1-pro-highspeed",
-        "kimicode/k3.1-pro-highspeed",
-        "kimicode/kimi-k3.1-pro-highspeed"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "vision": true
-      },
-      "context_window": 1048576,
-      "display_name": "Kimi K3.1 Pro Highspeed",
-      "modalities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat"
-      ],
-      "source_url": "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+      "source_url": "https://ollama.com/pricing"
     },
     "kimi-k3p1-pro": {
       "aliases": [
@@ -34651,7 +34720,19 @@
         "cached_input_per_mtok": 0.06,
         "currency": "USD",
         "input_per_mtok": 0.3,
-        "output_per_mtok": 1.2
+        "output_per_mtok": 1.2,
+        "tiers": [
+          {
+            "input_per_mtok": 0.3,
+            "output_per_mtok": 1.2,
+            "up_to_tokens": 512000
+          },
+          {
+            "input_per_mtok": 0.6,
+            "output_per_mtok": 2.4,
+            "up_to_tokens": 1000000
+          }
+        ]
       },
       "rankings": {
         "livebench": {
@@ -35184,7 +35265,6 @@
         "mistral/ministral-8b",
         "mistral/ministral-8b-2410"
       ],
-      "deprecation_date": "2025-12-31",
       "description": "Ministral 8B is an 8B parameter model featuring a unique interleaved sliding-window attention pattern for faster, memory-efficient inference. Designed for edge use cases, it supports up to 128k context length and excels in knowledge and reasoning tasks. It outperforms peers in the sub-10B category, making it perfect for low-latency, privacy-first applications.",
       "display_name": "Ministral 8B 24.10",
       "modes": [
@@ -35284,7 +35364,6 @@
         "mistral/mistral-7b",
         "mistral/open-mistral-7b"
       ],
-      "deprecation_date": "2025-03-30",
       "display_name": "Mistral 7B",
       "modes": [
         "chat"
@@ -35577,7 +35656,6 @@
         "tool_choice": true
       },
       "context_window": 1000000,
-      "deprecation_date": "2026-05-31",
       "description": "This is Mistral AI's flagship model, Mistral Large 2 (version `mistral-large-2407`). It's a proprietary weights-available model and excels at reasoning, code, JSON, chat, and more. Read the launch announcement here.",
       "display_name": "Mistral Large",
       "modalities": {
@@ -36110,7 +36188,6 @@
         "tool_choice": true,
         "vision": true
       },
-      "deprecation_date": "2026-08-31",
       "description": "Mistral Medium 3 is a high-performance enterprise-grade language model designed to deliver frontier-level capabilities at significantly reduced operational cost. It balances state-of-the-art reasoning and multimodal performance with 8× lower cost compared to traditional large models, making it suitable for scalable deployments across professional and industrial use cases.",
       "display_name": "Mistral Medium 3 and 3.1",
       "modes": [
@@ -36461,7 +36538,6 @@
         "mistral/mistral-ocr-2503",
         "mistral/mistral-ocr-2503-completion"
       ],
-      "deprecation_date": "2025-12-31",
       "display_name": "Mistral OCR",
       "modes": [
         "ocr"
@@ -36487,7 +36563,6 @@
         "mistral/mistral-ocr-2505",
         "mistral/mistral-ocr-2505-completion"
       ],
-      "deprecation_date": "2026-05-31",
       "display_name": "Mistral OCR 2",
       "modes": [
         "ocr"
@@ -36526,10 +36601,6 @@
         "ocr"
       ],
       "owned_by": "mistral",
-      "pricing": {
-        "currency": "USD",
-        "per_page": 0.002
-      },
       "source_url": "https://mistral.ai/pricing/api"
     },
     "mistral-ocr-3": {
@@ -36648,7 +36719,6 @@
         "structured_output": true,
         "tool_choice": true
       },
-      "deprecation_date": "2025-09-30",
       "description": "Mistral Saba is a 24B-parameter language model specifically designed for the Middle East and South Asia, delivering accurate and contextually relevant responses while maintaining efficient performance. Trained on curated regional datasets, it supports multiple Indian-origin languages—including Tamil and Malayalam—alongside Arabic. This makes it a versatile option for a range of regional and multilingual applications. Read more at the blog post here",
       "display_name": "Mistral Saba",
       "modalities": {
@@ -36939,7 +37009,6 @@
         "structured_output": true,
         "tool_choice": true
       },
-      "deprecation_date": "2026-07-31",
       "description": "Mistral-Small-3.2-24B-Instruct-2506 is an updated 24B parameter model from Mistral optimized for instruction following, repetition reduction, and improved function calling.",
       "display_name": "Mistral Small 3.2 24B",
       "modalities": {
@@ -37199,7 +37268,6 @@
         "fireworks/mixtral-8x7b",
         "mistral/open-mixtral-8x7b"
       ],
-      "deprecation_date": "2025-03-30",
       "display_name": "Mixtral 8x7B",
       "modes": [
         "chat"
@@ -38648,7 +38716,9 @@
     "nemotron-nano-12b-v2": {
       "aliases": [
         "nvidia.nemotron-nano-12b-v2",
-        "bedrock/nvidia.nemotron-nano-12b-v2"
+        "us-gov.nvidia.nemotron-nano-12b-v2",
+        "bedrock/nvidia.nemotron-nano-12b-v2",
+        "bedrock/us-gov.nvidia.nemotron-nano-12b-v2"
       ],
       "capabilities": {
         "function_calling": true,
@@ -38673,8 +38743,10 @@
       "aliases": [
         "nvidia.nemotron-nano-3-30b",
         "nvidia.nemotron-nano-3-30b:0",
+        "us-gov.nvidia.nemotron-nano-3-30b",
         "bedrock/nvidia.nemotron-nano-3-30b",
-        "bedrock/nvidia.nemotron-nano-3-30b:0"
+        "bedrock/nvidia.nemotron-nano-3-30b:0",
+        "bedrock/us-gov.nvidia.nemotron-nano-3-30b"
       ],
       "capabilities": {
         "function_calling": true,
@@ -38717,8 +38789,10 @@
         "nvidia.nemotron-nano-9b",
         "nvidia.nemotron-nano-9b-v2",
         "nvidia.nemotron-nano-9b-v2:0",
+        "us-gov.nvidia.nemotron-nano-9b-v2",
         "bedrock/nvidia.nemotron-nano-9b-v2",
-        "bedrock/nvidia.nemotron-nano-9b-v2:0"
+        "bedrock/nvidia.nemotron-nano-9b-v2:0",
+        "bedrock/us-gov.nvidia.nemotron-nano-9b-v2"
       ],
       "capabilities": {
         "function_calling": true,
@@ -38742,8 +38816,10 @@
       "aliases": [
         "nvidia.nemotron-super-3-120b",
         "nvidia.nemotron-super-3-120b:0",
+        "us-gov.nvidia.nemotron-super-3-120b",
         "bedrock/nvidia.nemotron-super-3-120b",
-        "bedrock/nvidia.nemotron-super-3-120b:0"
+        "bedrock/nvidia.nemotron-super-3-120b:0",
+        "bedrock/us-gov.nvidia.nemotron-super-3-120b"
       ],
       "capabilities": {
         "function_calling": true,
@@ -41381,7 +41457,6 @@
         "tool_choice": true,
         "vision": true
       },
-      "deprecation_date": "2026-05-31",
       "description": "Pixtral Large is a 124B parameter, open-weight, multimodal model built on top of Mistral Large 2. The model is able to understand documents, charts and natural images.",
       "display_name": "Pixtral Large 2411",
       "modes": [
@@ -47435,590 +47510,6 @@
         "input_per_mtok": 0.4,
         "output_per_mtok": 0.4
       }
-    },
-    "us-gov.anthropic.claude-fable-5-1": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-fable-5-1"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Fable 5 1",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 24.0,
-        "cache_write_per_mtok": 15.0,
-        "cached_input_per_mtok": 0.3,
-        "currency": "USD",
-        "input_per_mtok": 12.0,
-        "output_per_mtok": 60.0
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.anthropic.claude-fable-5-2": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-fable-5-2"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Fable 5 2",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 19.2,
-        "cache_write_per_mtok": 12.0,
-        "cached_input_per_mtok": 0.24,
-        "currency": "USD",
-        "input_per_mtok": 9.6,
-        "output_per_mtok": 48.0
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
-    },
-    "us-gov.anthropic.claude-haiku-5-5": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-haiku-5-5"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Haiku 5 5",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 0.24,
-        "cache_write_per_mtok": 0.15,
-        "cached_input_per_mtok": 0.012,
-        "currency": "USD",
-        "input_per_mtok": 0.12,
-        "output_per_mtok": 0.6,
-        "tiers": [
-          {
-            "input_per_mtok": 0.12,
-            "output_per_mtok": 0.6,
-            "up_to_tokens": 100000
-          },
-          {
-            "input_per_mtok": 0.6,
-            "output_per_mtok": 3.0,
-            "up_to_tokens": 1000000
-          }
-        ]
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
-    },
-    "us-gov.anthropic.claude-mythos-5-2": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-mythos-5-2"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Mythos 5 2",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 19.2,
-        "cache_write_per_mtok": 12.0,
-        "cached_input_per_mtok": 0.24,
-        "currency": "USD",
-        "input_per_mtok": 9.6,
-        "output_per_mtok": 48.0
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
-    },
-    "us-gov.anthropic.claude-opus-4-8": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-opus-4-8"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Opus 4 8",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 12.0,
-        "cache_write_per_mtok": 7.5,
-        "cached_input_per_mtok": 0.6,
-        "currency": "USD",
-        "input_per_mtok": 6.0,
-        "output_per_mtok": 30.0
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.anthropic.claude-opus-5": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-opus-5"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Opus 5",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 12.0,
-        "cache_write_per_mtok": 7.5,
-        "cached_input_per_mtok": 0.6,
-        "currency": "USD",
-        "input_per_mtok": 6.0,
-        "output_per_mtok": 30.0
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-gov-west-1/index.json"
-    },
-    "us-gov.anthropic.claude-opus-5-5": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-opus-5-5"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Opus 5 5",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 9.6,
-        "cache_write_per_mtok": 6.0,
-        "cached_input_per_mtok": 0.24,
-        "currency": "USD",
-        "input_per_mtok": 4.8,
-        "output_per_mtok": 24.0
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.anthropic.claude-sonnet-5": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-sonnet-5"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Sonnet 5",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 4.8,
-        "cache_write_per_mtok": 3.0,
-        "cached_input_per_mtok": 0.24,
-        "currency": "USD",
-        "input_per_mtok": 2.4,
-        "output_per_mtok": 12.0
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.anthropic.claude-sonnet-5-5": {
-      "aliases": [
-        "bedrock/us-gov.anthropic.claude-sonnet-5-5"
-      ],
-      "capabilities": {
-        "computer_use": true,
-        "function_calling": true,
-        "pdf_input": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1000000,
-      "display_name": "Us Gov Anthropic Claude Sonnet 5 5",
-      "max_output_tokens": 128000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cache_write_1h_per_mtok": 4.8,
-        "cache_write_per_mtok": 3.0,
-        "cached_input_per_mtok": 0.12,
-        "currency": "USD",
-        "input_per_mtok": 2.4,
-        "output_per_mtok": 12.0
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
-    },
-    "us-gov.nvidia.nemotron-nano-12b-v2": {
-      "aliases": [
-        "bedrock/us-gov.nvidia.nemotron-nano-12b-v2"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "response_schema": true,
-        "system_messages": true,
-        "vision": true
-      },
-      "context_window": 128000,
-      "display_name": "Us Gov Nvidia Nemotron Nano 12b v2",
-      "max_output_tokens": 8192,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.24,
-        "output_per_mtok": 0.72
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16.html"
-    },
-    "us-gov.nvidia.nemotron-nano-3-30b": {
-      "aliases": [
-        "bedrock/us-gov.nvidia.nemotron-nano-3-30b"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "response_schema": true,
-        "system_messages": true,
-        "tool_choice": true
-      },
-      "context_window": 262144,
-      "display_name": "Us Gov Nvidia Nemotron Nano 3 30b",
-      "max_output_tokens": 8192,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.072,
-        "output_per_mtok": 0.288
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.nvidia.nemotron-nano-9b-v2": {
-      "aliases": [
-        "bedrock/us-gov.nvidia.nemotron-nano-9b-v2"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "response_schema": true,
-        "system_messages": true
-      },
-      "context_window": 128000,
-      "display_name": "Us Gov Nvidia Nemotron Nano 9b v2",
-      "max_output_tokens": 8192,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.072,
-        "output_per_mtok": 0.276
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-9b-v2.html"
-    },
-    "us-gov.nvidia.nemotron-super-3-120b": {
-      "aliases": [
-        "bedrock/us-gov.nvidia.nemotron-super-3-120b"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "response_schema": true,
-        "system_messages": true,
-        "tool_choice": true
-      },
-      "context_window": 256000,
-      "display_name": "Us Gov Nvidia Nemotron Super 3 120b",
-      "max_output_tokens": 32768,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.18,
-        "output_per_mtok": 0.78
-      },
-      "source_url": "https://aws.amazon.com/bedrock/pricing/"
-    },
-    "us-gov.openai.gpt-5.4": {
-      "aliases": [
-        "bedrock/us-gov.openai.gpt-5.4"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 922000,
-      "display_name": "Us Gov Openai GPT 5 4",
-      "max_output_tokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat",
-        "responses"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.3375,
-        "currency": "USD",
-        "input_per_mtok": 3.375,
-        "output_per_mtok": 20.25
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-54.md"
-    },
-    "us-gov.openai.gpt-5.6-cyber": {
-      "aliases": [
-        "bedrock/us-gov.openai.gpt-5.6-cyber"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 922000,
-      "display_name": "Us Gov Openai GPT 5 6 Cyber",
-      "max_output_tokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat",
-        "responses"
-      ],
-      "pricing": {
-        "cache_write_per_mtok": 21.09375,
-        "cached_input_per_mtok": 1.6875,
-        "currency": "USD",
-        "input_per_mtok": 16.875,
-        "output_per_mtok": 101.25
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-cyber.html"
-    },
-    "us-gov.openai.gpt-5.6-luna": {
-      "aliases": [
-        "bedrock/us-gov.openai.gpt-5.6-luna"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 922000,
-      "display_name": "Us Gov Openai GPT 5 6 Luna",
-      "max_output_tokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat",
-        "responses"
-      ],
-      "pricing": {
-        "cache_write_per_mtok": 0.3375,
-        "cached_input_per_mtok": 0.027,
-        "currency": "USD",
-        "input_per_mtok": 0.27,
-        "output_per_mtok": 1.62,
-        "tiers": [
-          {
-            "input_per_mtok": 0.27,
-            "output_per_mtok": 1.62,
-            "up_to_tokens": 272000
-          },
-          {
-            "input_per_mtok": 0.54,
-            "output_per_mtok": 2.43,
-            "up_to_tokens": 922000
-          }
-        ]
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-luna.md"
-    },
-    "us-gov.openai.gpt-5.6-terra": {
-      "aliases": [
-        "bedrock/us-gov.openai.gpt-5.6-terra"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 922000,
-      "display_name": "Us Gov Openai GPT 5 6 Terra",
-      "max_output_tokens": 128000,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat",
-        "responses"
-      ],
-      "pricing": {
-        "cache_write_per_mtok": 3.375,
-        "cached_input_per_mtok": 0.27,
-        "currency": "USD",
-        "input_per_mtok": 2.7,
-        "output_per_mtok": 16.2,
-        "tiers": [
-          {
-            "input_per_mtok": 2.7,
-            "output_per_mtok": 16.2,
-            "up_to_tokens": 272000
-          },
-          {
-            "input_per_mtok": 5.4,
-            "output_per_mtok": 24.3,
-            "up_to_tokens": 922000
-          }
-        ]
-      },
-      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-terra.md"
-    },
-    "us-gov.xai.grok-4.6": {
-      "aliases": [
-        "bedrock/us-gov.xai.grok-4.6"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 500000,
-      "display_name": "Us Gov Xai Grok 4 6",
-      "max_output_tokens": 500000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.66,
-        "currency": "USD",
-        "input_per_mtok": 2.64,
-        "output_per_mtok": 7.92
-      }
-    },
-    "us-gov.xai.grok-4.7": {
-      "aliases": [
-        "bedrock/us-gov.xai.grok-4.7"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "reasoning": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 524288,
-      "display_name": "Us Gov Xai Grok 4 7",
-      "max_output_tokens": 524288,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.66,
-        "currency": "USD",
-        "input_per_mtok": 2.64,
-        "output_per_mtok": 7.92
-      },
-      "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-gov-east-1/index.json"
     },
     "v3-v1": {
       "aliases": [
@@ -61729,7 +61220,7 @@
       "context_window": 100000,
       "enabled": true,
       "max_output_tokens": 8191,
-      "model_ref": "claude-instant",
+      "model_ref": "claude-instant-v1",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.8,
@@ -62239,7 +61730,7 @@
       "context_window": 100000,
       "enabled": true,
       "max_output_tokens": 8191,
-      "model_ref": "claude",
+      "model_ref": "claude-v1",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 8.0,
@@ -62251,24 +61742,11 @@
         "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
       ]
     },
-    "bedrock/anthropic.claude-v2": {
-      "enabled": true,
-      "model_ref": "claude",
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 8.0,
-        "output_per_mtok": 24.0
-      },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
-      "source_urls": [
-        "https://configs.portkey.ai/pricing/bedrock.json"
-      ]
-    },
     "bedrock/anthropic.claude-v2:1": {
       "context_window": 100000,
       "enabled": true,
       "max_output_tokens": 8191,
-      "model_ref": "claude",
+      "model_ref": "claude-v2.1",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 8.0,
@@ -62960,22 +62438,6 @@
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
-    "bedrock/claude": {
-      "context_window": 100000,
-      "enabled": true,
-      "max_output_tokens": 8191,
-      "model_ref": "claude",
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 8.0,
-        "output_per_mtok": 24.0
-      },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
-      "source_urls": [
-        "https://configs.portkey.ai/pricing/bedrock.json",
-        "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
-      ]
-    },
     "bedrock/claude-3-5-haiku-20241022": {
       "context_window": 200000,
       "enabled": true,
@@ -63257,11 +62719,11 @@
         "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
       ]
     },
-    "bedrock/claude-instant": {
+    "bedrock/claude-instant-v1": {
       "context_window": 100000,
       "enabled": true,
       "max_output_tokens": 8191,
-      "model_ref": "claude-instant",
+      "model_ref": "claude-instant-v1",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.8,
@@ -63456,6 +62918,7 @@
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/ap-southeast-2/index.json",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/eu-west-1/index.json",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-gov-west-1/index.json",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
@@ -63596,6 +63059,23 @@
       "enabled": true,
       "model_ref": "claude-sonnet-latest",
       "source_urls": [
+        "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+      ]
+    },
+    "bedrock/claude-v2.1": {
+      "context_window": 100000,
+      "enabled": true,
+      "max_output_tokens": 8191,
+      "model_ref": "claude-v2.1",
+      "pricing": {
+        "currency": "USD",
+        "input_per_mtok": 8.0,
+        "output_per_mtok": 24.0
+      },
+      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
+      "provider_model_id": "anthropic.claude-v2:1",
+      "source_urls": [
+        "https://configs.portkey.ai/pricing/bedrock.json",
         "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
       ]
     },
@@ -68020,8 +67500,8 @@
         "output_per_mtok": 0.6
       },
       "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
-      "provider_model_id": "nvidia.nemotron-nano-12b-v2",
       "source_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16.html",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json"
       ]
     },
@@ -68037,6 +67517,7 @@
       },
       "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
+        "https://aws.amazon.com/bedrock/pricing/",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
@@ -68068,6 +67549,7 @@
       },
       "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-9b-v2.html",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
@@ -68084,6 +67566,7 @@
       },
       "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
+        "https://aws.amazon.com/bedrock/pricing/",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
@@ -70719,7 +70202,7 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-fable-5-1",
+      "model_ref": "claude-fable-5-1",
       "pricing": {
         "cache_write_1h_per_mtok": 24.0,
         "cache_write_per_mtok": 15.0,
@@ -70737,7 +70220,7 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-fable-5-2",
+      "model_ref": "claude-fable-5-2",
       "pricing": {
         "cache_write_1h_per_mtok": 19.2,
         "cache_write_per_mtok": 12.0,
@@ -70755,14 +70238,14 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-haiku-5-5",
+      "model_ref": "claude-haiku-5-5",
       "pricing": {
-        "cache_write_1h_per_mtok": 0.24,
-        "cache_write_per_mtok": 0.15,
-        "cached_input_per_mtok": 0.012,
+        "cache_write_1h_per_mtok": 0.22,
+        "cache_write_per_mtok": 0.1375,
+        "cached_input_per_mtok": 0.011,
         "currency": "USD",
-        "input_per_mtok": 0.12,
-        "output_per_mtok": 0.6,
+        "input_per_mtok": 0.11,
+        "output_per_mtok": 0.55,
         "tiers": [
           {
             "input_per_mtok": 0.12,
@@ -70776,16 +70259,17 @@
           }
         ]
       },
-      "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
-        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+        "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "bedrock/us-gov.anthropic.claude-mythos-5-2": {
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-mythos-5-2",
+      "model_ref": "claude-mythos-5-2",
       "pricing": {
         "cache_write_1h_per_mtok": 19.2,
         "cache_write_per_mtok": 12.0,
@@ -70803,7 +70287,7 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-opus-4-8",
+      "model_ref": "claude-opus-4-8",
       "pricing": {
         "cache_write_1h_per_mtok": 12.0,
         "cache_write_per_mtok": 7.5,
@@ -70822,7 +70306,7 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-opus-5",
+      "model_ref": "claude-opus-5",
       "pricing": {
         "cache_write_1h_per_mtok": 12.0,
         "cache_write_per_mtok": 7.5,
@@ -70840,7 +70324,7 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-opus-5-5",
+      "model_ref": "claude-opus-5-5",
       "pricing": {
         "cache_write_1h_per_mtok": 9.6,
         "cache_write_per_mtok": 6.0,
@@ -70889,9 +70373,9 @@
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-sonnet-5",
+      "model_ref": "claude-sonnet-5",
       "pricing": {
-        "cache_write_1h_per_mtok": 4.8,
+        "cache_write_1h_per_mtok": 4.4,
         "cache_write_per_mtok": 3.0,
         "cached_input_per_mtok": 0.24,
         "currency": "USD",
@@ -70901,32 +70385,34 @@
       "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
       "source_urls": [
         "https://aws.amazon.com/bedrock/pricing/",
-        "https://configs.portkey.ai/pricing/bedrock.json"
+        "https://configs.portkey.ai/pricing/bedrock.json",
+        "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "bedrock/us-gov.anthropic.claude-sonnet-5-5": {
       "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.anthropic.claude-sonnet-5-5",
+      "model_ref": "claude-sonnet-5-5",
       "pricing": {
-        "cache_write_1h_per_mtok": 4.8,
-        "cache_write_per_mtok": 3.0,
-        "cached_input_per_mtok": 0.12,
+        "cache_write_1h_per_mtok": 4.4,
+        "cache_write_per_mtok": 2.75,
+        "cached_input_per_mtok": 0.11,
         "currency": "USD",
-        "input_per_mtok": 2.4,
-        "output_per_mtok": 12.0
+        "input_per_mtok": 2.2,
+        "output_per_mtok": 11.0
       },
-      "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
-        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
+        "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "bedrock/us-gov.nvidia.nemotron-nano-12b-v2": {
       "context_window": 128000,
       "enabled": true,
       "max_output_tokens": 8192,
-      "model_ref": "us-gov.nvidia.nemotron-nano-12b-v2",
+      "model_ref": "nemotron-nano-12b-v2",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.24,
@@ -70941,7 +70427,7 @@
       "context_window": 262144,
       "enabled": true,
       "max_output_tokens": 8192,
-      "model_ref": "us-gov.nvidia.nemotron-nano-3-30b",
+      "model_ref": "nemotron-nano-3-30b",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.072,
@@ -70956,7 +70442,7 @@
       "context_window": 128000,
       "enabled": true,
       "max_output_tokens": 8192,
-      "model_ref": "us-gov.nvidia.nemotron-nano-9b-v2",
+      "model_ref": "nemotron-nano-9b-v2",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.072,
@@ -70971,7 +70457,7 @@
       "context_window": 256000,
       "enabled": true,
       "max_output_tokens": 32768,
-      "model_ref": "us-gov.nvidia.nemotron-super-3-120b",
+      "model_ref": "nemotron-super-3-120b",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.18,
@@ -70989,7 +70475,7 @@
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.openai.gpt-5.4",
+      "model_ref": "gpt-5.4",
       "pricing": {
         "cached_input_per_mtok": 0.3375,
         "currency": "USD",
@@ -71009,7 +70495,7 @@
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.openai.gpt-5.6-cyber",
+      "model_ref": "gpt-5.6-cyber",
       "pricing": {
         "cache_write_per_mtok": 21.09375,
         "cached_input_per_mtok": 1.6875,
@@ -71030,7 +70516,7 @@
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.openai.gpt-5.6-luna",
+      "model_ref": "gpt-5.6-luna",
       "pricing": {
         "cache_write_per_mtok": 0.3375,
         "cached_input_per_mtok": 0.027,
@@ -71063,7 +70549,7 @@
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
-      "model_ref": "us-gov.openai.gpt-5.6-terra",
+      "model_ref": "gpt-5.6-terra",
       "pricing": {
         "cache_write_per_mtok": 3.375,
         "cached_input_per_mtok": 0.27,
@@ -71131,7 +70617,7 @@
         "/v1/chat/completions"
       ],
       "max_output_tokens": 500000,
-      "model_ref": "us-gov.xai.grok-4.6",
+      "model_ref": "grok-4.6",
       "pricing": {
         "cached_input_per_mtok": 0.66,
         "currency": "USD",
@@ -71150,7 +70636,7 @@
         "/v1/chat/completions"
       ],
       "max_output_tokens": 524288,
-      "model_ref": "us-gov.xai.grok-4.7",
+      "model_ref": "grok-4.7",
       "pricing": {
         "cached_input_per_mtok": 0.66,
         "currency": "USD",
@@ -73387,17 +72873,21 @@
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
+    "cohere/command-a-plus": {
+      "context_window": 128000,
+      "enabled": true,
+      "max_output_tokens": 64000,
+      "model_ref": "command-a-plus",
+      "provider_model_id": "command-a-plus-05-2026",
+      "source_urls": [
+        "https://cohere.com/pricing"
+      ]
+    },
     "cohere/command-a-plus-05-2026": {
       "context_window": 128000,
       "enabled": true,
       "max_output_tokens": 64000,
-      "model_ref": "command-a-plus-05-2026",
-      "pricing": {
-        "currency": "USD",
-        "input_per_mtok": 0.0,
-        "output_per_mtok": 0.0
-      },
-      "pricing_source_url": "https://cohere.com/pricing",
+      "model_ref": "command-a-plus",
       "source_urls": [
         "https://cohere.com/pricing"
       ]
@@ -73491,7 +72981,6 @@
       ]
     },
     "cohere/command-r-03-2024": {
-      "context_window": 128000,
       "enabled": true,
       "model_ref": "command-r",
       "pricing": {
@@ -73535,7 +73024,6 @@
       ]
     },
     "cohere/command-r-plus-04-2024": {
-      "context_window": 128000,
       "enabled": true,
       "model_ref": "command-r-plus",
       "pricing": {
@@ -74043,6 +73531,7 @@
         "output_per_mtok": 0.27
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "deepseek-ai/DeepSeek-V4-Flash-0731",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74106,6 +73595,7 @@
         "output_per_mtok": 0.3
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "google/gemma-4-26B-A4B-it",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74121,6 +73611,7 @@
         "output_per_mtok": 0.34
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "google/gemma-4-31B-it",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74136,6 +73627,7 @@
         "output_per_mtok": 2.42
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "zai-org/GLM-5.2",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74151,6 +73643,7 @@
         "output_per_mtok": 3.0
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "zai-org/GLM-5.3",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74166,6 +73659,7 @@
         "output_per_mtok": 0.38
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "zai-org/GLM-5.3-Flash",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74211,6 +73705,7 @@
         "output_per_mtok": 0.17
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "openai/gpt-oss-120b",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74226,6 +73721,7 @@
         "output_per_mtok": 0.13
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "openai/gpt-oss-20b",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -74366,6 +73862,7 @@
         "output_per_mtok": 0.96
       },
       "pricing_source_url": "https://www.coreweave.com/forge-pricing/inference-agents",
+      "provider_model_id": "MiniMaxAI/MiniMax-M3",
       "source_urls": [
         "https://www.coreweave.com/forge-pricing/inference-agents"
       ]
@@ -85818,7 +85315,7 @@
     "kimicode/k3": {
       "context_window": 1048576,
       "enabled": true,
-      "model_ref": "kimi-k3",
+      "model_ref": "kimi-code-k3",
       "source_urls": [
         "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
       ]
@@ -85826,7 +85323,7 @@
     "kimicode/k3-256k": {
       "context_window": 262144,
       "enabled": true,
-      "model_ref": "kimi-k3",
+      "model_ref": "kimi-code-k3-256k",
       "source_urls": [
         "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
       ]
@@ -85834,7 +85331,7 @@
     "kimicode/k3.1-pro": {
       "context_window": 1048576,
       "enabled": true,
-      "model_ref": "kimi-k3.1-pro",
+      "model_ref": "kimi-code-k3.1-pro",
       "source_urls": [
         "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
       ]
@@ -85842,7 +85339,43 @@
     "kimicode/k3.1-pro-highspeed": {
       "context_window": 1048576,
       "enabled": true,
-      "model_ref": "kimi-k3.1-pro-highspeed",
+      "model_ref": "kimi-code-k3.1-pro-highspeed",
+      "source_urls": [
+        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+      ]
+    },
+    "kimicode/kimi-code-k3": {
+      "context_window": 1048576,
+      "enabled": true,
+      "model_ref": "kimi-code-k3",
+      "provider_model_id": "k3",
+      "source_urls": [
+        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+      ]
+    },
+    "kimicode/kimi-code-k3-256k": {
+      "context_window": 262144,
+      "enabled": true,
+      "model_ref": "kimi-code-k3-256k",
+      "provider_model_id": "k3-256k",
+      "source_urls": [
+        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+      ]
+    },
+    "kimicode/kimi-code-k3.1-pro": {
+      "context_window": 1048576,
+      "enabled": true,
+      "model_ref": "kimi-code-k3.1-pro",
+      "provider_model_id": "k3.1-pro",
+      "source_urls": [
+        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+      ]
+    },
+    "kimicode/kimi-code-k3.1-pro-highspeed": {
+      "context_window": 1048576,
+      "enabled": true,
+      "model_ref": "kimi-code-k3.1-pro-highspeed",
+      "provider_model_id": "k3.1-pro-highspeed",
       "source_urls": [
         "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
       ]
@@ -85859,32 +85392,6 @@
       "context_window": 262144,
       "enabled": true,
       "model_ref": "kimi-for-coding-highspeed",
-      "source_urls": [
-        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
-      ]
-    },
-    "kimicode/kimi-k3": {
-      "context_window": 1048576,
-      "enabled": true,
-      "model_ref": "kimi-k3",
-      "source_urls": [
-        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
-      ]
-    },
-    "kimicode/kimi-k3.1-pro": {
-      "context_window": 1048576,
-      "enabled": true,
-      "model_ref": "kimi-k3.1-pro",
-      "provider_model_id": "k3.1-pro",
-      "source_urls": [
-        "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
-      ]
-    },
-    "kimicode/kimi-k3.1-pro-highspeed": {
-      "context_window": 1048576,
-      "enabled": true,
-      "model_ref": "kimi-k3.1-pro-highspeed",
-      "provider_model_id": "k3.1-pro-highspeed",
       "source_urls": [
         "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
       ]
@@ -88113,6 +87620,11 @@
       "context_window": 16384,
       "enabled": true,
       "model_ref": "mistral-ocr-2512-completion",
+      "pricing": {
+        "currency": "USD",
+        "per_page": 0.002
+      },
+      "pricing_source_url": "https://docs.mistral.ai/inference/pricing",
       "source_urls": [
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
@@ -98240,23 +97752,6 @@
       "pricing_source_url": "https://openrouter.ai/cohere/command-r7b-12-2024",
       "source_urls": [
         "https://openrouter.ai/cohere/command-r7b-12-2024"
-      ]
-    },
-    "openrouter/command-a-plus": {
-      "context_window": 192000,
-      "enabled": true,
-      "max_output_tokens": 64000,
-      "model_ref": "command-a-plus",
-      "pricing": {
-        "cached_input_per_mtok": 0.15,
-        "currency": "USD",
-        "input_per_mtok": 0.3,
-        "output_per_mtok": 1.5
-      },
-      "pricing_source_url": "https://openrouter.ai/cohere/command-a-plus",
-      "provider_model_id": "cohere/command-a-plus",
-      "source_urls": [
-        "https://openrouter.ai/cohere/command-a-plus"
       ]
     },
     "openrouter/command-r7b-12-2024": {
@@ -118151,6 +117646,7 @@
         "env_var": "KIMICODE_API_KEY",
         "type": "bearer"
       },
+      "base_url_env": "KIMICODE_BASE_URL",
       "default_base_url": "https://api.kimi.ai/coding/v1",
       "display_name": "Kimi Code",
       "docs_url": "https://www.kimi.com/code/docs/en/",
