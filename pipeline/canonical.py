@@ -101,3 +101,16 @@ def _derive_org_prefixed(name: str) -> str | None:
     if len(segments) not in allowed_lengths or not all(segments):
         return None
     return segments[-1]
+
+
+# How hosts respell a model that already has a plain name: Azure marks
+# Fireworks-hosted and Cohere models with a prefix, Mistral prefixes Z.ai
+# models, inference hosts repeat the vendor, and Fireworks writes "5p3" for 5.3.
+HOST_PREFIXES = re.compile(r"^(?:fw-|cohere-|zai-|meta-(?=llama)|nvidia-(?=nemotron))")
+HOST_DECIMAL_POINT = re.compile(r"(?<=\d)p(?=\d)")
+
+
+def plain_model_spelling(model_key: str) -> str:
+    """Undo a host's respelling of a model name; the result may or may not exist."""
+    plain = HOST_PREFIXES.sub("", model_key.lower())
+    return HOST_DECIMAL_POINT.sub(".", plain)

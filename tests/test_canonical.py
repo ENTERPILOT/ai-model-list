@@ -116,3 +116,29 @@ def test_a_scoped_govcloud_id_is_not_a_canonical_model() -> None:
 
     assert list(registry["models"]) == ["gpt-5.4"]
     assert registry["provider_models"]["bedrock/us-gov.openai.gpt-5.4"]["model_ref"] == "gpt-5.4"
+
+
+def test_a_hosts_respelling_folds_into_the_plain_model() -> None:
+    registry, _ = _resolve(
+        [
+            _evidence("glm-5.3", "openrouter", pricing={"currency": "USD", "input_per_mtok": 1.4}),
+            _evidence("glm-5.3", "azure", pricing={"currency": "USD", "input_per_mtok": 1.5}),
+            _evidence("glm-5p3", "fireworks", pricing={"currency": "USD", "input_per_mtok": 1.3}),
+            _evidence("azure_ai/FW-GLM-5.3", "azure", pricing={"currency": "USD", "input_per_mtok": 1.75}),
+            _evidence("zai-glm-5-3", "mistral"),
+        ]
+    )
+
+    assert list(registry["models"]) == ["glm-5.3"]
+    provider_models = registry["provider_models"]
+    assert provider_models["fireworks/glm-5p3"]["pricing"]["input_per_mtok"] == 1.3
+    assert provider_models["azure/FW-GLM-5.3"]["pricing"]["input_per_mtok"] == 1.75
+    # The Fireworks-hosted offering does not change Azure's own entry.
+    assert provider_models["azure/glm-5.3"]["pricing"]["input_per_mtok"] == 1.5
+    assert provider_models["mistral/zai-glm-5-3"]["model_ref"] == "glm-5.3"
+
+
+def test_a_name_that_only_looks_respelled_stays_a_model() -> None:
+    registry, _ = _resolve([_evidence("cohere-transcribe-03-2026", "azure"), _evidence("glm-9p9", "fireworks")])
+
+    assert sorted(registry["models"]) == ["cohere-transcribe-03-2026", "glm-9p9"]

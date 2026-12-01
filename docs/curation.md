@@ -107,8 +107,18 @@ wrong, for providers that are otherwise covered.
 - Provider-specific ids are mapped to canonical models: Bedrock's
   `us.amazon.nova-pro-v1:0`, a host's `moonshotai/Kimi-K2.5`, Vertex's
   `claude-haiku-4-5@20251001` (`pipeline/canonical.py`).
+- A host's respelling of a model that already has a plain name is folded into
+  it: `glm-5p3` (Fireworks), `FW-GLM-5.3` (Azure) and `zai-glm-5-3` (Mistral)
+  are all `glm-5.3` (`merge_host_spelling_clusters` in `pipeline/resolve.py`).
 - Canonical keys are lower-case; the provider's own spelling stays available
   as an alias and as a `provider_models` key.
+- Records are made to agree with themselves: image, audio or video input
+  implies the matching capability, a name such as `*-embedding-*` or `*-tts`
+  corrects a default `chat` mode, and embedding models carry no output price
+  (`pipeline/consistency.py`).
+
+`-latest` aliases and dated snapshots stay separate models on purpose: an
+alias can point at a newer snapshot with a different price.
 
 ## Verifying a Provider
 

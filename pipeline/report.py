@@ -15,6 +15,7 @@ def build_report(
     source_freshness: dict[str, Any] | None = None,
     dropped_prices: Iterable[dict[str, Any]] = (),
     override_results: Iterable[dict[str, Any]] = (),
+    consistency_changes: Iterable[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     duplicate_clusters_list = [list(cluster) for cluster in duplicate_clusters]
     resolved_duplicates_list = [list(cluster) for cluster in resolved_duplicates] if resolved_duplicates is not None else []
@@ -22,6 +23,7 @@ def build_report(
     new_models_list = list(new_models)
     dropped_prices_list = [dict(entry) for entry in dropped_prices]
     override_results_list = [dict(entry) for entry in override_results]
+    consistency_changes_list = [dict(entry) for entry in consistency_changes]
     overrides_by_status: dict[str, list[str]] = {}
     for entry in override_results_list:
         overrides_by_status.setdefault(entry.get("status", ""), []).append(entry.get("key", ""))
@@ -31,6 +33,7 @@ def build_report(
             "duplicate_clusters": len(duplicate_clusters_list),
             "quarantine_count": len(quarantine_list),
             "dropped_prices": len(dropped_prices_list),
+            "consistency_changes": len(consistency_changes_list),
             "overrides": {status: len(keys) for status, keys in sorted(overrides_by_status.items())},
         },
         "duplicate_clusters": duplicate_clusters_list,
@@ -38,6 +41,7 @@ def build_report(
         "quarantine": quarantine_list,
         "new_models": new_models_list,
         "dropped_prices": dropped_prices_list,
+        "consistency_changes": consistency_changes_list,
         "overrides": {status: sorted(keys) for status, keys in sorted(overrides_by_status.items())},
     }
     if source_freshness is not None:
@@ -52,6 +56,7 @@ def build_markdown_report(report: dict[str, Any]) -> str:
         f"- Duplicate clusters: {report['summary']['duplicate_clusters']}",
         f"- Quarantine count: {report['summary']['quarantine_count']}",
         f"- Implausible prices dropped: {report['summary'].get('dropped_prices', 0)}",
+        f"- Records made self-consistent: {report['summary'].get('consistency_changes', 0)}",
     ]
     for status, count in report["summary"].get("overrides", {}).items():
         lines.append(f"- Overrides {status.replace('_', ' ')}: {count}")

@@ -18,6 +18,7 @@ from typing import Any, Iterable
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.consistency import apply_consistency_rules
 from pipeline.curated_catalogs import normalize_curated_catalogs
 from pipeline.loaders import load_curated_config, load_snapshot_payloads
 from pipeline.normalize import NORMALIZER_BY_SOURCE, PYDANTIC_GENAI_SOURCE_URL
@@ -283,6 +284,7 @@ def build_registry_artifacts(
     }
     _prune_orphan_models(resolved_registry, resolve_report["quarantine"])
     dropped_prices.extend(sanitize_registry(resolved_registry))
+    consistency_changes = apply_consistency_rules(resolved_registry)
     override_results = apply_overrides(resolved_registry, curated.get("overrides", []))
     seed_existing_rankings(resolved_registry, existing_registry)
     apply_snapshot_rankings(resolved_registry, snapshot_payloads)
@@ -296,6 +298,7 @@ def build_registry_artifacts(
         source_freshness=source_freshness or None,
         dropped_prices=dropped_prices,
         override_results=override_results,
+        consistency_changes=consistency_changes,
     )
     return registry, report, quarantine
 

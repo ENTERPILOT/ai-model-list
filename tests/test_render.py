@@ -58,6 +58,7 @@ def test_build_report_counts_duplicate_clusters_and_quarantine_entries() -> None
         "duplicate_clusters": 2,
         "quarantine_count": 2,
         "dropped_prices": 0,
+        "consistency_changes": 0,
         "overrides": {},
     }
     assert report["duplicate_clusters"] == [

@@ -7,7 +7,7 @@ from copy import deepcopy
 import re
 from typing import Any, Iterable
 
-from pipeline.canonical import derive_canonical_key
+from pipeline.canonical import derive_canonical_key, plain_model_spelling
 from pipeline.normalize import _strip_deployment_tier_suffix, infer_owned_by, split_provider_model_name
 from pipeline.rules import CONFIDENCE_RANK, is_canonical_model_key, sort_candidates_by_authority
 from pipeline.types import SourceEvidence
@@ -200,6 +200,7 @@ def resolve_registry(
         evidence_clusters[canonical_key].append(record)
 
     evidence_clusters = merge_separator_variant_clusters(evidence_clusters)
+    evidence_clusters = merge_host_spelling_clusters(evidence_clusters)
 
     for canonical_key, records in evidence_clusters.items():
         canonical_records = select_canonical_records(canonical_key, records, alias_map)
@@ -276,6 +277,28 @@ def merge_separator_variant_clusters(
             target = representative if representative is not None else key
             merged[target].extend(evidence_clusters[key])
 
+    return merged
+
+
+def merge_host_spelling_clusters(
+    evidence_clusters: dict[str, list[SourceEvidence]],
+) -> dict[str, list[SourceEvidence]]:
+    """Fold a host's respelling of a model into the model's plain key.
+
+    ``glm-5p3`` (Fireworks), ``fw-glm-5.3`` (Azure) and ``zai-glm-5-3``
+    (Mistral) are all ``glm-5.3``. A respelled key is folded only when the
+    plain key already has evidence of its own, so a name that merely looks
+    like a respelling stays a model. The host's spelling remains an alias and
+    a provider_models key.
+    """
+    key_by_token = {_separator_token(key): key for key in evidence_clusters}
+    merged: dict[str, list[SourceEvidence]] = defaultdict(list)
+    for key, records in evidence_clusters.items():
+        target = key
+        plain = plain_model_spelling(key)
+        if plain != key.lower() and is_canonical_model_key(key):
+            target = key_by_token.get(_separator_token(plain), key)
+        merged[target].extend(records)
     return merged
 
 
@@ -405,28 +428,37 @@ def build_provider_clusters(
         if provider_model_key is not None:
             provider_clusters[provider_model_key].append(record)
 
-        if record.provider_slug in aggregate_provider_slugs:
+        # A host's respelled offering ("FW-GLM-5.3" on Azure) is priced on its
+        # own; it must not blend into the provider's entry for the plain name.
+        respelled_elsewhere = (
+            _is_host_respelling(record.canonical_hint) and record.canonical_hint.lower() != canonical_key
+        )
+        if record.provider_slug in aggregate_provider_slugs and not respelled_elsewhere:
             aggregate_key = f"{record.provider_slug}/{canonical_key}"
             if aggregate_key != provider_model_key:
                 provider_clusters[aggregate_key].append(record)
 
-        # Canonical keys are lower-case; keep the provider's own casing
-        # addressable too ("azure/MAI-DS-R1" next to "azure/mai-ds-r1").
+        # Canonical keys are lower-case and plainly spelled; keep the
+        # provider's own name addressable too ("azure/MAI-DS-R1" next to
+        # "azure/mai-ds-r1", "azure/FW-GLM-5.3" for glm-5.3).
         hint = record.canonical_hint
-        if (
-            record.provider_slug in aggregate_provider_slugs
-            and isinstance(hint, str)
-            and hint != canonical_key
-            and hint.lower() == canonical_key
-        ):
-            cased_key = f"{record.provider_slug}/{hint}"
-            if cased_key != provider_model_key:
-                provider_clusters[cased_key].append(record)
+        if isinstance(hint, str) and hint != canonical_key and is_canonical_model_key(hint):
+            respelled = _is_host_respelling(hint) and _separator_token(
+                plain_model_spelling(hint)
+            ) == _separator_token(canonical_key)
+            recased = record.provider_slug in aggregate_provider_slugs and hint.lower() == canonical_key
+            own_key = f"{record.provider_slug}/{hint}"
+            if record.provider_slug is not None and (respelled or recased) and own_key != provider_model_key:
+                provider_clusters[own_key].append(record)
 
     for provider_slug in aggregate_provider_slugs:
         provider_clusters.setdefault(f"{provider_slug}/{canonical_key}", [])
 
     return provider_clusters
+
+
+def _is_host_respelling(model_id: Any) -> bool:
+    return isinstance(model_id, str) and plain_model_spelling(model_id) != model_id.lower()
 
 
 def is_exact_canonical_record(
