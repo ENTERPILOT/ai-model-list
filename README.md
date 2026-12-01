@@ -36,10 +36,14 @@ ai-model-list/
 │   └── update-models.yml    # [DEPRECATED] CI/CD workflow (automatic updates disabled)
 ├── models.json              # The registry — single output file
 ├── models.min.json          # Minified registry artifact
+├── docs/curation.md         # How the registry is curated, day to day
 ├── pipeline/                # Shared normalization, resolve, render, ranking logic
 ├── registry/curated/        # Curated provider policies and aliases
+│   ├── catalogs/            # Hand-verified provider catalogs
+│   └── overrides.json       # Verified corrections to aggregated data
 ├── schema.json              # JSON Schema for validation
 ├── scripts/
+│   ├── audit_registry.py    # Report what needs a curator's attention
 │   ├── build_registry.py    # Fetch sources and build models.json
 │   ├── fetch_sources.py     # Snapshot external sources
 │   └── validate.py          # Validate models.json against schema.json
@@ -268,6 +272,15 @@ python scripts/build_registry.py --report-md tmp/build/report.md
 
 Set `ARTIFICIAL_ANALYSIS_API_KEY` to include optional Artificial Analysis rankings during the build.
 
+### `audit_registry.py`
+
+Reports what a curator should look at: curated data due for re-verification, providers without models, unusual prices and per-provider coverage.
+
+```bash
+python scripts/audit_registry.py
+python scripts/audit_registry.py --strict   # exit 1 when action is needed
+```
+
 ### `fetch_sources.py`
 
 Internal helper used by `build_registry.py` to snapshot upstream sources before normalization and merge.
@@ -295,18 +308,14 @@ export MODEL_LIST_URL=https://raw.githubusercontent.com/ENTERPILOT/ai-model-list
 
 ## Contributing
 
-### Adding a new model
+### Adding a new model or provider
 
-1. Add the model entry to `models` with at minimum `display_name` and `modes`
-2. Add `provider_models` entries for each provider that serves it
-3. Run `python scripts/validate.py` to verify
-
-### Adding a new provider
-
-1. Add the provider entry to `providers` with `display_name` and `api_type`
-2. Add `provider_models` entries linking existing models to this provider
-3. Run `python scripts/validate.py` to verify
+1. Add the provider to `registry/curated/providers.json` if it is new
+2. Add its models to `registry/curated/catalogs/<provider>.json`, read from the provider's own pricing page
+3. Rebuild and run `python scripts/validate.py`
 
 ### Updating registry data
 
-Update the curated inputs or source adapters, run `python scripts/build_registry.py --report-md tmp/build/report.md`, then run `python scripts/validate.py --models models.json --schema schema.json`.
+`models.json` is generated, so do not edit it by hand. Change the curated inputs under `registry/curated/` or a source adapter, run `python scripts/build_registry.py --report-md tmp/build/report.md`, then `python scripts/validate.py --models models.json --schema schema.json`.
+
+To fix a wrong value or add a provider the sources do not cover, see [Curating the Registry](docs/curation.md).

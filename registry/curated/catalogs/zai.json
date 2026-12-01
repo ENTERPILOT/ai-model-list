@@ -1,0 +1,651 @@
+{
+  "provider": "zai",
+  "kind": "vendor",
+  "pricing_urls": [
+    "https://docs.z.ai/guides/overview/pricing"
+  ],
+  "model_urls": [
+    "https://docs.z.ai/guides/overview/overview",
+    "https://docs.z.ai/guides/llm/glm-5.3",
+    "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+    "https://docs.z.ai/guides/llm/glm-5.2",
+    "https://docs.z.ai/guides/llm/glm-5.1",
+    "https://docs.z.ai/guides/llm/glm-5"
+  ],
+  "verified_at": "2026-12-01",
+  "notes": "International USD prices. Cached-input storage is free for a limited time, so no cache write price is recorded. GLM-5.4 has a model page but no Model API price yet (Coding Plan only). Web search tool: $0.01 per use.",
+  "models": [
+    {
+      "id": "glm-5.3",
+      "name": "GLM-5.3",
+      "mode": "chat",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 1.4,
+        "output_mtok": 4.4,
+        "cache_read_mtok": 0.26
+      }
+    },
+    {
+      "id": "glm-5.3-flash",
+      "name": "GLM-5.3-Flash",
+      "mode": "chat",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.15,
+        "output_mtok": 0.5,
+        "cache_read_mtok": 0.03
+      }
+    },
+    {
+      "id": "glm-5.3-flashx",
+      "name": "GLM-5.3-FlashX",
+      "mode": "chat",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.37,
+        "output_mtok": 1.25,
+        "cache_read_mtok": 0.075
+      }
+    },
+    {
+      "id": "glm-5.3-flashx-legal",
+      "name": "GLM-5.3-FlashX-Legal",
+      "mode": "chat",
+      "context_window": 1000000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "prices": {
+        "input_mtok": 0.37,
+        "output_mtok": 1.25,
+        "cache_read_mtok": 0.075
+      }
+    },
+    {
+      "id": "glm-5.2",
+      "name": "GLM-5.2",
+      "mode": "chat",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 1.4,
+        "output_mtok": 4.4,
+        "cache_read_mtok": 0.26
+      }
+    },
+    {
+      "id": "glm-5.1",
+      "name": "GLM-5.1",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 1.4,
+        "output_mtok": 4.4,
+        "cache_read_mtok": 0.26
+      }
+    },
+    {
+      "id": "glm-5",
+      "name": "GLM-5",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 1,
+        "output_mtok": 3.2,
+        "cache_read_mtok": 0.2
+      }
+    },
+    {
+      "id": "glm-4.7",
+      "name": "GLM-4.7",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.6,
+        "output_mtok": 2.2,
+        "cache_read_mtok": 0.11
+      }
+    },
+    {
+      "id": "glm-4.7-flashx",
+      "name": "GLM-4.7-FlashX",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.07,
+        "output_mtok": 0.4,
+        "cache_read_mtok": 0.01
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.7-flash",
+      "name": "GLM-4.7-Flash",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0,
+        "output_mtok": 0,
+        "cache_read_mtok": 0
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.6",
+      "name": "GLM-4.6",
+      "mode": "chat",
+      "context_window": 200000,
+      "max_output_tokens": 128000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.6,
+        "output_mtok": 2.2,
+        "cache_read_mtok": 0.11
+      }
+    },
+    {
+      "id": "glm-4.5",
+      "name": "GLM-4.5",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 96000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.6,
+        "output_mtok": 2.2,
+        "cache_read_mtok": 0.11
+      }
+    },
+    {
+      "id": "glm-4.5-x",
+      "name": "GLM-4.5-X",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 96000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 2.2,
+        "output_mtok": 8.9,
+        "cache_read_mtok": 0.45
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.5-air",
+      "name": "GLM-4.5-Air",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 96000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.2,
+        "output_mtok": 1.1,
+        "cache_read_mtok": 0.03
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.5-airx",
+      "name": "GLM-4.5-AirX",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 96000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 1.1,
+        "output_mtok": 4.5,
+        "cache_read_mtok": 0.22
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.5-flash",
+      "name": "GLM-4.5-Flash",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 96000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0,
+        "output_mtok": 0,
+        "cache_read_mtok": 0
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4-32b-0414-128k",
+      "name": "GLM-4-32B-0414-128K",
+      "mode": "chat",
+      "context_window": 128000,
+      "max_output_tokens": 16000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "function_calling": true,
+        "structured_output": true,
+        "web_search": true
+      },
+      "prices": {
+        "input_mtok": 0.1,
+        "output_mtok": 0.1
+      }
+    },
+    {
+      "id": "glm-4.6v",
+      "name": "GLM-4.6V",
+      "mode": "chat",
+      "context_window": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "function_calling": true
+      },
+      "prices": {
+        "input_mtok": 0.3,
+        "output_mtok": 0.9,
+        "cache_read_mtok": 0.05
+      }
+    },
+    {
+      "id": "glm-4.6v-flashx",
+      "name": "GLM-4.6V-FlashX",
+      "mode": "chat",
+      "context_window": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "function_calling": true
+      },
+      "prices": {
+        "input_mtok": 0.04,
+        "output_mtok": 0.4,
+        "cache_read_mtok": 0.004
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.6v-flash",
+      "name": "GLM-4.6V-Flash",
+      "mode": "chat",
+      "context_window": 128000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "function_calling": true
+      },
+      "prices": {
+        "input_mtok": 0,
+        "output_mtok": 0,
+        "cache_read_mtok": 0
+      },
+      "notes": "API id is the lowercased display name; the official pages show this variant only by display name (no verbatim lowercase model code found)."
+    },
+    {
+      "id": "glm-4.5v",
+      "name": "GLM-4.5V",
+      "mode": "chat",
+      "max_output_tokens": 16000,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "prices": {
+        "input_mtok": 0.6,
+        "output_mtok": 1.8,
+        "cache_read_mtok": 0.11
+      }
+    },
+    {
+      "id": "glm-ocr",
+      "name": "GLM-OCR",
+      "mode": "ocr",
+      "modalities": {
+        "input": [
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      },
+      "prices": {
+        "input_mtok": 0.03,
+        "output_mtok": 0.03
+      }
+    },
+    {
+      "id": "glm-image",
+      "name": "GLM-Image",
+      "mode": "image_generation",
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "image"
+        ]
+      },
+      "prices": {
+        "per_image": 0.015
+      }
+    },
+    {
+      "id": "cogView-4-250304",
+      "name": "CogView-4",
+      "mode": "image_generation",
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "image"
+        ]
+      },
+      "prices": {
+        "per_image": 0.01
+      },
+      "notes": "Model code exactly as shown in the CogView-4 guide examples (\"model\": \"cogView-4-250304\", mixed case). The current image API reference enum lists only glm-image."
+    },
+    {
+      "id": "cogvideox-3",
+      "name": "CogVideoX-3",
+      "mode": "video_generation",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "video"
+        ]
+      },
+      "prices": {
+        "per_request": 0.2
+      },
+      "notes": "$0.2 per video, recorded as a flat per-request price."
+    },
+    {
+      "id": "glm-asr-2512",
+      "name": "GLM-ASR-2512",
+      "mode": "audio_transcription",
+      "modalities": {
+        "input": [
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "prices": {
+        "per_second_input": 4e-05
+      },
+      "notes": "Published as $0.03 / MTok, about $0.0024 per minute of audio; recorded per second."
+    }
+  ]
+}

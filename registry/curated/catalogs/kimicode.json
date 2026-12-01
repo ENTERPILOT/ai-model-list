@@ -1,0 +1,150 @@
+{
+  "provider": "kimicode",
+  "kind": "reseller",
+  "pricing_urls": [
+    "https://www.kimi.com/code/docs/en/kimi-code/membership.html"
+  ],
+  "model_urls": [
+    "https://www.kimi.com/code/docs/en/kimi-code/models.html",
+    "https://www.kimi.com/code/docs/en/",
+    "https://www.kimi.com/code/docs/en/third-party-tools/codex.html",
+    "https://www.kimi.com/code/docs/en/third-party-tools/opencode.html",
+    "https://www.kimi.com/code/docs/en/third-party-tools/claude-code.html",
+    "https://www.kimi.com/code/docs/en/third-party-tools/hermes.html"
+  ],
+  "verified_at": "2026-12-01",
+  "notes": "Subscription product billed by membership quota; no per-token prices are published. Context windows of k3 and k3.1-pro are 262144 on Plus and 1048576 on Pro and above; the larger figure is recorded.",
+  "models": [
+    {
+      "id": "k3.1-pro",
+      "canonical": "kimi-k3.1-pro",
+      "name": "Kimi K3.1 Pro",
+      "mode": "chat",
+      "context_window": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true
+      },
+      "notes": "Thinking mode only; requests with thinking disabled are rejected (HTTP 400). Context window is plan-dependent: 262144 on Plus / Moderato, 1048576 on Pro and above / Allegretto and above. Availability: Plus and above (legacy: Moderato and above)."
+    },
+    {
+      "id": "k3.1-pro-highspeed",
+      "canonical": "kimi-k3.1-pro-highspeed",
+      "name": "Kimi K3.1 Pro Highspeed",
+      "mode": "chat",
+      "context_window": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true
+      },
+      "notes": "Thinking mode only. About 2x the quota usage of k3.1-pro. Availability: Pro and above (legacy: Allegretto and above)."
+    },
+    {
+      "id": "k3",
+      "canonical": "kimi-k3",
+      "name": "Kimi K3",
+      "mode": "chat",
+      "context_window": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "notes": "Context window is plan-dependent: 262144 on Plus / Moderato, 1048576 on Pro and above / Allegretto and above. With thinking disabled the request is served by K2.8 Preview without thinking. k3 (1M) consumes about twice as much quota as k3-256k."
+    },
+    {
+      "id": "k3-256k",
+      "canonical": "kimi-k3",
+      "name": "Kimi K3 (256K context)",
+      "mode": "chat",
+      "context_window": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "notes": "Does not support video input. Availability: Plus and above (legacy: Moderato and above)."
+    },
+    {
+      "id": "kimi-for-coding",
+      "name": "Kimi for Coding (K2.8 Preview)",
+      "mode": "chat",
+      "context_window": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "notes": "Maps to K2.8 Preview. Availability: Plus and above (legacy: Andante and above). A mistyped model ID falls back to K2.8 Preview without thinking."
+    },
+    {
+      "id": "kimi-for-coding-highspeed",
+      "name": "Kimi for Coding Highspeed (K2.7 Code Highspeed)",
+      "mode": "chat",
+      "context_window": 262144,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "notes": "Maps to K2.7 Code Highspeed. Thinking effort is not adjustable; with thinking disabled the request is served by K2.8 Preview without thinking. Availability: Pro and above (legacy: Allegretto and above)."
+    }
+  ]
+}

@@ -54,7 +54,12 @@ def test_build_report_counts_duplicate_clusters_and_quarantine_entries() -> None
         ],
     )
 
-    assert report["summary"] == {"duplicate_clusters": 2, "quarantine_count": 2}
+    assert report["summary"] == {
+        "duplicate_clusters": 2,
+        "quarantine_count": 2,
+        "dropped_prices": 0,
+        "overrides": {},
+    }
     assert report["duplicate_clusters"] == [
         ["claude-opus-41", "claude-opus-4.1"],
         ["grok-4", "grok-four"],
@@ -167,3 +172,22 @@ def test_build_markdown_report_truncates_large_quarantine_section() -> None:
     assert "model-10" not in markdown
     assert "model-11" not in markdown
     assert "... and 2 more quarantine entries" in markdown
+
+
+def test_build_report_lists_overrides_that_need_curator_attention() -> None:
+    report = build_report(
+        dropped_prices=[{"source": "portkey", "source_model_id": "rerank-v3.5", "issues": ["implausible input_per_mtok"]}],
+        override_results=[
+            {"key": "openai/gpt-realtime", "status": "applied"},
+            {"key": "openai/o3", "status": "redundant"},
+            {"key": "openai/gone", "status": "missing_target"},
+        ],
+    )
+
+    assert report["summary"]["dropped_prices"] == 1
+    assert report["summary"]["overrides"] == {"applied": 1, "missing_target": 1, "redundant": 1}
+
+    markdown = build_markdown_report(report)
+    assert "## Redundant Overrides\n- openai/o3" in markdown
+    assert "## Overrides Without A Target\n- openai/gone" in markdown
+    assert "- portkey rerank-v3.5: implausible input_per_mtok" in markdown

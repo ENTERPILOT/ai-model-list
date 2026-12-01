@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pipeline.curated_catalogs import load_curated_catalogs
+from pipeline.overrides import override_errors
 from pipeline.rankings import (
     ARENA_CATALOG_DIRNAME,
     ARENA_CATALOG_METADATA_FILENAME,
@@ -31,7 +33,19 @@ def load_curated_config(curated_dir: Path) -> dict[str, Any]:
         "source_policies": _read_json(curated_dir / "source_policies.json"),
         "canonical_aliases": _read_json(curated_dir / "canonical_aliases.json"),
         "rejections": _read_json(curated_dir / "rejections.json"),
+        "catalogs": load_curated_catalogs(curated_dir),
+        "overrides": _load_overrides(curated_dir / "overrides.json"),
     }
+
+
+def _load_overrides(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    overrides = _read_json(path)
+    errors = override_errors(overrides)
+    if errors:
+        raise ValueError(f"{path}: " + "; ".join(errors))
+    return overrides
 
 
 def load_snapshot_payloads(snapshot_dir: Path) -> dict[str, Any]:

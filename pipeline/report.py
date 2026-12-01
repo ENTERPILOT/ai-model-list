@@ -13,21 +13,32 @@ def build_report(
     new_models: Iterable[str] = (),
     resolved_duplicates: Iterable[Iterable[str]] | None = None,
     source_freshness: dict[str, Any] | None = None,
+    dropped_prices: Iterable[dict[str, Any]] = (),
+    override_results: Iterable[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     duplicate_clusters_list = [list(cluster) for cluster in duplicate_clusters]
     resolved_duplicates_list = [list(cluster) for cluster in resolved_duplicates] if resolved_duplicates is not None else []
     quarantine_list = [dict(entry) for entry in quarantine]
     new_models_list = list(new_models)
+    dropped_prices_list = [dict(entry) for entry in dropped_prices]
+    override_results_list = [dict(entry) for entry in override_results]
+    overrides_by_status: dict[str, list[str]] = {}
+    for entry in override_results_list:
+        overrides_by_status.setdefault(entry.get("status", ""), []).append(entry.get("key", ""))
 
     report: dict[str, Any] = {
         "summary": {
             "duplicate_clusters": len(duplicate_clusters_list),
             "quarantine_count": len(quarantine_list),
+            "dropped_prices": len(dropped_prices_list),
+            "overrides": {status: len(keys) for status, keys in sorted(overrides_by_status.items())},
         },
         "duplicate_clusters": duplicate_clusters_list,
         "resolved_duplicates": resolved_duplicates_list,
         "quarantine": quarantine_list,
         "new_models": new_models_list,
+        "dropped_prices": dropped_prices_list,
+        "overrides": {status: sorted(keys) for status, keys in sorted(overrides_by_status.items())},
     }
     if source_freshness is not None:
         report["source_freshness"] = dict(source_freshness)
@@ -40,7 +51,18 @@ def build_markdown_report(report: dict[str, Any]) -> str:
         "",
         f"- Duplicate clusters: {report['summary']['duplicate_clusters']}",
         f"- Quarantine count: {report['summary']['quarantine_count']}",
+        f"- Implausible prices dropped: {report['summary'].get('dropped_prices', 0)}",
     ]
+    for status, count in report["summary"].get("overrides", {}).items():
+        lines.append(f"- Overrides {status.replace('_', ' ')}: {count}")
+
+    # Both lists are work for the curator: a redundant override can be deleted,
+    # and one with no target points at a model the sources no longer carry.
+    for status, title in (("redundant", "Redundant Overrides"), ("missing_target", "Overrides Without A Target")):
+        keys = report.get("overrides", {}).get(status, [])
+        if keys:
+            lines.extend(["", f"## {title}"])
+            lines.extend(f"- {key}" for key in keys)
 
     new_models = report.get("new_models", [])
     if new_models:
@@ -72,6 +94,15 @@ def build_markdown_report(report: dict[str, Any]) -> str:
         if len(quarantine) > MAX_MARKDOWN_SECTION_ITEMS:
             remaining = len(quarantine) - MAX_MARKDOWN_SECTION_ITEMS
             lines.append(f"- ... and {remaining} more quarantine entries")
+
+    dropped_prices = report.get("dropped_prices", [])
+    if dropped_prices:
+        lines.extend(["", "## Implausible Prices Dropped"])
+        for entry in dropped_prices[:MAX_MARKDOWN_SECTION_ITEMS]:
+            issues = ", ".join(entry.get("issues", []))
+            lines.append(f"- {entry.get('source', '')} {entry.get('source_model_id', '')}: {issues}")
+        if len(dropped_prices) > MAX_MARKDOWN_SECTION_ITEMS:
+            lines.append(f"- ... and {len(dropped_prices) - MAX_MARKDOWN_SECTION_ITEMS} more")
 
     source_freshness = report.get("source_freshness")
     if source_freshness:

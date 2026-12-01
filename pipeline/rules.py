@@ -28,8 +28,12 @@ REGION_PATTERN = re.compile(
     r"|westeurope|northeurope|uksouth|ukwest"
     r")(?:$|[-_.])"
 )
+# A vendor prefix marks a host's own id (Bedrock's "amazon.nova-pro-v1:0"),
+# optionally behind routing scopes ("global.openai.gpt-6-sol").
 PROVIDER_PREFIX_PATTERN = re.compile(
-    r"^(?:ai21|amazon|anthropic|azure|azure_ai|bedrock|cohere|deepseek|fireworks|gemini|google|groq|meta|mistral|openai|stability|vertex_ai|writer|xai|x-ai)\."
+    r"^(?:(?:global|regional|us|eu|apac|ap|au|ca|in|jp|sa|me|af)\.)*"
+    r"(?:ai21|amazon|anthropic|azure|azure_ai|bedrock|cohere|deepseek|fireworks|gemini|google|groq|luma|meta"
+    r"|minimax|mistral|moonshot|moonshotai|nvidia|openai|qwen|stability|twelvelabs|vertex_ai|writer|xai|x-ai|zai)\."
 )
 
 ARTIFACT_NAMES = {"default", "sample_spec", "search_api", "model_router"}

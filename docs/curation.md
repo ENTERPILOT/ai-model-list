@@ -1,0 +1,114 @@
+# Curating the Registry
+
+The aggregated sources are a starting point, not the truth. They lag provider
+price changes, file prices under the wrong unit, and do not cover every
+provider. Curation closes that gap with three things the build applies on top
+of the aggregated data, and one report that says where to look next.
+
+## Daily Routine
+
+```bash
+python scripts/build_registry.py --report-md tmp/build/report.md
+python scripts/validate.py
+python scripts/audit_registry.py
+python -m pytest -q
+```
+
+Then act on what the two reports say:
+
+| Report line | What to do |
+|---|---|
+| `Redundant Overrides` (build report) | The sources caught up. Delete the entry from `overrides.json`. |
+| `Overrides Without A Target` (build report) | The model left the sources. Delete the entry, or fix its key. |
+| `Curated Data Due For Re-verification` (audit) | Open the listed pricing page, compare, update the file and its `verified_at`. |
+| `Providers Without Models` (audit) | A scraper or catalog broke. Fix it before publishing. |
+| `Prices To Check By Hand` (audit) | Compare with the provider's page. Add an override if the registry is wrong. |
+| `Implausible Prices Dropped` (build report) | Nothing, unless a real price was dropped. Then raise the limit in `pipeline/sanitize.py`. |
+
+Use `--no-fetch` to rebuild from the last snapshots while editing curated files.
+
+When a provider announces a price change, a new model or a retirement, do not
+wait for the aggregators: add an override or update the catalog the same day.
+
+## Curated Catalogs
+
+`registry/curated/catalogs/<provider>.json` is a hand-verified copy of what a
+provider publishes about its models. Use one for a provider no aggregator
+tracks, or to add models the aggregators miss.
+
+```json
+{
+  "provider": "coreweave",
+  "kind": "reseller",
+  "pricing_urls": ["https://www.coreweave.com/forge-pricing/inference-agents"],
+  "model_urls": ["https://docs.coreweave.com/inference/models"],
+  "verified_at": "2026-12-01",
+  "models": [
+    {
+      "id": "openai/gpt-oss-120b",
+      "name": "OpenAI GPT OSS 120B",
+      "mode": "chat",
+      "context_window": 131000,
+      "modalities": { "input": ["text"], "output": ["text"] },
+      "capabilities": { "reasoning": true },
+      "prices": { "input_mtok": 0.03, "output_mtok": 0.17, "cache_read_mtok": 0.03 }
+    }
+  ]
+}
+```
+
+- `kind` is `vendor` when the provider builds the models (its rows describe
+  the canonical model too) and `reseller` when it hosts other vendors' models
+  (its rows only feed `provider_models`).
+- `id` is the exact string the provider's API accepts. The canonical key
+  defaults to the last path segment, lower-cased; set `canonical` when that is
+  not the registry's spelling (`"id": "k3"`, `"canonical": "kimi-k3"`).
+- `prices` are USD. Token prices are per million tokens: `input_mtok`,
+  `output_mtok`, `cache_read_mtok`, `cache_write_mtok`, `input_image_mtok`,
+  `output_image_mtok`. Unit prices: `per_image`, `per_request`, `per_page`,
+  `per_second_input`, `per_second_output`, `per_character_input`.
+- Record only what the provider's page states. Leave a field out rather than
+  guess, and put anything that does not fit a field in `notes`.
+- Add the provider to `providers.json`, and to `official_sources` in
+  `source_policies.json` when it is a vendor.
+
+## Overrides
+
+`registry/curated/overrides.json` corrects single values the sources get
+wrong, for providers that are otherwise covered.
+
+```json
+{
+  "key": "openai/gpt-realtime",
+  "set": { "pricing.cached_input_per_mtok": 0.4 },
+  "unset": ["pricing.cache_write_per_mtok"],
+  "source_url": "https://developers.openai.com/api/docs/pricing",
+  "verified_at": "2026-12-01"
+}
+```
+
+- `key` is a `provider_models` key. The entry patches that record, and the
+  canonical model behind it when the provider owns the model or is the only
+  one serving it. Force either side with `"scope": "provider"` or `"model"`.
+- `set` uses dotted paths; `unset` removes a value the provider does not
+  publish. `deprecation_date` is the day the model stops working.
+- `source_url` must be the provider's own page, read on `verified_at`.
+
+## What the Build Fixes by Itself
+
+- Negative prices, per-token prices of $1000 or more per million tokens, and
+  cache-hit prices above the input price are dropped (`pipeline/sanitize.py`).
+- Provider-specific ids are mapped to canonical models: Bedrock's
+  `us.amazon.nova-pro-v1:0`, a host's `moonshotai/Kimi-K2.5`, Vertex's
+  `claude-haiku-4-5@20251001` (`pipeline/canonical.py`).
+- Canonical keys are lower-case; the provider's own spelling stays available
+  as an alias and as a `provider_models` key.
+
+## Verifying a Provider
+
+Read the provider's pricing page and model list, not a search result or a
+reseller. For each model compare input, output, cached input and cache write
+prices, the context window, the maximum output, the modes and the retirement
+date. Check prices in their published unit: rerank is often per search, OCR
+per page, transcription per minute. Note promotional and scheduled prices in
+the entry so the next check knows when to expect a change.
