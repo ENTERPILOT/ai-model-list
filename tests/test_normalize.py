@@ -31,6 +31,23 @@ def test_normalize_litellm_entry_extracts_provider_and_canonical_hint() -> None:
     assert record.source_name == "litellm"
 
 
+def test_bedrock_display_names_drop_routing_scope_and_vendor() -> None:
+    litellm_record = normalize_litellm_entry(
+        {
+            "model_name": "global.openai.gpt-daybreak-blue-6-sol",
+            "litellm_provider": "bedrock_converse",
+            "mode": "chat",
+        },
+        rejection_policy={},
+    )
+    portkey_records = normalize_portkey_files(
+        {"bedrock.json": {"eu.twelvelabs.pegasus-1-2-v1:0": {"pricing_config": {}}}}
+    )
+
+    assert litellm_record.fields["display_name"] == "GPT Daybreak Blue 6 Sol"
+    assert [record.fields.get("display_name") for record in portkey_records] == ["Twelvelabs Pegasus 1 2 v1"]
+
+
 def test_normalize_litellm_entry_marks_sample_spec_as_rejected() -> None:
     entry = {
         "model_name": "sample_spec",
