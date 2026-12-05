@@ -150,6 +150,13 @@ OWNER_BY_MODEL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^(?:glm|cogview|cogvideox)"), "zai"),
     (re.compile(r"^(?:minimax|hailuo)"), "minimax"),
 )
+# A catalog that files everything on googleapis.com under one "google" block
+# mixes the Gemini API with Vertex AI. Only Google's own families are served by
+# the Gemini API; partner models (Claude, Grok, Mistral, ``*-maas``) are Vertex.
+GOOGLE_OWN_MODEL_PATTERN = re.compile(
+    r"^(?:gemini|gemma|imagen|veo|lyria|learnlm|deep-research|genie|nano-banana|text-embedding|embedding|aqa|chirp)"
+    r"(?:$|[-.\d])"
+)
 BEDROCK_PREFIX_PATTERN = re.compile(r"^(?:(?:regional|global|us|eu|ap|sa|ca|me|af)\.)*anthropic\.")
 BEDROCK_SUFFIX_PATTERN = re.compile(r"-v\d+:\d+$")
 
@@ -1541,7 +1548,10 @@ def normalize_portkey_files(
                     fields=extract_supported_fields(normalized_payload),
                     confidence="low",
                     evidence_ref=evidence_ref,
-                    rejected=is_rejected_model_id(model_id, rejection_policy),
+                    # A rejection may name the provider too (``deepinfra/<id>``),
+                    # for an id one provider's file invents but another serves.
+                    rejected=is_rejected_model_id(model_id, rejection_policy)
+                    or is_rejected_model_id(f"{provider_slug}/{model_id}", rejection_policy),
                     source_url=f"https://configs.portkey.ai/pricing/{Path(filename).name}",
                 )
             )
@@ -1584,26 +1594,27 @@ def normalize_pydantic_genai_rows(
     records: list[SourceEvidence] = []
 
     for provider in rows:
-        provider_slug = normalize_provider_slug(provider.get("id"))
-        if allowed_provider_set and provider_slug not in allowed_provider_set:
-            continue
-        if provider_slug in skipped_provider_set:
-            continue
-
-        provider_evidence_ref = next(
-            (
-                url
-                for url in provider.get("pricing_urls", [])
-                if isinstance(url, str) and url
-            ),
-            evidence_ref,
-        )
-        record_source_url = _maybe_url(provenance_url) or _maybe_url(provider_evidence_ref)
+        block_slug = normalize_provider_slug(provider.get("id"))
+        pricing_urls = [url for url in provider.get("pricing_urls", []) if isinstance(url, str) and url]
+        mixes_vertex = str(provider.get("id") or "").strip().lower() == "google"
 
         for model in provider.get("models", []):
             raw_model_id = model.get("id")
             if not isinstance(raw_model_id, str) or not raw_model_id:
                 continue
+
+            provider_slug = block_slug
+            provider_evidence_ref = next(iter(pricing_urls), evidence_ref)
+            if mixes_vertex and not GOOGLE_OWN_MODEL_PATTERN.match(raw_model_id.lower()):
+                provider_slug = "vertex_ai"
+                provider_evidence_ref = next(
+                    (url for url in pricing_urls if "cloud.google.com" in url), provider_evidence_ref
+                )
+            if allowed_provider_set and provider_slug not in allowed_provider_set:
+                continue
+            if provider_slug in skipped_provider_set:
+                continue
+            record_source_url = _maybe_url(provenance_url) or _maybe_url(provider_evidence_ref)
 
             canonical_model_id = sanitize_provider_canonical_hint(_choose_canonical_model_id(model), provider_slug)
             fields = extract_official_catalog_fields(
