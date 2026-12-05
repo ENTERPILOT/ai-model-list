@@ -1142,7 +1142,7 @@
         "vision": true
       },
       "context_window": 200000,
-      "display_name": "Anthropic Claude 3 7 Sonnet 20240620 v1 0",
+      "display_name": "Claude 3 7 Sonnet 20240620",
       "max_output_tokens": 8192,
       "modes": [
         "chat"
@@ -2115,7 +2115,7 @@
         "tool_choice": true
       },
       "context_window": 100000,
-      "display_name": "Anthropic Claude Instant v1",
+      "display_name": "Claude Instant v1",
       "max_output_tokens": 8191,
       "modes": [
         "chat"
@@ -3653,7 +3653,7 @@
         "tool_choice": true
       },
       "context_window": 100000,
-      "display_name": "Anthropic Claude v2 1",
+      "display_name": "Claude v2 1",
       "max_output_tokens": 8191,
       "modes": [
         "chat"
@@ -4443,7 +4443,7 @@
         "tool_choice": true
       },
       "context_window": 4096,
-      "display_name": "Cohere Command Light Text v14",
+      "display_name": "Command Light Text v14",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -4726,7 +4726,7 @@
         "tool_choice": true
       },
       "context_window": 4096,
-      "display_name": "Cohere Command Text v14",
+      "display_name": "Command Text v14",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -7191,7 +7191,7 @@
         "bedrock/cohere.embed-english-v3"
       ],
       "context_window": 512,
-      "display_name": "Cohere Embed English v3",
+      "display_name": "Embed English v3",
       "modes": [
         "embedding"
       ],
@@ -7244,7 +7244,7 @@
         "bedrock/cohere.embed-multilingual-v3"
       ],
       "context_window": 512,
-      "display_name": "Cohere Embed Multilingual v3",
+      "display_name": "Embed Multilingual v3",
       "modes": [
         "embedding"
       ],
@@ -7282,7 +7282,7 @@
         "bedrock/global.cohere.embed-v4:0"
       ],
       "context_window": 128000,
-      "display_name": "Cohere Embed v4 0",
+      "display_name": "Embed v4",
       "modes": [
         "embedding"
       ],
@@ -10790,11 +10790,18 @@
       "display_name": "Gemini 4 Live",
       "modalities": {
         "input": [
-          "image"
+          "text",
+          "audio",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text",
+          "audio"
         ]
       },
       "modes": [
-        "chat"
+        "realtime"
       ],
       "owned_by": "gemini",
       "pricing": {
@@ -13660,28 +13667,6 @@
       },
       "source_url": "https://docs.z.ai/guides/overview/pricing"
     },
-    "glm-5-latest": {
-      "aliases": [
-        "mistral/glm-5-latest"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "prompt_caching": true,
-        "response_schema": true
-      },
-      "context_window": 1048576,
-      "display_name": "Glm 5 Latest",
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.14,
-        "currency": "USD",
-        "input_per_mtok": 1.4,
-        "output_per_mtok": 4.4
-      },
-      "source_url": "https://docs.mistral.ai/models/zai-glm-5-3"
-    },
     "glm-5-turbo": {
       "aliases": [
         "z-ai/glm-5-turbo",
@@ -13925,10 +13910,10 @@
       ],
       "owned_by": "zai",
       "pricing": {
-        "cached_input_per_mtok": 0.1,
+        "cached_input_per_mtok": 0.14,
         "currency": "USD",
-        "input_per_mtok": 1.0,
-        "output_per_mtok": 3.2
+        "input_per_mtok": 1.4,
+        "output_per_mtok": 4.4
       },
       "source_url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"
     },
@@ -22286,7 +22271,7 @@
         "vision": true
       },
       "context_window": 922000,
-      "display_name": "Global Openai GPT Daybreak Blue 5 6 Sol",
+      "display_name": "GPT Daybreak Blue 5 6 Sol",
       "max_output_tokens": 128000,
       "modalities": {
         "input": [
@@ -22338,7 +22323,7 @@
         "vision": true
       },
       "context_window": 922000,
-      "display_name": "Global Openai GPT Daybreak Blue 6 Luna",
+      "display_name": "GPT Daybreak Blue 6 Luna",
       "max_output_tokens": 128000,
       "modalities": {
         "input": [
@@ -22390,7 +22375,7 @@
         "vision": true
       },
       "context_window": 922000,
-      "display_name": "Global Openai GPT Daybreak Blue 6 Sol",
+      "display_name": "GPT Daybreak Blue 6 Sol",
       "max_output_tokens": 128000,
       "modalities": {
         "input": [
@@ -24712,7 +24697,7 @@
         "system_messages": true
       },
       "context_window": 128000,
-      "display_name": "Openai GPT OSS Safeguard 120b",
+      "display_name": "GPT OSS Safeguard 120b",
       "max_output_tokens": 16000,
       "modes": [
         "chat"
@@ -28740,7 +28725,7 @@
         "bedrock/ai21.jamba-1-5-large-v1:0"
       ],
       "context_window": 256000,
-      "display_name": "ai21 Jamba 1 5 Large v1 0",
+      "display_name": "ai21 Jamba 1 5 Large v1",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -28758,7 +28743,7 @@
         "bedrock/ai21.jamba-1-5-mini-v1:0"
       ],
       "context_window": 256000,
-      "display_name": "ai21 Jamba 1 5 Mini v1 0",
+      "display_name": "ai21 Jamba 1 5 Mini v1",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -28920,7 +28905,7 @@
         "system_messages": true
       },
       "context_window": 70000,
-      "display_name": "ai21 Jamba Instruct v1 0",
+      "display_name": "ai21 Jamba Instruct v1",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -30708,7 +30693,7 @@
         "function_calling": true
       },
       "context_window": 128000,
-      "display_name": "Meta llama3 1 405b Instruct v1 0",
+      "display_name": "Meta Llama 3 1 405b Instruct",
       "max_output_tokens": 4096,
       "modes": [
         "chat"
@@ -32556,7 +32541,7 @@
         "bedrock/us.twelvelabs.marengo-embed-2-7-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Eu Twelvelabs Marengo Embed 2 7 v1 0",
+      "display_name": "Twelvelabs Marengo Embed 2 7 v1",
       "modalities": {
         "input": [
           "image"
@@ -32583,7 +32568,7 @@
         "bedrock/us.twelvelabs.marengo-embed-3-0-v1:0"
       ],
       "context_window": 500,
-      "display_name": "Eu Twelvelabs Marengo Embed 3 0 v1 0",
+      "display_name": "Twelvelabs Marengo Embed 3 0 v1",
       "modalities": {
         "input": [
           "image"
@@ -35149,7 +35134,7 @@
         "tool_choice": true
       },
       "context_window": 128000,
-      "display_name": "Mistral Mistral Large 2407 v1 0",
+      "display_name": "Mistral Large 2407 v1",
       "max_output_tokens": 8191,
       "modes": [
         "chat"
@@ -38517,7 +38502,7 @@
         "video_input": true
       },
       "context_window": 8172,
-      "display_name": "Amazon Nova 2 Multimodal Embeddings v1 0",
+      "display_name": "Amazon Nova 2 Multimodal Embeddings v1",
       "modalities": {
         "input": [
           "image"
@@ -38557,7 +38542,7 @@
         "vision": true
       },
       "context_window": 1000000,
-      "display_name": "Amazon Nova 2 Pro Preview 20251202 v1 0",
+      "display_name": "Amazon Nova 2 Pro Preview 20251202 v1",
       "max_output_tokens": 64000,
       "modalities": {
         "input": [
@@ -38631,7 +38616,7 @@
         "bedrock/us.amazon.nova-canvas-v1:0"
       ],
       "context_window": 2600,
-      "display_name": "Amazon Nova Canvas v1 0",
+      "display_name": "Amazon Nova Canvas v1",
       "modalities": {
         "input": [
           "text"
@@ -40324,7 +40309,7 @@
       "capabilities": {
         "video_input": true
       },
-      "display_name": "Eu Twelvelabs Pegasus 1 2 v1 0",
+      "display_name": "Twelvelabs Pegasus 1 2 v1",
       "modes": [
         "chat"
       ],
@@ -40347,7 +40332,7 @@
         "video_input": true
       },
       "context_window": 261120,
-      "display_name": "Global Twelvelabs Pegasus 1 5 v1 0",
+      "display_name": "Twelvelabs Pegasus 1 5 v1",
       "max_output_tokens": 98304,
       "modes": [
         "chat"
@@ -41376,7 +41361,7 @@
         "tool_choice": true
       },
       "context_window": 262144,
-      "display_name": "Qwen qwen3 235b a22b 2507 v1 0",
+      "display_name": "Qwen qwen3 235b a22b 2507 v1",
       "max_output_tokens": 8192,
       "modes": [
         "chat"
@@ -44160,7 +44145,7 @@
         "bedrock/amazon.rerank-v1:0"
       ],
       "context_window": 32000,
-      "display_name": "Amazon Rerank v1 0",
+      "display_name": "Amazon Rerank v1",
       "max_output_tokens": 32000,
       "modes": [
         "rerank"
@@ -44180,7 +44165,7 @@
         "bedrock/cohere.rerank-v3-5:0"
       ],
       "context_window": 4096,
-      "display_name": "Cohere Rerank v3 5 0",
+      "display_name": "Rerank v3 5",
       "max_output_tokens": 4096,
       "modes": [
         "rerank"
@@ -44449,7 +44434,7 @@
         "bedrock/stability.sd3-5-large-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability sd3 5 Large v1 0",
+      "display_name": "Stability sd3 5 Large v1",
       "modalities": {
         "input": [
           "text"
@@ -44477,7 +44462,7 @@
         "bedrock/stability.sd3-large-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability sd3 Large v1 0",
+      "display_name": "Stability sd3 Large v1",
       "modalities": {
         "input": [
           "text"
@@ -45201,7 +45186,7 @@
         "bedrock/us.stability.stable-conservative-upscale-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Conservative Upscale v1 0",
+      "display_name": "Stability Stable Conservative Upscale v1",
       "modalities": {
         "input": [
           "text",
@@ -45228,7 +45213,7 @@
         "bedrock/us.stability.stable-creative-upscale-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Creative Upscale v1 0",
+      "display_name": "Stability Stable Creative Upscale v1",
       "modalities": {
         "input": [
           "text",
@@ -45255,7 +45240,7 @@
         "bedrock/us.stability.stable-fast-upscale-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Fast Upscale v1 0",
+      "display_name": "Stability Stable Fast Upscale v1",
       "modalities": {
         "input": [
           "text",
@@ -45282,7 +45267,7 @@
         "bedrock/us.stability.stable-image-control-sketch-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Control Sketch v1 0",
+      "display_name": "Stability Stable Image Control Sketch v1",
       "modalities": {
         "input": [
           "text",
@@ -45309,7 +45294,7 @@
         "bedrock/us.stability.stable-image-control-structure-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Control Structure v1 0",
+      "display_name": "Stability Stable Image Control Structure v1",
       "modalities": {
         "input": [
           "text",
@@ -45338,7 +45323,7 @@
         "bedrock/stability.stable-image-core-v1:1"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Core v1 0",
+      "display_name": "Stability Stable Image Core v1",
       "modalities": {
         "input": [
           "text"
@@ -45368,7 +45353,7 @@
         "bedrock/us.stability.stable-image-erase-object-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Erase Object v1 0",
+      "display_name": "Stability Stable Image Erase Object v1",
       "modalities": {
         "input": [
           "text",
@@ -45395,7 +45380,7 @@
         "bedrock/us.stability.stable-image-inpaint-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Inpaint v1 0",
+      "display_name": "Stability Stable Image Inpaint v1",
       "modalities": {
         "input": [
           "text",
@@ -45422,7 +45407,7 @@
         "bedrock/us.stability.stable-image-remove-background-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Remove Background v1 0",
+      "display_name": "Stability Stable Image Remove Background v1",
       "modalities": {
         "input": [
           "text",
@@ -45449,7 +45434,7 @@
         "bedrock/us.stability.stable-image-search-recolor-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Search Recolor v1 0",
+      "display_name": "Stability Stable Image Search Recolor v1",
       "modalities": {
         "input": [
           "text",
@@ -45476,7 +45461,7 @@
         "bedrock/us.stability.stable-image-search-replace-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Search Replace v1 0",
+      "display_name": "Stability Stable Image Search Replace v1",
       "modalities": {
         "input": [
           "text",
@@ -45503,7 +45488,7 @@
         "bedrock/us.stability.stable-image-style-guide-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Style Guide v1 0",
+      "display_name": "Stability Stable Image Style Guide v1",
       "modalities": {
         "input": [
           "text",
@@ -45532,7 +45517,7 @@
         "bedrock/stability.stable-image-ultra-v1:1"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Image Ultra v1 0",
+      "display_name": "Stability Stable Image Ultra v1",
       "modalities": {
         "input": [
           "text"
@@ -45562,7 +45547,7 @@
         "bedrock/us.stability.stable-outpaint-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Outpaint v1 0",
+      "display_name": "Stability Stable Outpaint v1",
       "modalities": {
         "input": [
           "text",
@@ -45589,7 +45574,7 @@
         "bedrock/us.stability.stable-style-transfer-v1:0"
       ],
       "context_window": 77,
-      "display_name": "Stability Stable Style Transfer v1 0",
+      "display_name": "Stability Stable Style Transfer v1",
       "modalities": {
         "input": [
           "text",
@@ -46443,7 +46428,7 @@
         "bedrock/amazon.titan-text-premier-v1:0"
       ],
       "context_window": 42000,
-      "display_name": "Amazon Titan Text Premier v1 0",
+      "display_name": "Amazon Titan Text Premier v1",
       "max_output_tokens": 32000,
       "modes": [
         "chat"
@@ -46799,7 +46784,7 @@
         "tool_choice": true
       },
       "context_window": 128000,
-      "display_name": "Deepseek v3 v1 0",
+      "display_name": "Deepseek v3 v1",
       "max_output_tokens": 8000,
       "modes": [
         "chat"
@@ -53956,7 +53941,7 @@
         "input_per_mtok": 0.15,
         "output_per_mtok": 0.6
       },
-      "pricing_source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'mini-aud') and armRegionName eq 'eastus2'",
+      "pricing_source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
       "source_urls": [
         "https://configs.portkey.ai/pricing/azure-openai.json"
       ]
@@ -53976,7 +53961,7 @@
         "input_per_mtok": 0.15,
         "output_per_mtok": 0.6
       },
-      "pricing_source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'mini-aud') and armRegionName eq 'eastus2'",
+      "pricing_source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
       "source_urls": [
         "https://azure.microsoft.com/en-us/pricing/details/azure-openai/",
         "https://configs.portkey.ai/pricing/azure-openai.json"
@@ -64122,11 +64107,11 @@
       "max_output_tokens": 128000,
       "model_ref": "gpt-5.6-sol",
       "pricing": {
-        "cache_write_per_mtok": 5.0,
-        "cached_input_per_mtok": 0.4,
+        "cache_write_per_mtok": 6.25,
+        "cached_input_per_mtok": 0.5,
         "currency": "USD",
-        "input_per_mtok": 4.0,
-        "output_per_mtok": 20.0,
+        "input_per_mtok": 5.0,
+        "output_per_mtok": 30.0,
         "tiers": [
           {
             "input_per_mtok": 5.0,
@@ -64140,7 +64125,7 @@
           }
         ]
       },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
+      "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
       "source_urls": [
         "https://configs.portkey.ai/pricing/bedrock.json",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json",
@@ -67051,13 +67036,13 @@
       "enabled": true,
       "model_ref": "gpt-5.6-sol",
       "pricing": {
-        "cache_write_per_mtok": 5.5,
-        "cached_input_per_mtok": 0.44,
+        "cache_write_per_mtok": 6.875,
+        "cached_input_per_mtok": 0.55,
         "currency": "USD",
-        "input_per_mtok": 4.4,
-        "output_per_mtok": 22.0
+        "input_per_mtok": 5.5,
+        "output_per_mtok": 33.0
       },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
+      "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
       "source_urls": [
         "https://configs.portkey.ai/pricing/bedrock.json"
       ]
@@ -71044,11 +71029,11 @@
       "max_output_tokens": 128000,
       "model_ref": "gpt-5.6-sol",
       "pricing": {
-        "cache_write_per_mtok": 5.5,
-        "cached_input_per_mtok": 0.44,
+        "cache_write_per_mtok": 6.875,
+        "cached_input_per_mtok": 0.55,
         "currency": "USD",
-        "input_per_mtok": 4.4,
-        "output_per_mtok": 22.0,
+        "input_per_mtok": 5.5,
+        "output_per_mtok": 33.0,
         "tiers": [
           {
             "input_per_mtok": 5.5,
@@ -71062,7 +71047,7 @@
           }
         ]
       },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/bedrock.json",
+      "pricing_source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
       "source_urls": [
         "https://configs.portkey.ai/pricing/bedrock.json",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/index.json"
@@ -85645,21 +85630,6 @@
       "pricing_source_url": "https://docs.mistral.ai/models/zai-glm-5-2",
       "source_urls": [
         "https://docs.mistral.ai/models/zai-glm-5-2"
-      ]
-    },
-    "mistral/glm-5-latest": {
-      "context_window": 1048576,
-      "enabled": true,
-      "model_ref": "glm-5-latest",
-      "pricing": {
-        "cached_input_per_mtok": 0.14,
-        "currency": "USD",
-        "input_per_mtok": 1.4,
-        "output_per_mtok": 4.4
-      },
-      "pricing_source_url": "https://docs.mistral.ai/models/zai-glm-5-3",
-      "source_urls": [
-        "https://docs.mistral.ai/models/zai-glm-5-3"
       ]
     },
     "mistral/labs-devstral-small-2512": {
@@ -112624,12 +112594,12 @@
       "enabled": true,
       "model_ref": "glm-5.2-maas",
       "pricing": {
-        "cached_input_per_mtok": 0.1,
+        "cached_input_per_mtok": 0.14,
         "currency": "USD",
-        "input_per_mtok": 1.0,
-        "output_per_mtok": 3.2
+        "input_per_mtok": 1.4,
+        "output_per_mtok": 4.4
       },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/vertex-ai.json",
+      "pricing_source_url": "https://cloud.google.com/model-garden/partner-models/pricing",
       "provider_model_id": "zai-org/glm-5.2-maas",
       "source_urls": [
         "https://configs.portkey.ai/pricing/vertex-ai.json",
@@ -116000,12 +115970,12 @@
       "enabled": true,
       "model_ref": "glm-5.3-flash",
       "pricing": {
-        "cached_input_per_mtok": 0.015,
+        "cached_input_per_mtok": 0.03,
         "currency": "USD",
-        "input_per_mtok": 0.075,
-        "output_per_mtok": 0.25
+        "input_per_mtok": 0.15,
+        "output_per_mtok": 0.5
       },
-      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
+      "pricing_source_url": "https://docs.z.ai/guides/overview/pricing",
       "source_urls": [
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]

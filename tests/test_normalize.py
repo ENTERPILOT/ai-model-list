@@ -31,6 +31,23 @@ def test_normalize_litellm_entry_extracts_provider_and_canonical_hint() -> None:
     assert record.source_name == "litellm"
 
 
+def test_bedrock_display_names_drop_routing_scope_and_vendor() -> None:
+    litellm_record = normalize_litellm_entry(
+        {
+            "model_name": "global.openai.gpt-daybreak-blue-6-sol",
+            "litellm_provider": "bedrock_converse",
+            "mode": "chat",
+        },
+        rejection_policy={},
+    )
+    portkey_records = normalize_portkey_files(
+        {"bedrock.json": {"eu.twelvelabs.pegasus-1-2-v1:0": {"pricing_config": {}}}}
+    )
+
+    assert litellm_record.fields["display_name"] == "GPT Daybreak Blue 6 Sol"
+    assert [record.fields.get("display_name") for record in portkey_records] == ["Twelvelabs Pegasus 1 2 v1"]
+
+
 def test_normalize_litellm_entry_marks_sample_spec_as_rejected() -> None:
     entry = {
         "model_name": "sample_spec",
@@ -891,6 +908,19 @@ def test_normalize_pydantic_genai_rows_files_partner_models_in_a_google_block_un
 
     gemini_only = normalize_pydantic_genai_rows(rows, rejection_policy={}, allowed_providers=["gemini"])
     assert {record.provider_slug for record in gemini_only} == {"gemini"}
+
+    scoped = normalize_pydantic_genai_rows(
+        rows, rejection_policy={"exact_model_ids": ["vertex_ai/claude-opus-5", "vertex_ai/grok-4.20-reasoning"]}
+    )
+    assert sorted(record.source_model_id for record in scoped if record.rejected) == [
+        "claude-opus-5",
+        "grok-4.20-reasoning",
+    ]
+
+    rows[0]["pricing_urls"] = ["https://ai.google.dev/gemini-api/docs/pricing"]
+    without_vertex_page = normalize_pydantic_genai_rows(rows, rejection_policy={}, evidence_ref="snapshot.json")
+    partner = next(record for record in without_vertex_page if record.source_model_id == "claude-opus-5")
+    assert partner.evidence_ref == "snapshot.json"
 
 
 def test_normalize_pydantic_genai_rows_enriches_openai_gpt_models_with_responses_mode() -> None:

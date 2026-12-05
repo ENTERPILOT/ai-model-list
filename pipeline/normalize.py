@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from typing import Any, Iterable, Mapping, Sequence
 
+from pipeline.canonical import BEDROCK_SCOPED_VENDOR_PREFIX, derive_canonical_key
 from pipeline.types import SourceEvidence
 
 
@@ -194,9 +195,17 @@ def _strip_nested_provider_prefixes(model_name: str | None) -> str | None:
 def is_rejected_model_id(
     model_id: str,
     rejection_policy: Mapping[str, Sequence[str]] | None = None,
+    provider_slug: str | None = None,
 ) -> bool:
+    """Whether the curated rejections drop this id.
+
+    With ``provider_slug``, an exact entry may also name the provider
+    (``deepinfra/<id>``): for an id one provider's listing invents while
+    another provider really serves it.
+    """
     rejections = rejection_policy or {}
-    if model_id in rejections.get("exact_model_ids", ()):
+    exact_ids = rejections.get("exact_model_ids", ())
+    if model_id in exact_ids or (provider_slug and f"{provider_slug}/{model_id}" in exact_ids):
         return True
 
     return any(model_id.startswith(prefix) for prefix in rejections.get("prefixes", ()))
@@ -728,6 +737,26 @@ def _openrouter_canonical_slug_aliases(source_model_id: str, canonical_slug: Any
     return [canonical_slug]
 
 
+def _display_name_basis(model_id: str, provider_slug: str | None) -> str:
+    """Return the part of a provider's model id a display name is built from.
+
+    A Bedrock id carries routing scopes and the vendor ("global.openai.gpt-6").
+    The scopes never belong in a name; the vendor stays unless the model name
+    already identifies it ("Amazon Rerank v1", but "GPT 6", not "Openai GPT 6").
+    """
+    if provider_slug != "bedrock":
+        return model_id
+    bare_id = model_id.split("/", 1)[1] if model_id.startswith("bedrock/") else model_id
+    model_key = derive_canonical_key(bare_id, provider_slug)
+    scoped_vendor = BEDROCK_SCOPED_VENDOR_PREFIX.match(bare_id)
+    if model_key is None or scoped_vendor is None:
+        return model_id
+    vendor = scoped_vendor.group(0).rstrip(".").rsplit(".", 1)[-1]
+    if infer_owned_by(model_key) == vendor:
+        return model_key
+    return f"{vendor}-{model_key}"
+
+
 def _display_name_from_model_id(model_id: str) -> str:
     tokens = [token for token in DISPLAY_NAME_SPLIT_PATTERN.split(model_id) if token]
     display_tokens: list[str] = []
@@ -1240,7 +1269,7 @@ def normalize_xai_models_official_rows(
     return records
 
 
-def extract_supported_fields(entry: Mapping[str, Any]) -> dict[str, Any]:
+def extract_supported_fields(entry: Mapping[str, Any], provider_slug: str | None = None) -> dict[str, Any]:
     fields: dict[str, Any] = {}
     endpoints: list[str] = []
     supported_endpoints = entry.get("supported_endpoints")
@@ -1253,7 +1282,7 @@ def extract_supported_fields(entry: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(display_name, str) and display_name:
         fields["display_name"] = display_name
     elif isinstance(entry.get("id"), str) and entry.get("id"):
-        fields["display_name"] = _display_name_from_model_id(entry["id"])
+        fields["display_name"] = _display_name_from_model_id(_display_name_basis(entry["id"], provider_slug))
 
     inferred_modes: list[str] = []
     normalized_mode = _normalize_mode(entry.get("mode"))
@@ -1424,7 +1453,7 @@ def normalize_litellm_entry(
         source_model_id=model_name,
         provider_slug=provider_slug,
         canonical_hint=canonical_hint,
-        fields=extract_supported_fields(normalized_entry),
+        fields=extract_supported_fields(normalized_entry, provider_slug),
         confidence="low",
         evidence_ref=entry.get("source") or evidence_ref,
         rejected=is_rejected_model_id(model_name, rejection_policy),
@@ -1511,7 +1540,7 @@ def normalize_llm_prices_rows(
                 source_model_id=source_model_id,
                 provider_slug=provider_slug,
                 canonical_hint=canonical_hint,
-                fields=extract_supported_fields(row),
+                fields=extract_supported_fields(row, provider_slug),
                 confidence="low",
                 evidence_ref=evidence_ref,
                 rejected=is_rejected_model_id(source_model_id, rejection_policy),
@@ -1545,13 +1574,10 @@ def normalize_portkey_files(
                     source_model_id=model_id,
                     provider_slug=provider_slug,
                     canonical_hint=canonical_hint,
-                    fields=extract_supported_fields(normalized_payload),
+                    fields=extract_supported_fields(normalized_payload, provider_slug),
                     confidence="low",
                     evidence_ref=evidence_ref,
-                    # A rejection may name the provider too (``deepinfra/<id>``),
-                    # for an id one provider's file invents but another serves.
-                    rejected=is_rejected_model_id(model_id, rejection_policy)
-                    or is_rejected_model_id(f"{provider_slug}/{model_id}", rejection_policy),
+                    rejected=is_rejected_model_id(model_id, rejection_policy, provider_slug),
                     source_url=f"https://configs.portkey.ai/pricing/{Path(filename).name}",
                 )
             )
@@ -1607,9 +1633,8 @@ def normalize_pydantic_genai_rows(
             provider_evidence_ref = next(iter(pricing_urls), evidence_ref)
             if mixes_vertex and not GOOGLE_OWN_MODEL_PATTERN.match(raw_model_id.lower()):
                 provider_slug = "vertex_ai"
-                provider_evidence_ref = next(
-                    (url for url in pricing_urls if "cloud.google.com" in url), provider_evidence_ref
-                )
+                # Never the Gemini API page: it does not list these models.
+                provider_evidence_ref = next((url for url in pricing_urls if "cloud.google.com" in url), evidence_ref)
             if allowed_provider_set and provider_slug not in allowed_provider_set:
                 continue
             if provider_slug in skipped_provider_set:
@@ -1634,7 +1659,7 @@ def normalize_pydantic_genai_rows(
                     fields=fields,
                     confidence=confidence,
                     evidence_ref=provider_evidence_ref,
-                    rejected=is_rejected_model_id(canonical_model_id, rejection_policy),
+                    rejected=is_rejected_model_id(canonical_model_id, rejection_policy, provider_slug),
                     source_url=record_source_url,
                 )
             )
@@ -1654,7 +1679,7 @@ def normalize_pydantic_genai_rows(
                         fields=fields,
                         confidence=confidence,
                         evidence_ref=provider_evidence_ref,
-                        rejected=is_rejected_model_id(provider_alias, rejection_policy),
+                        rejected=is_rejected_model_id(provider_alias, rejection_policy, provider_slug),
                         source_url=record_source_url,
                     )
                 )
