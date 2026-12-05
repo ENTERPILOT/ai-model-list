@@ -629,6 +629,19 @@ def test_normalize_portkey_files_drops_all_zero_pricing_objects() -> None:
     assert "pricing" not in record.fields
 
 
+def test_normalize_portkey_files_rejects_an_id_for_one_provider_only() -> None:
+    files = {
+        "deepinfra.json": {"meta-llama/Meta-Llama-3.3-70B-Instruct": {"pricing_config": {}}},
+        "together-ai.json": {"meta-llama/Meta-Llama-3.3-70B-Instruct": {"pricing_config": {}}},
+    }
+
+    records = normalize_portkey_files(
+        files, rejection_policy={"exact_model_ids": ["deepinfra/meta-llama/Meta-Llama-3.3-70B-Instruct"]}
+    )
+
+    assert {record.provider_slug: record.rejected for record in records} == {"deepinfra": True, "together": False}
+
+
 def test_normalize_portkey_files_maps_vertex_ai_filename_to_curated_provider_slug() -> None:
     files = {
         "vertex-ai.json": {
@@ -855,6 +868,59 @@ def test_normalize_pydantic_genai_rows_supports_google_official_models() -> None
     }
     assert by_id["gemini-2.5-flash"].fields["display_name"] == "Gemini 2.5 Flash"
     assert by_id["gemini/gemini-2.5-flash-latest"].canonical_hint == "gemini-2.5-flash"
+
+
+def test_normalize_pydantic_genai_rows_files_partner_models_in_a_google_block_under_vertex() -> None:
+    rows = [
+        {
+            "id": "google",
+            "pricing_urls": [
+                "https://ai.google.dev/gemini-api/docs/pricing",
+                "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+            ],
+            "models": [
+                {"id": "gemini-4-neon", "match": {"equals": "gemini-4-neon"}, "prices": {"input_mtok": 1.0}},
+                {"id": "genie-4", "match": {"equals": "genie-4"}, "prices": {"input_mtok": 1.0}},
+                {
+                    "id": "xai/grok-4.20-reasoning",
+                    "match": {"or": [{"equals": "grok-4.20-reasoning"}, {"equals": "xai/grok-4.20-reasoning"}]},
+                    "prices": {"input_mtok": 2.0, "output_mtok": 6.0},
+                },
+                {"id": "claude-opus-5", "match": {"equals": "claude-opus-5"}, "prices": {"input_mtok": 5.0}},
+                {"id": "genius-1", "match": {"equals": "genius-1"}, "prices": {"input_mtok": 1.0}},
+            ],
+        }
+    ]
+
+    records = normalize_pydantic_genai_rows(
+        rows, rejection_policy={}, allowed_providers=["gemini", "vertex_ai"], owner_providers=["gemini"]
+    )
+
+    providers = {record.source_model_id: record.provider_slug for record in records}
+    assert providers["gemini-4-neon"] == "gemini"
+    assert providers["genie-4"] == "gemini"
+    assert providers["claude-opus-5"] == "vertex_ai"
+    assert providers["genius-1"] == "vertex_ai"
+    assert providers["vertex_ai/xai/grok-4.20-reasoning"] == "vertex_ai"
+    by_id = {record.source_model_id: record for record in records}
+    assert by_id["claude-opus-5"].fields["source_url"] == "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+    assert by_id["claude-opus-5"].fields["owned_by"] == "anthropic"
+
+    gemini_only = normalize_pydantic_genai_rows(rows, rejection_policy={}, allowed_providers=["gemini"])
+    assert {record.provider_slug for record in gemini_only} == {"gemini"}
+
+    scoped = normalize_pydantic_genai_rows(
+        rows, rejection_policy={"exact_model_ids": ["vertex_ai/claude-opus-5", "vertex_ai/grok-4.20-reasoning"]}
+    )
+    assert sorted(record.source_model_id for record in scoped if record.rejected) == [
+        "claude-opus-5",
+        "grok-4.20-reasoning",
+    ]
+
+    rows[0]["pricing_urls"] = ["https://ai.google.dev/gemini-api/docs/pricing"]
+    without_vertex_page = normalize_pydantic_genai_rows(rows, rejection_policy={}, evidence_ref="snapshot.json")
+    partner = next(record for record in without_vertex_page if record.source_model_id == "claude-opus-5")
+    assert partner.evidence_ref == "snapshot.json"
 
 
 def test_normalize_pydantic_genai_rows_enriches_openai_gpt_models_with_responses_mode() -> None:
