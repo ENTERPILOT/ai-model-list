@@ -309,7 +309,9 @@ def _build_tiered_token_pricing(entry: Mapping[str, Any], pricing: Mapping[str, 
 
     tiers: list[dict[str, float | int]] = []
     for threshold in sorted(input_thresholds.keys() & output_thresholds.keys()):
-        if context_window is not None and threshold > context_window:
+        # A price for prompts above the model's own input limit can never be
+        # charged, and would give two tiers the same upper bound.
+        if context_window is not None and threshold >= context_window:
             continue
         if not tiers:
             tiers.append(
@@ -694,14 +696,28 @@ def _canonical_rank(model_id: str, raw_model_id: str) -> tuple[int, int, int, in
     return (unstable, dated, len(model_id), exact_raw, model_id)
 
 
-def _choose_canonical_model_id(model: Mapping[str, Any]) -> str:
+def _choose_canonical_model_id(
+    model: Mapping[str, Any],
+    rejection_policy: Mapping[str, Sequence[str]] | None = None,
+    provider_slug: str | None = None,
+) -> str:
     raw_model_id = model["id"]
     candidates = {
         candidate
         for candidate in [raw_model_id, *_extract_exact_match_ids(model.get("match"))]
         if isinstance(candidate, str) and candidate
     }
-    return min(candidates, key=lambda candidate: _canonical_rank(candidate, raw_model_id))
+    # A rejected nickname must not name the row: Azure's "ada" is an
+    # aggregator's name for text-embedding-ada-002, and would file it under
+    # OpenAI's old "ada" text model. A vendor-prefixed spelling of the rejected
+    # id is the same name, so a row with nothing else stays rejected.
+    accepted = {
+        candidate
+        for candidate in candidates
+        if not is_rejected_model_id(candidate, rejection_policy, provider_slug)
+        and not is_rejected_model_id(candidate.rsplit("/", 1)[-1], rejection_policy, provider_slug)
+    }
+    return min(accepted or candidates, key=lambda candidate: _canonical_rank(candidate, raw_model_id))
 
 
 def _choose_preferred_canonical_hint(raw_model_id: str, *candidates: str | None) -> str | None:
@@ -1641,7 +1657,9 @@ def normalize_pydantic_genai_rows(
                 continue
             record_source_url = _maybe_url(provenance_url) or _maybe_url(provider_evidence_ref)
 
-            canonical_model_id = sanitize_provider_canonical_hint(_choose_canonical_model_id(model), provider_slug)
+            canonical_model_id = sanitize_provider_canonical_hint(
+                _choose_canonical_model_id(model, rejection_policy, provider_slug), provider_slug
+            )
             fields = extract_official_catalog_fields(
                 model,
                 provider_slug,
@@ -1723,7 +1741,9 @@ def normalize_third_party_provider_rows(
             if not isinstance(raw_model_id, str) or not raw_model_id:
                 continue
 
-            canonical_model_id = sanitize_provider_canonical_hint(_choose_canonical_model_id(model), provider_slug)
+            canonical_model_id = sanitize_provider_canonical_hint(
+                _choose_canonical_model_id(model, rejection_policy, provider_slug), provider_slug
+            )
             fields = extract_official_catalog_fields(
                 model,
                 provider_slug,

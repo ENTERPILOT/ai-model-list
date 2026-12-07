@@ -351,6 +351,27 @@ def test_normalize_openrouter_rows_strips_free_tier_suffix_from_canonical_hint()
     assert "aliases" not in record.fields
 
 
+def test_normalize_litellm_entry_drops_tier_above_the_input_limit() -> None:
+    entry = {
+        "model_name": "gpt-5.6-cyber",
+        "litellm_provider": "openai",
+        "mode": "chat",
+        "max_input_tokens": 272_000,
+        "input_cost_per_token": 0.0000125,
+        "output_cost_per_token": 0.000075,
+        "input_cost_per_token_above_272k_tokens": 0.000025,
+        "output_cost_per_token_above_272k_tokens": 0.0001125,
+    }
+
+    record = normalize_litellm_entry(entry, rejection_policy={})
+
+    assert record.fields["pricing"] == {
+        "currency": "USD",
+        "input_per_mtok": 12.5,
+        "output_per_mtok": 75.0,
+    }
+
+
 def test_normalize_litellm_entry_extracts_image_token_pricing_and_tiers() -> None:
     entry = {
         "model_name": "gemini/gemini-2.5-computer-use-preview-10-2025",
@@ -921,6 +942,28 @@ def test_normalize_pydantic_genai_rows_files_partner_models_in_a_google_block_un
     without_vertex_page = normalize_pydantic_genai_rows(rows, rejection_policy={}, evidence_ref="snapshot.json")
     partner = next(record for record in without_vertex_page if record.source_model_id == "claude-opus-5")
     assert partner.evidence_ref == "snapshot.json"
+
+
+def test_normalize_pydantic_genai_rows_does_not_name_a_row_after_a_rejected_id() -> None:
+    rows = [
+        {
+            "id": "azure",
+            "models": [
+                {
+                    "id": "ada",
+                    "match": {"or": [{"equals": "ada"}, {"equals": "text-embedding-ada-002"}]},
+                    "prices": {"input_mtok": 0.1},
+                }
+            ],
+        }
+    ]
+
+    records = normalize_pydantic_genai_rows(rows, rejection_policy={"exact_model_ids": ["azure/ada"]})
+
+    assert {record.source_model_id: (record.canonical_hint, record.rejected) for record in records} == {
+        "text-embedding-ada-002": ("text-embedding-ada-002", False),
+        "azure/ada": ("text-embedding-ada-002", True),
+    }
 
 
 def test_normalize_pydantic_genai_rows_enriches_openai_gpt_models_with_responses_mode() -> None:
