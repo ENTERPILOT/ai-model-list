@@ -14,15 +14,32 @@ MODEL_ID_PATTERN = re.compile(r"`([^`]+)`")
 PRICE_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)")
 
 DEFAULT_TEXT_MODEL_METADATA: dict[str, dict[str, Any]] = {
+    "mimo-v2.6-pro": {
+        "name": "Xiaomi MiMo V2.6 Pro",
+        "context_window": 1_000_000,
+        "max_output_tokens": 128_000,
+    },
+    "mimo-v2.6-flash": {
+        "name": "Xiaomi MiMo V2.6 Flash",
+        "context_window": 1_000_000,
+        "max_output_tokens": 128_000,
+    },
+    "mimo-v2.6-pro-ultraspeed": {
+        "name": "Xiaomi MiMo V2.6 Pro UltraSpeed",
+        "context_window": 1_000_000,
+        "max_output_tokens": 128_000,
+    },
     "mimo-v2.5-pro": {
         "name": "Xiaomi MiMo V2.5 Pro",
         "context_window": 1_000_000,
         "max_output_tokens": 128_000,
+        "deprecation_date": "2026-10-21",
     },
     "mimo-v2.5": {
         "name": "Xiaomi MiMo V2.5",
         "context_window": 1_000_000,
         "max_output_tokens": 128_000,
+        "deprecation_date": "2026-10-21",
     },
     "mimo-v2-pro": {
         "name": "Xiaomi MiMo V2 Pro",
@@ -79,18 +96,36 @@ def _extract_overseas_text_model_pricing_rows(markdown: str) -> list[tuple[str, 
         raise ValueError("unable to locate Xiaomi MiMo overseas pricing section")
 
     rows: list[tuple[str, float, float, float]] = []
+    seen_model_ids: set[str] = set()
     for table_match in TABLE_PATTERN.finditer(overseas_section):
         table_rows = _extract_rows(table_match.group("body"))
         if not table_rows or not _is_text_model_pricing_table(table_rows):
             continue
+        in_batch_section = False
         for row in table_rows:
-            if not row or not row[0].startswith("`mimo-"):
+            if not row:
                 continue
-            model_id_match = MODEL_ID_PATTERN.search(row[0])
-            prices = [_parse_price(cell) for cell in row[1:]]
+            first_cell = row[0].lower()
+            if "batch api" in first_cell:
+                in_batch_section = True
+                continue
+            if "real-time api" in first_cell:
+                in_batch_section = False
+                cells = row[1:]
+            else:
+                if in_batch_section:
+                    continue
+                cells = row
+            if not cells or not cells[0].startswith("`mimo-"):
+                continue
+            model_id_match = MODEL_ID_PATTERN.search(cells[0])
+            prices = [_parse_price(cell) for cell in cells[1:]]
             prices = [price for price in prices if price is not None]
             if model_id_match is not None and len(prices) >= 3:
-                rows.append((model_id_match.group(1), prices[0], prices[1], prices[2]))
+                model_id = model_id_match.group(1)
+                if model_id not in seen_model_ids:
+                    seen_model_ids.add(model_id)
+                    rows.append((model_id, prices[0], prices[1], prices[2]))
         if rows:
             return rows
 
