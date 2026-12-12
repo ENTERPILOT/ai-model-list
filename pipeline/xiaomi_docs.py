@@ -13,6 +13,11 @@ CELL_PATTERN = re.compile(r"<t[dh]\b[^>]*>(?P<body>.*?)</t[dh]>", re.IGNORECASE 
 MODEL_ID_PATTERN = re.compile(r"`([^`]+)`")
 PRICE_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)")
 
+# Metadata applied when a model ID appears in Xiaomi's pricing table. Retired
+# generations (v2.5, v2) stay here for historical snapshots; once Xiaomi removes
+# them from pay-as-you-go.md they are not emitted for the xiaomi provider (so
+# open-weights hosts like DeepInfra do not inherit Xiaomi's first-party API
+# shutdown date).
 DEFAULT_TEXT_MODEL_METADATA: dict[str, dict[str, Any]] = {
     "mimo-v2.6-pro": {
         "name": "Xiaomi MiMo V2.6 Pro",

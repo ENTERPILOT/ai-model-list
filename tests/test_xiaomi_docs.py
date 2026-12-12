@@ -82,7 +82,7 @@ PRICING_MARKDOWN_V26 = """
 <td>$8.7</td>
 </tr>
 <tr>
-<td rowspan="2">**Batch API**</td>
+<td rowspan="3">**Batch API**</td>
 <td>`mimo-v2.6-pro`</td>
 <td>$0.0018</td>
 <td>$0.2175</td>
@@ -93,6 +93,52 @@ PRICING_MARKDOWN_V26 = """
 <td>$0.0014</td>
 <td>$0.07</td>
 <td>$0.14</td>
+</tr>
+<tr>
+<td>`mimo-v2.6-batch-only`</td>
+<td>$0.001</td>
+<td>$0.05</td>
+<td>$0.10</td>
+</tr>
+</tbody>
+</table>
+"""
+
+PRICING_MARKDOWN_BATCH_FIRST = """
+# API Pricing
+
+### Overseas Pricing of the Model
+
+<table>
+<thead>
+<tr>
+<th>**Inference Type**</th>
+<th>**Model Name**</th>
+<th>**Input (Cache Hit)**</th>
+<th>**Input (Cache Miss)**</th>
+<th>**Output**</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2">**Batch API**</td>
+<td>`mimo-v2.6-pro`</td>
+<td>$0.0018</td>
+<td>$0.2175</td>
+<td>$0.435</td>
+</tr>
+<tr>
+<td>`mimo-v2.6-batch-only`</td>
+<td>$0.001</td>
+<td>$0.05</td>
+<td>$0.10</td>
+</tr>
+<tr>
+<td>**Real-time API**</td>
+<td>`mimo-v2.6-pro`</td>
+<td>$0.0036</td>
+<td>$0.435</td>
+<td>$0.87</td>
 </tr>
 </tbody>
 </table>
@@ -138,8 +184,13 @@ def test_build_xiaomi_models_snapshot_parses_overseas_mimo_v26_realtime_rows_onl
         model_source_url=MODEL_SOURCE_URL,
     )
 
-    models = {model["id"]: model for model in payload[0]["models"]}
-    assert set(models) == {"mimo-v2.6-pro", "mimo-v2.6-flash", "mimo-v2.6-pro-ultraspeed"}
+    raw_models = payload[0]["models"]
+    assert [model["id"] for model in raw_models] == [
+        "mimo-v2.6-pro",
+        "mimo-v2.6-flash",
+        "mimo-v2.6-pro-ultraspeed",
+    ]
+    models = {model["id"]: model for model in raw_models}
     assert models["mimo-v2.6-pro"] == {
         "id": "mimo-v2.6-pro",
         "name": "Xiaomi MiMo V2.6 Pro",
@@ -162,3 +213,26 @@ def test_build_xiaomi_models_snapshot_parses_overseas_mimo_v26_realtime_rows_onl
         "cache_read_mtok": 0.036,
         "output_mtok": 8.7,
     }
+
+
+def test_build_xiaomi_models_snapshot_skips_batch_rows_even_when_listed_before_realtime() -> None:
+    payload = build_xiaomi_models_snapshot(
+        PRICING_MARKDOWN_BATCH_FIRST,
+        SOURCE_URL,
+        model_source_url=MODEL_SOURCE_URL,
+    )
+
+    assert payload[0]["models"] == [
+        {
+            "id": "mimo-v2.6-pro",
+            "name": "Xiaomi MiMo V2.6 Pro",
+            "mode": "chat",
+            "context_window": 1_000_000,
+            "max_output_tokens": 128_000,
+            "prices": {
+                "input_mtok": 0.435,
+                "cache_read_mtok": 0.0036,
+                "output_mtok": 0.87,
+            },
+        }
+    ]
