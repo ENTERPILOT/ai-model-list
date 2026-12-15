@@ -65,3 +65,52 @@ def test_build_opencode_zen_models_snapshot_assigns_chat_mode() -> None:
     payload = build_opencode_zen_models_snapshot(SAMPLE_HTML, SOURCE_URL)
     for model in payload[0]["models"]:
         assert model["mode"] == "chat"
+
+
+MULTIMODAL_HTML = """
+<html><body>
+<table><thead><tr><th>Model</th><th>Model ID</th><th>Endpoint</th><th>AI SDK Package</th></tr></thead><tbody>
+<tr><td>Nano Banana 3</td><td>gemini-nano-banana-3</td><td><code>https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent</code></td><td><code>@ai-sdk/google</code></td></tr>
+<tr><td>Seedream 5.5</td><td>seedream-5.5</td><td><code>https://opencode.ai/inference/openrouter/api/v1/images</code></td><td><code>@openrouter/ai-sdk-provider</code></td></tr>
+<tr><td>Grok Imagine Video 1.5</td><td>grok-imagine-video-1.5</td><td><code>https://opencode.ai/inference/xai/v1/videos/generations</code></td><td>-</td></tr>
+<tr><td>voyage-4</td><td>voyage-4</td><td><code>https://opencode.ai/inference/openai/v1/embeddings</code></td><td><code>@ai-sdk/openai-compatible</code></td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>Price</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Nano Banana 3</td><td>$1.50 / $7.50 / $30.00 per 1M tokens</td><td>Input / text output / image output.</td></tr>
+<tr><td>Seedream 5.5</td><td>$0.020–$0.035 / image</td><td>$0.008 per input image.</td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>480p</th><th>720p</th><th>1080p</th><th>Input image</th></tr></thead><tbody>
+<tr><td>Grok Imagine Video 1.5</td><td>$0.08 / second</td><td>$0.14 / second</td><td>$0.25 / second</td><td>$0.01 / image</td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>Input</th></tr></thead><tbody>
+<tr><td>voyage-4</td><td>$0.06</td></tr>
+</tbody></table>
+</body></html>
+"""
+
+
+def test_build_opencode_zen_models_snapshot_parses_image_video_and_embedding_tables() -> None:
+    payload = build_opencode_zen_models_snapshot(MULTIMODAL_HTML, SOURCE_URL)
+    models = {model["id"]: model for model in payload[0]["models"]}
+
+    assert models["gemini-nano-banana-3"]["mode"] == "image_generation"
+    assert models["gemini-nano-banana-3"]["prices"] == {
+        "input_mtok": 1.5,
+        "output_mtok": 7.5,
+        "output_image_mtok": 30.0,
+    }
+
+    assert models["seedream-5.5"]["mode"] == "image_generation"
+    assert models["seedream-5.5"]["prices"] == {"per_image": 0.02}
+
+    assert models["grok-imagine-video-1.5"]["mode"] == "video_generation"
+    assert models["grok-imagine-video-1.5"]["prices"] == {
+        "per_second_output": 0.08,
+        "input_per_image": 0.01,
+    }
+
+    assert models["voyage-4"]["mode"] == "embedding"
+    assert models["voyage-4"]["prices"] == {"input_mtok": 0.06}
