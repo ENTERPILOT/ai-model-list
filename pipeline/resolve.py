@@ -321,6 +321,18 @@ def build_model_record(
         if value is not None:
             model[field_name] = value
 
+    context_window = model.get("context_window")
+    max_output_tokens = model.get("max_output_tokens")
+    if (
+        isinstance(context_window, int)
+        and isinstance(max_output_tokens, int)
+        and max_output_tokens > context_window
+    ):
+        cw_winner = sort_candidates_by_authority("context_window", canonical_records, policy)[0]
+        mo_winner = sort_candidates_by_authority("max_output_tokens", canonical_records, policy)[0]
+        if (cw_winner.provider_slug, cw_winner.source_name) != (mo_winner.provider_slug, mo_winner.source_name):
+            del model["max_output_tokens"]
+
     missing_fallback_fields = FALLBACK_MODEL_FIELD_NAMES - model.keys()
     for field_name in sorted((_collect_field_names(support_records) & missing_fallback_fields) - {"aliases"}):
         value = choose_field_value(field_name, support_records, policy)

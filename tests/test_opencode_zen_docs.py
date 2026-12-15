@@ -70,14 +70,18 @@ def test_build_opencode_zen_models_snapshot_assigns_chat_mode() -> None:
 MULTIMODAL_HTML = """
 <html><body>
 <table><thead><tr><th>Model</th><th>Model ID</th><th>Endpoint</th><th>AI SDK Package</th></tr></thead><tbody>
+<tr><td>GPT Image 2.5 Sunburst</td><td>gpt-image-2.5-sunburst</td><td><code>https://opencode.ai/inference/openai/v1/images/generations</code></td><td><code>@ai-sdk/openai</code></td></tr>
 <tr><td>Nano Banana 3</td><td>gemini-nano-banana-3</td><td><code>https://opencode.ai/inference/google/v1beta/models/gemini-nano-banana-3:generateContent</code></td><td><code>@ai-sdk/google</code></td></tr>
+<tr><td>Grok Imagine Image 2.0</td><td>grok-imagine-image-2.0</td><td><code>https://opencode.ai/inference/xai/v1/images/generations</code></td><td><code>@ai-sdk/xai</code></td></tr>
 <tr><td>Seedream 5.5</td><td>seedream-5.5</td><td><code>https://opencode.ai/inference/openrouter/api/v1/images</code></td><td><code>@openrouter/ai-sdk-provider</code></td></tr>
 <tr><td>Grok Imagine Video 1.5</td><td>grok-imagine-video-1.5</td><td><code>https://opencode.ai/inference/xai/v1/videos/generations</code></td><td>-</td></tr>
 <tr><td>voyage-4</td><td>voyage-4</td><td><code>https://opencode.ai/inference/openai/v1/embeddings</code></td><td><code>@ai-sdk/openai-compatible</code></td></tr>
 </tbody></table>
 
 <table><thead><tr><th>Model</th><th>Price</th><th>Notes</th></tr></thead><tbody>
+<tr><td>GPT Image 2.5 Sunburst</td><td>$1.00 / image</td><td>Plus $8 / $30 per 1M input / output tokens, and $2 per 1M cached input tokens.</td></tr>
 <tr><td>Nano Banana 3</td><td>$1.50 / $7.50 / $30.00 per 1M tokens</td><td>Input / text output / image output.</td></tr>
+<tr><td>Grok Imagine Image 2.0</td><td>$0.04 / image</td><td>$0.01 per input image; quality and resolution can raise the output price to $0.05–$0.08.</td></tr>
 <tr><td>Seedream 5.5</td><td>$0.020–$0.035 / image</td><td>$0.008 per input image.</td></tr>
 </tbody></table>
 
@@ -96,6 +100,14 @@ def test_build_opencode_zen_models_snapshot_parses_image_video_and_embedding_tab
     payload = build_opencode_zen_models_snapshot(MULTIMODAL_HTML, SOURCE_URL)
     models = {model["id"]: model for model in payload[0]["models"]}
 
+    assert models["gpt-image-2.5-sunburst"]["mode"] == "image_generation"
+    assert models["gpt-image-2.5-sunburst"]["prices"] == {
+        "per_image": 1.0,
+        "input_mtok": 8.0,
+        "output_mtok": 30.0,
+        "cache_read_mtok": 2.0,
+    }
+
     assert models["gemini-nano-banana-3"]["mode"] == "image_generation"
     assert models["gemini-nano-banana-3"]["prices"] == {
         "input_mtok": 1.5,
@@ -103,8 +115,17 @@ def test_build_opencode_zen_models_snapshot_parses_image_video_and_embedding_tab
         "output_image_mtok": 30.0,
     }
 
+    assert models["grok-imagine-image-2.0"]["mode"] == "image_generation"
+    assert models["grok-imagine-image-2.0"]["prices"] == {
+        "per_image": 0.04,
+        "input_per_image": 0.01,
+    }
+
     assert models["seedream-5.5"]["mode"] == "image_generation"
-    assert models["seedream-5.5"]["prices"] == {"per_image": 0.02}
+    assert models["seedream-5.5"]["prices"] == {
+        "per_image": 0.02,
+        "input_per_image": 0.008,
+    }
 
     assert models["grok-imagine-video-1.5"]["mode"] == "video_generation"
     assert models["grok-imagine-video-1.5"]["prices"] == {

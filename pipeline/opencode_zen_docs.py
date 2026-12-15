@@ -83,6 +83,15 @@ EMBEDDING_PRICING_ROW_PATTERN = re.compile(
 TIER_SUFFIX_PATTERN = re.compile(r"\s*\([^)]*tokens\)\s*$")
 ENDPOINT_TEXT_PATTERN = re.compile(r"<code[^>]*>([^<]+)</code>")
 DOLLAR_AMOUNT_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)")
+INPUT_IMAGE_FEE_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)\s+per input image", re.IGNORECASE)
+NOTES_TOKEN_FEE_PATTERN = re.compile(
+    r"\$(\d+(?:\.\d+)?)\s*/\s*\$(\d+(?:\.\d+)?)\s+per 1M input / output tokens",
+    re.IGNORECASE,
+)
+NOTES_CACHED_INPUT_FEE_PATTERN = re.compile(
+    r"\$(\d+(?:\.\d+)?)\s+per 1M cached input tokens",
+    re.IGNORECASE,
+)
 
 
 def build_opencode_zen_models_snapshot(html: str, source_url: str) -> list[dict[str, Any]]:
@@ -178,6 +187,19 @@ def _parse_image_pricing_table(html: str) -> dict[str, dict[str, float]]:
             prices["output_image_mtok"] = amounts[2]
         elif "/ image" in lowered and amounts:
             prices["per_image"] = amounts[0]
+
+        notes_text = row_match.group("notes")
+        input_image_match = INPUT_IMAGE_FEE_PATTERN.search(notes_text)
+        if input_image_match is not None:
+            prices["input_per_image"] = float(input_image_match.group(1))
+        token_fee_match = NOTES_TOKEN_FEE_PATTERN.search(notes_text)
+        if token_fee_match is not None:
+            prices.setdefault("input_mtok", float(token_fee_match.group(1)))
+            prices.setdefault("output_mtok", float(token_fee_match.group(2)))
+        cached_input_match = NOTES_CACHED_INPUT_FEE_PATTERN.search(notes_text)
+        if cached_input_match is not None:
+            prices.setdefault("cache_read_mtok", float(cached_input_match.group(1)))
+
         pricing_by_name[name] = prices
     return pricing_by_name
 
