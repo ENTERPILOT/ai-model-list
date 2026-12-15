@@ -747,3 +747,60 @@ def test_resolve_drops_time_windows_when_base_prices_come_from_another_source() 
     pricing = registry["provider_models"]["deepseek/deepseek-v4-flash"]["pricing"]
     assert pricing["input_per_mtok"] == 0.14
     assert "time_windows" not in pricing
+
+
+def test_resolve_drops_cross_source_max_output_tokens_exceeding_context_window() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="official",
+            source_model_id="qwen3.8-27b",
+            provider_slug="coreweave",
+            canonical_hint="qwen3.8-27b",
+            fields={"display_name": "Qwen3.8 27B", "modes": ["chat"], "context_window": 262000},
+            confidence="official",
+            evidence_ref="https://www.coreweave.com/forge-pricing/inference-agents",
+        ),
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="qwen/qwen3.8-27b",
+            provider_slug="openrouter",
+            canonical_hint="qwen3.8-27b",
+            fields={
+                "display_name": "Qwen3.8 27B",
+                "modes": ["chat"],
+                "context_window": 1000000,
+                "max_output_tokens": 900000,
+            },
+            confidence="high",
+            evidence_ref="https://openrouter.ai/qwen/qwen3.8-27b",
+        ),
+    ]
+
+    registry, _ = resolve_registry(evidence, curated={})
+
+    assert registry["models"]["qwen3.8-27b"]["context_window"] == 262000
+    assert "max_output_tokens" not in registry["models"]["qwen3.8-27b"]
+    assert registry["provider_models"]["openrouter/qwen/qwen3.8-27b"]["max_output_tokens"] == 900000
+
+
+def test_resolve_keeps_same_source_max_output_tokens_exceeding_context_window() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="official",
+            source_model_id="gemini-2.5-flash-preview-tts",
+            provider_slug="gemini",
+            canonical_hint="gemini-2.5-flash-preview-tts",
+            fields={
+                "display_name": "Gemini 2.5 Flash Preview TTS",
+                "modes": ["audio_speech"],
+                "context_window": 8192,
+                "max_output_tokens": 16384,
+            },
+            confidence="official",
+            evidence_ref="https://ai.google.dev/gemini-api/docs/models",
+        ),
+    ]
+
+    registry, _ = resolve_registry(evidence, curated={})
+
+    assert registry["models"]["gemini-2.5-flash-preview-tts"]["max_output_tokens"] == 16384

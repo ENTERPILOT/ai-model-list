@@ -1,12 +1,15 @@
 """Helpers for extracting the OpenCode Zen model catalog from docs HTML.
 
-The docs page at https://opencode.ai/docs/zen renders two tables we care about:
-- a "Models" table with columns ``Model | Model ID | Endpoint | AI SDK Package``
-- a "Pricing" table with columns ``Model | Input | Output | Cached Read | Cached Write``
+The docs page at https://opencode.ai/docs/zen renders a "Models" table
+(``Model | Model ID | Endpoint | AI SDK Package``) alongside pricing tables for
+chat (``Model | Input | Output | Cached Read | Cached Write``), image
+generation (``Model | Price | Notes``), video generation
+(``Model | 480p | 720p | 1080p | Input image``), and embeddings
+(``Model | Input``).
 
 The /zen/v1/models JSON endpoint only returns IDs, so the docs page is the
-authoritative pricing source. We join the two tables on the display name and
-emit a snapshot in the same shape consumed by ``normalize_pydantic_genai_rows``.
+authoritative pricing source. We join the tables on the display name and emit a
+snapshot in the same shape consumed by ``normalize_pydantic_genai_rows``.
 """
 
 from __future__ import annotations
@@ -27,6 +30,22 @@ PRICING_TABLE_PATTERN = re.compile(
     r"\s*</tr>\s*</thead>\s*<tbody>(?P<body>.*?)</tbody>\s*</table>",
     re.S,
 )
+IMAGE_PRICING_TABLE_PATTERN = re.compile(
+    r"<table>\s*<thead>\s*<tr>\s*<th>Model</th>\s*<th>Price</th>"
+    r"\s*<th>Notes</th>\s*</tr>\s*</thead>\s*<tbody>(?P<body>.*?)</tbody>\s*</table>",
+    re.S,
+)
+VIDEO_PRICING_TABLE_PATTERN = re.compile(
+    r"<table>\s*<thead>\s*<tr>\s*<th>Model</th>\s*<th>480p</th>"
+    r"\s*<th>720p</th>\s*<th>1080p</th>\s*<th>Input image</th>"
+    r"\s*</tr>\s*</thead>\s*<tbody>(?P<body>.*?)</tbody>\s*</table>",
+    re.S,
+)
+EMBEDDING_PRICING_TABLE_PATTERN = re.compile(
+    r"<table>\s*<thead>\s*<tr>\s*<th>Model</th>\s*<th>Input</th>"
+    r"\s*</tr>\s*</thead>\s*<tbody>(?P<body>.*?)</tbody>\s*</table>",
+    re.S,
+)
 MODELS_ROW_PATTERN = re.compile(
     r"<tr>\s*<td>(?P<name>[^<]+)</td>"
     r"\s*<td>(?P<id>[^<]+)</td>"
@@ -42,21 +61,69 @@ PRICING_ROW_PATTERN = re.compile(
     r"\s*<td>(?P<cached_write>[^<]+)</td>\s*</tr>",
     re.S,
 )
+IMAGE_PRICING_ROW_PATTERN = re.compile(
+    r"<tr>\s*<td>(?P<name>[^<]+)</td>"
+    r"\s*<td>(?P<price>[^<]+)</td>"
+    r"\s*<td>(?P<notes>.*?)</td>\s*</tr>",
+    re.S,
+)
+VIDEO_PRICING_ROW_PATTERN = re.compile(
+    r"<tr>\s*<td>(?P<name>[^<]+)</td>"
+    r"\s*<td>(?P<p480>[^<]+)</td>"
+    r"\s*<td>(?P<p720>[^<]+)</td>"
+    r"\s*<td>(?P<p1080>[^<]+)</td>"
+    r"\s*<td>(?P<input_image>[^<]+)</td>\s*</tr>",
+    re.S,
+)
+EMBEDDING_PRICING_ROW_PATTERN = re.compile(
+    r"<tr>\s*<td>(?P<name>[^<]+)</td>"
+    r"\s*<td>(?P<input>[^<]+)</td>\s*</tr>",
+    re.S,
+)
 TIER_SUFFIX_PATTERN = re.compile(r"\s*\([^)]*tokens\)\s*$")
 ENDPOINT_TEXT_PATTERN = re.compile(r"<code[^>]*>([^<]+)</code>")
+DOLLAR_AMOUNT_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)")
+INPUT_IMAGE_FEE_PATTERN = re.compile(r"\$(\d+(?:\.\d+)?)\s+per input image", re.IGNORECASE)
+NOTES_TOKEN_FEE_PATTERN = re.compile(
+    r"\$(\d+(?:\.\d+)?)\s*/\s*\$(\d+(?:\.\d+)?)\s+per 1M input / output tokens",
+    re.IGNORECASE,
+)
+NOTES_CACHED_INPUT_FEE_PATTERN = re.compile(
+    r"\$(\d+(?:\.\d+)?)\s+per 1M cached input tokens",
+    re.IGNORECASE,
+)
 
 
 def build_opencode_zen_models_snapshot(html: str, source_url: str) -> list[dict[str, Any]]:
-    pricing_by_name = _parse_pricing_table(html)
+    chat_pricing = _parse_pricing_table(html)
+    image_pricing = _parse_image_pricing_table(html)
+    video_pricing = _parse_video_pricing_table(html)
+    embedding_pricing = _parse_embedding_pricing_table(html)
+
     models: list[dict[str, Any]] = []
     for row in _iter_model_rows(html):
-        prices = pricing_by_name.get(row["name"])
+        name = row["name"]
+        mode = _mode_from_endpoint(row["endpoint"])
+        prices = chat_pricing.get(name)
+        if prices is None and name in image_pricing:
+            prices = image_pricing[name]
+            if mode == "chat":
+                mode = "image_generation"
+        elif prices is None and name in video_pricing:
+            prices = video_pricing[name]
+            if mode == "chat":
+                mode = "video_generation"
+        elif prices is None and name in embedding_pricing:
+            prices = embedding_pricing[name]
+            if mode == "chat":
+                mode = "embedding"
+
         model: dict[str, Any] = {
             "id": row["id"],
-            "name": row["name"],
-            "mode": _mode_from_endpoint(row["endpoint"]),
+            "name": name,
+            "mode": mode,
         }
-        if prices is not None:
+        if prices:
             model["prices"] = prices
         models.append(model)
 
@@ -102,6 +169,78 @@ def _parse_pricing_table(html: str) -> dict[str, dict[str, float]]:
     return pricing_by_name
 
 
+def _parse_image_pricing_table(html: str) -> dict[str, dict[str, float]]:
+    match = IMAGE_PRICING_TABLE_PATTERN.search(html)
+    if match is None:
+        return {}
+
+    pricing_by_name: dict[str, dict[str, float]] = {}
+    for row_match in IMAGE_PRICING_ROW_PATTERN.finditer(match.group("body")):
+        name = row_match.group("name").strip()
+        price_text = row_match.group("price").strip()
+        amounts = [float(value) for value in DOLLAR_AMOUNT_PATTERN.findall(price_text)]
+        prices: dict[str, float] = {}
+        lowered = price_text.lower()
+        if "per 1m tokens" in lowered and len(amounts) == 3:
+            prices["input_mtok"] = amounts[0]
+            prices["output_mtok"] = amounts[1]
+            prices["output_image_mtok"] = amounts[2]
+        elif "/ image" in lowered and amounts:
+            prices["per_image"] = amounts[0]
+
+        notes_text = row_match.group("notes")
+        input_image_match = INPUT_IMAGE_FEE_PATTERN.search(notes_text)
+        if input_image_match is not None:
+            prices["input_per_image"] = float(input_image_match.group(1))
+        token_fee_match = NOTES_TOKEN_FEE_PATTERN.search(notes_text)
+        if token_fee_match is not None:
+            prices.setdefault("input_mtok", float(token_fee_match.group(1)))
+            prices.setdefault("output_mtok", float(token_fee_match.group(2)))
+        cached_input_match = NOTES_CACHED_INPUT_FEE_PATTERN.search(notes_text)
+        if cached_input_match is not None:
+            prices.setdefault("cache_read_mtok", float(cached_input_match.group(1)))
+
+        pricing_by_name[name] = prices
+    return pricing_by_name
+
+
+def _parse_video_pricing_table(html: str) -> dict[str, dict[str, float]]:
+    match = VIDEO_PRICING_TABLE_PATTERN.search(html)
+    if match is None:
+        return {}
+
+    pricing_by_name: dict[str, dict[str, float]] = {}
+    for row_match in VIDEO_PRICING_ROW_PATTERN.finditer(match.group("body")):
+        name = row_match.group("name").strip()
+        prices: dict[str, float] = {}
+        for col in ("p480", "p720", "p1080"):
+            per_second = _parse_first_dollar(row_match.group(col))
+            if per_second is not None:
+                prices["per_second_output"] = per_second
+                break
+        input_image = _parse_first_dollar(row_match.group("input_image"))
+        if input_image is not None:
+            prices["input_per_image"] = input_image
+        pricing_by_name[name] = prices
+    return pricing_by_name
+
+
+def _parse_embedding_pricing_table(html: str) -> dict[str, dict[str, float]]:
+    match = EMBEDDING_PRICING_TABLE_PATTERN.search(html)
+    if match is None:
+        return {}
+
+    pricing_by_name: dict[str, dict[str, float]] = {}
+    for row_match in EMBEDDING_PRICING_ROW_PATTERN.finditer(match.group("body")):
+        name = row_match.group("name").strip()
+        input_price = _parse_dollar(row_match.group("input"))
+        prices: dict[str, float] = {}
+        if input_price is not None:
+            prices["input_mtok"] = input_price
+        pricing_by_name[name] = prices
+    return pricing_by_name
+
+
 def _parse_dollar(value: str) -> float | None:
     cleaned = value.strip()
     if not cleaned or cleaned in {"-", "—"}:
@@ -116,17 +255,22 @@ def _parse_dollar(value: str) -> float | None:
         return None
 
 
+def _parse_first_dollar(value: str) -> float | None:
+    match = DOLLAR_AMOUNT_PATTERN.search(value)
+    if match is None:
+        return None
+    return float(match.group(1))
+
+
 def _mode_from_endpoint(endpoint_html: str) -> str:
     match = ENDPOINT_TEXT_PATTERN.search(endpoint_html)
     if match is None:
         return "chat"
-    url = match.group(1)
-    if "/responses" in url:
-        return "chat"
-    if "/messages" in url:
-        return "chat"
-    if "/chat/completions" in url:
-        return "chat"
-    if "/models/gemini-" in url:
-        return "chat"
+    url = match.group(1).rstrip("/")
+    if "/embeddings" in url:
+        return "embedding"
+    if "/images/generations" in url or url.endswith("/images"):
+        return "image_generation"
+    if "/videos/generations" in url or url.endswith("/videos"):
+        return "video_generation"
     return "chat"
