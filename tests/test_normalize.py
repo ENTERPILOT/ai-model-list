@@ -891,6 +891,102 @@ def test_normalize_pydantic_genai_rows_supports_google_official_models() -> None
     assert by_id["gemini/gemini-2.5-flash-latest"].canonical_hint == "gemini-2.5-flash"
 
 
+def test_normalize_pydantic_genai_keeps_distinct_version_ids_out_of_parent_rows() -> None:
+    rows = [
+        {
+            "id": "openai",
+            "pricing_urls": ["https://developers.openai.com/api/docs/pricing"],
+            "models": [
+                {
+                    "id": "gpt-realtime-2",
+                    "name": "GPT-Realtime-2",
+                    "description": "Parent realtime model",
+                    "context_window": 128000,
+                    "match": {
+                        "or": [
+                            {"equals": "gpt-realtime-2"},
+                            {"equals": "gpt-realtime-2.1"},
+                            {"equals": "gpt-realtime-2-2026-01-01"},
+                        ]
+                    },
+                    "prices": {"input_mtok": 4, "output_mtok": 24},
+                },
+                {
+                    "id": "gpt-realtime-mini",
+                    "match": {
+                        "or": [
+                            {"equals": "gpt-realtime-mini"},
+                            {"equals": "gpt-realtime-2.1-mini"},
+                            {"equals": "gpt-realtime-mini-2025-12-15"},
+                        ]
+                    },
+                    "prices": {"input_mtok": 0.6, "output_mtok": 2.4},
+                },
+            ],
+        }
+    ]
+
+    records = normalize_pydantic_genai_rows(
+        rows,
+        rejection_policy={},
+        allowed_providers=["openai"],
+        owner_providers=["openai"],
+    )
+    by_id = {record.source_model_id: record for record in records}
+
+    assert by_id["openai/gpt-realtime-2.1"].canonical_hint == "gpt-realtime-2.1"
+    assert "display_name" not in by_id["openai/gpt-realtime-2.1"].fields
+    assert "description" not in by_id["openai/gpt-realtime-2.1"].fields
+    assert "context_window" not in by_id["openai/gpt-realtime-2.1"].fields
+    assert by_id["openai/gpt-realtime-2.1"].fields["pricing"]["input_per_mtok"] == 4
+    assert by_id["openai/gpt-realtime-2-2026-01-01"].fields["display_name"] == "GPT-Realtime-2"
+    assert by_id["openai/gpt-realtime-2-2026-01-01"].fields["context_window"] == 128000
+    assert by_id["openai/gpt-realtime-2-2026-01-01"].canonical_hint == "gpt-realtime-2"
+    assert by_id["openai/gpt-realtime-2.1-mini"].canonical_hint == "gpt-realtime-2.1-mini"
+    assert by_id["openai/gpt-realtime-mini-2025-12-15"].canonical_hint == "gpt-realtime-mini"
+
+    folded = [
+        {
+            "id": "openai",
+            "models": [
+                {
+                    "id": "o4-mini",
+                    "name": "o4-mini",
+                    "context_window": 200000,
+                    "match": {"or": [{"equals": "o4-mini"}, {"equals": "o4-mini-high"}]},
+                    "prices": {"input_mtok": 1.1, "output_mtok": 4.4},
+                },
+                {
+                    "id": "command-r",
+                    "name": "Command R",
+                    "description": "Command R parent",
+                    "context_window": 128000,
+                    "match": {"or": [{"equals": "command-r"}, {"equals": "command-r-03-2024"}]},
+                    "prices": {"input_mtok": 0.15, "output_mtok": 0.6},
+                },
+                {
+                    "id": "claude-opus-4-0",
+                    "name": "Claude Opus 4",
+                    "match": {"or": [{"equals": "claude-opus-4"}, {"equals": "claude-opus-4-0"}]},
+                    "prices": {"input_mtok": 15, "output_mtok": 75},
+                },
+            ],
+        }
+    ]
+    folded_records = normalize_pydantic_genai_rows(
+        folded,
+        rejection_policy={},
+        allowed_providers=["openai"],
+        owner_providers=["openai"],
+    )
+    folded_by_id = {record.source_model_id: record for record in folded_records}
+    assert folded_by_id["openai/o4-mini-high"].canonical_hint == "o4-mini"
+    assert folded_by_id["openai/command-r-03-2024"].canonical_hint == "command-r"
+    assert folded_by_id["openai/command-r-03-2024"].fields["display_name"] == "Command R"
+    assert folded_by_id["openai/command-r-03-2024"].fields["context_window"] == 128000
+    assert folded_by_id["openai/claude-opus-4-0"].canonical_hint == "claude-opus-4"
+
+
 def test_normalize_pydantic_genai_rows_files_partner_models_in_a_google_block_under_vertex() -> None:
     rows = [
         {
