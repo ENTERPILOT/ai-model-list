@@ -689,17 +689,35 @@ def _extract_exact_match_ids(match_spec: Any) -> list[str]:
     return matches
 
 
-# Pydantic price rows often list several API ids under one match.or. A -latest or
-# dated snapshot of the row's id shares that row's identity; a different version
-# id (gpt-realtime-2.1 vs gpt-realtime-2) must not.
+# Pydantic price rows often list several API ids under one match.or. Snapshots,
+# effort aliases, and spelling variants share that row. These ids are separate
+# models on the provider's own docs, even when the price row groups them.
+_SEPARATE_VERSION_IDS = frozenset({
+    "gpt-live-1.1",
+    "gpt-realtime-2.1",
+    "gpt-realtime-2.1-mini",
+})
 _PARENT_SNAPSHOT_SUFFIX = re.compile(
-    r"^(?:latest|\d{4}-\d{2}-\d{2}|\d{8}|\d{4})$",
+    r"^(?:latest|preview|high|0|\d{4}(?:-\d{2}(?:-\d{2})?)?|\d{8}|\d{2}-\d{4})$",
     re.IGNORECASE,
 )
+# Facts that describe the row's own id. A sibling version keeps the shared
+# price, not the parent's name or limits.
+_PARENT_IDENTITY_FIELDS = frozenset({
+    "display_name",
+    "description",
+    "context_window",
+    "max_output_tokens",
+    "deprecation_date",
+})
 
 
 def _is_latest_or_dated_snapshot_of(alias: str, parent: str) -> bool:
-    """Return whether ``alias`` is ``parent-latest`` or a dated snapshot of ``parent``."""
+    """Return whether ``alias`` is a snapshot or effort alias of ``parent``.
+
+    Folded suffixes: ``-latest``, ``-preview``, ``-high``, a trailing ``-0``
+    (``claude-opus-4-0``), and dates (``2026-03-05``, ``20260305``, ``03-2024``).
+    """
     alias_key = alias.lower()
     parent_key = parent.lower()
     if alias_key == parent_key or not alias_key.startswith(f"{parent_key}-"):
@@ -1715,19 +1733,26 @@ def normalize_pydantic_genai_rows(
                     provider_alias, rejection_policy, provider_slug
                 )
                 alias_hint = canonical_model_id
+                alias_fields = fields
                 if (
                     is_canonical_model_key(provider_alias)
                     and not alias_rejected
+                    and provider_alias.lower() in _SEPARATE_VERSION_IDS
                     and not _is_latest_or_dated_snapshot_of(provider_alias, canonical_model_id)
                 ):
                     alias_hint = provider_alias
+                    alias_fields = {
+                        key: value
+                        for key, value in fields.items()
+                        if key not in _PARENT_IDENTITY_FIELDS
+                    }
                 records.append(
                     SourceEvidence(
                         source_name=source_name,
                         source_model_id=f"{provider_slug}/{provider_alias}",
                         provider_slug=provider_slug,
                         canonical_hint=alias_hint,
-                        fields=fields,
+                        fields=alias_fields,
                         confidence=confidence,
                         evidence_ref=provider_evidence_ref,
                         rejected=alias_rejected,

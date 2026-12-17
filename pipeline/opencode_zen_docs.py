@@ -273,4 +273,8 @@ def _mode_from_endpoint(endpoint_html: str) -> str:
         return "image_generation"
     if "/videos/generations" in url or url.endswith("/videos"):
         return "video_generation"
+    if "/audio/transcriptions" in url or "/audio/translations" in url:
+        return "audio_transcription"
+    if "/audio/speech" in url:
+        return "audio_speech"
     return "chat"

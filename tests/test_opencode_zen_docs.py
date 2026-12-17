@@ -135,3 +135,18 @@ def test_build_opencode_zen_models_snapshot_parses_image_video_and_embedding_tab
 
     assert models["voyage-4"]["mode"] == "embedding"
     assert models["voyage-4"]["prices"] == {"input_mtok": 0.06}
+
+
+def test_build_opencode_zen_models_snapshot_assigns_audio_modes() -> None:
+    html = """
+<html><body>
+<table><thead><tr><th>Model</th><th>Model ID</th><th>Endpoint</th><th>AI SDK Package</th></tr></thead><tbody>
+<tr><td>Gemini Transcribe 1</td><td>gemini-transcribe-1</td><td><code>https://opencode.ai/inference/openai/v1/audio/transcriptions</code></td><td><code>@ai-sdk/openai</code></td></tr>
+<tr><td>Grok Voice TTS 1.0</td><td>grok-voice-tts-1.0</td><td><code>https://opencode.ai/inference/openai/v1/audio/speech</code></td><td><code>@ai-sdk/openai</code></td></tr>
+</tbody></table>
+</body></html>
+"""
+    payload = build_opencode_zen_models_snapshot(html, SOURCE_URL)
+    models = {model["id"]: model for model in payload[0]["models"]}
+    assert models["gemini-transcribe-1"]["mode"] == "audio_transcription"
+    assert models["grok-voice-tts-1.0"]["mode"] == "audio_speech"
