@@ -8,6 +8,7 @@ import re
 from typing import Any, Iterable, Mapping, Sequence
 
 from pipeline.canonical import BEDROCK_SCOPED_VENDOR_PREFIX, derive_canonical_key
+from pipeline.rules import is_canonical_model_key
 from pipeline.types import SourceEvidence
 
 
@@ -686,6 +687,24 @@ def _extract_exact_match_ids(match_spec: Any) -> list[str]:
 
     visit(match_spec)
     return matches
+
+
+# Pydantic price rows often list several API ids under one match.or. A -latest or
+# dated snapshot of the row's id shares that row's identity; a different version
+# id (gpt-realtime-2.1 vs gpt-realtime-2) must not.
+_PARENT_SNAPSHOT_SUFFIX = re.compile(
+    r"^(?:latest|\d{4}-\d{2}-\d{2}|\d{8}|\d{4})$",
+    re.IGNORECASE,
+)
+
+
+def _is_latest_or_dated_snapshot_of(alias: str, parent: str) -> bool:
+    """Return whether ``alias`` is ``parent-latest`` or a dated snapshot of ``parent``."""
+    alias_key = alias.lower()
+    parent_key = parent.lower()
+    if alias_key == parent_key or not alias_key.startswith(f"{parent_key}-"):
+        return alias_key == parent_key
+    return bool(_PARENT_SNAPSHOT_SUFFIX.fullmatch(alias_key[len(parent_key) + 1 :]))
 
 
 def _canonical_rank(model_id: str, raw_model_id: str) -> tuple[int, int, int, int, str]:
@@ -1688,16 +1707,30 @@ def normalize_pydantic_genai_rows(
                 if isinstance(alias, str) and alias and alias != canonical_model_id
             }
             for provider_alias in sorted(provider_aliases):
+                # Keep distinct version ids as their own canonical models even when
+                # a price row groups them with an older sibling. Only -latest and
+                # dated snapshots stay folded into the parent row id. Rejected
+                # nicknames (Azure "ada") still point at the accepted parent.
+                alias_rejected = is_rejected_model_id(
+                    provider_alias, rejection_policy, provider_slug
+                )
+                alias_hint = canonical_model_id
+                if (
+                    is_canonical_model_key(provider_alias)
+                    and not alias_rejected
+                    and not _is_latest_or_dated_snapshot_of(provider_alias, canonical_model_id)
+                ):
+                    alias_hint = provider_alias
                 records.append(
                     SourceEvidence(
                         source_name=source_name,
                         source_model_id=f"{provider_slug}/{provider_alias}",
                         provider_slug=provider_slug,
-                        canonical_hint=canonical_model_id,
+                        canonical_hint=alias_hint,
                         fields=fields,
                         confidence=confidence,
                         evidence_ref=provider_evidence_ref,
-                        rejected=is_rejected_model_id(provider_alias, rejection_policy, provider_slug),
+                        rejected=alias_rejected,
                         source_url=record_source_url,
                     )
                 )

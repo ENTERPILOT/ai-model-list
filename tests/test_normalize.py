@@ -891,6 +891,52 @@ def test_normalize_pydantic_genai_rows_supports_google_official_models() -> None
     assert by_id["gemini/gemini-2.5-flash-latest"].canonical_hint == "gemini-2.5-flash"
 
 
+def test_normalize_pydantic_genai_keeps_distinct_version_ids_out_of_parent_rows() -> None:
+    rows = [
+        {
+            "id": "openai",
+            "pricing_urls": ["https://developers.openai.com/api/docs/pricing"],
+            "models": [
+                {
+                    "id": "gpt-realtime-2",
+                    "match": {
+                        "or": [
+                            {"equals": "gpt-realtime-2"},
+                            {"equals": "gpt-realtime-2.1"},
+                            {"equals": "gpt-realtime-2-2026-01-01"},
+                        ]
+                    },
+                    "prices": {"input_mtok": 4, "output_mtok": 24},
+                },
+                {
+                    "id": "gpt-realtime-mini",
+                    "match": {
+                        "or": [
+                            {"equals": "gpt-realtime-mini"},
+                            {"equals": "gpt-realtime-2.1-mini"},
+                            {"equals": "gpt-realtime-mini-2025-12-15"},
+                        ]
+                    },
+                    "prices": {"input_mtok": 0.6, "output_mtok": 2.4},
+                },
+            ],
+        }
+    ]
+
+    records = normalize_pydantic_genai_rows(
+        rows,
+        rejection_policy={},
+        allowed_providers=["openai"],
+        owner_providers=["openai"],
+    )
+    by_id = {record.source_model_id: record for record in records}
+
+    assert by_id["openai/gpt-realtime-2.1"].canonical_hint == "gpt-realtime-2.1"
+    assert by_id["openai/gpt-realtime-2-2026-01-01"].canonical_hint == "gpt-realtime-2"
+    assert by_id["openai/gpt-realtime-2.1-mini"].canonical_hint == "gpt-realtime-2.1-mini"
+    assert by_id["openai/gpt-realtime-mini-2025-12-15"].canonical_hint == "gpt-realtime-mini"
+
+
 def test_normalize_pydantic_genai_rows_files_partner_models_in_a_google_block_under_vertex() -> None:
     rows = [
         {
