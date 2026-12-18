@@ -1,0 +1,36 @@
+{
+  "provider": "meta",
+  "kind": "vendor",
+  "pricing_urls": [
+    "https://dev.meta.ai/docs/pricing-rate-limits"
+  ],
+  "model_urls": [
+    "https://dev.meta.ai/docs/models",
+    "https://dev.meta.ai/docs/muse-video"
+  ],
+  "verified_at": "2026-12-18",
+  "notes": "Partial catalog for Meta Model API models the aggregators and the Meta docs scraper miss. Muse Video has no context window, so the models table scraper skips it.",
+  "models": [
+    {
+      "id": "muse-video-2.0",
+      "name": "Muse Video 2",
+      "mode": "video_generation",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "output": [
+          "video"
+        ]
+      },
+      "prices": {
+        "per_second_output": 0.08,
+        "per_second_input": 0.08
+      },
+      "notes": "Generated video and input video are both $0.08 per second. Audio track and reference images are included in the generated-video price."
+    }
+  ]
+}
