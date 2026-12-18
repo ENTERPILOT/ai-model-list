@@ -32574,14 +32574,17 @@
         "audio_input": true,
         "audio_output": true
       },
+      "context_window": 1048576,
       "display_name": "Lyria 4",
+      "max_output_tokens": 65536,
       "modalities": {
         "input": [
           "text",
           "audio"
         ],
         "output": [
-          "audio"
+          "audio",
+          "text"
         ]
       },
       "modes": [
@@ -35237,58 +35240,6 @@
       },
       "source_url": "https://mistral.ai/pricing/api"
     },
-    "mistral-5-0-flash": {
-      "aliases": [
-        "mistral/mistral-5-0-flash"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1048576,
-      "display_name": "Mistral 5 0 Flash",
-      "max_output_tokens": 256000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.025,
-        "currency": "USD",
-        "input_per_mtok": 0.21,
-        "output_per_mtok": 0.6
-      },
-      "source_url": "https://docs.mistral.ai/models/mistral-5-flash"
-    },
-    "mistral-5-0-nano": {
-      "aliases": [
-        "mistral/mistral-5-0-nano"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1048576,
-      "display_name": "Mistral 5 0 Nano",
-      "max_output_tokens": 256000,
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.0125,
-        "currency": "USD",
-        "input_per_mtok": 0.105,
-        "output_per_mtok": 0.3
-      },
-      "source_url": "https://docs.mistral.ai/models/mistral-5-nano"
-    },
     "mistral-5-flash": {
       "aliases": [
         "mistral-5-0-flash",
@@ -35310,6 +35261,7 @@
       "context_window": 1000000,
       "description": "Mistral 5 Flash (NemoChonk Flash, 422B total / 24B active MoE) is an open-weight multimodal reasoning model jointly pretrained with NVIDIA through the Nemotron Coalition and post-trained by Mistral.",
       "display_name": "Mistral 5 Flash",
+      "max_output_tokens": 256000,
       "modalities": {
         "input": [
           "text",
@@ -35352,6 +35304,7 @@
       "context_window": 1000000,
       "description": "Mistral 5 Nano (NemoChonk Nano, 95B total / 6.7B active MoE) is an open-weight multimodal reasoning model jointly pretrained with NVIDIA through the Nemotron Coalition and post-trained by Mistral.",
       "display_name": "Mistral 5 Nano",
+      "max_output_tokens": 256000,
       "modalities": {
         "input": [
           "text",
@@ -38094,6 +38047,11 @@
       "aliases": [
         "meta/muse-video-2.0"
       ],
+      "capabilities": {
+        "audio_input": true,
+        "video_input": true,
+        "vision": true
+      },
       "display_name": "Muse Video 2",
       "modalities": {
         "input": [
@@ -84180,13 +84138,15 @@
       ]
     },
     "gemini/lyria-4": {
+      "context_window": 1048576,
       "enabled": true,
+      "max_output_tokens": 65536,
       "model_ref": "lyria-4",
       "pricing": {
         "currency": "USD",
         "per_request": 0.1
       },
-      "pricing_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "pricing_source_url": "https://ai.google.dev/gemini-api/docs/models/lyria-4",
       "source_urls": [
         "https://ai.google.dev/gemini-api/docs/pricing"
       ]
@@ -87007,35 +86967,37 @@
       ]
     },
     "mistral/mistral-5-0-flash": {
-      "context_window": 1048576,
+      "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 256000,
-      "model_ref": "mistral-5-0-flash",
+      "model_ref": "mistral-5-flash",
       "pricing": {
         "cached_input_per_mtok": 0.025,
         "currency": "USD",
         "input_per_mtok": 0.21,
         "output_per_mtok": 0.6
       },
-      "pricing_source_url": "https://docs.mistral.ai/models/mistral-5-flash",
+      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
-        "https://docs.mistral.ai/models/mistral-5-flash"
+        "https://docs.mistral.ai/models/mistral-5-flash",
+        "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "mistral/mistral-5-0-nano": {
-      "context_window": 1048576,
+      "context_window": 1000000,
       "enabled": true,
       "max_output_tokens": 256000,
-      "model_ref": "mistral-5-0-nano",
+      "model_ref": "mistral-5-nano",
       "pricing": {
         "cached_input_per_mtok": 0.0125,
         "currency": "USD",
         "input_per_mtok": 0.105,
         "output_per_mtok": 0.3
       },
-      "pricing_source_url": "https://docs.mistral.ai/models/mistral-5-nano",
+      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
-        "https://docs.mistral.ai/models/mistral-5-nano"
+        "https://docs.mistral.ai/models/mistral-5-nano",
+        "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "mistral/mistral-5-flash": {

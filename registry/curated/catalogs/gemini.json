@@ -5,6 +5,7 @@
     "https://ai.google.dev/gemini-api/docs/pricing"
   ],
   "model_urls": [
+    "https://ai.google.dev/gemini-api/docs/models/lyria-4",
     "https://ai.google.dev/gemini-api/docs/models",
     "https://ai.google.dev/gemini-api/docs/deprecations"
   ],
@@ -15,19 +16,22 @@
       "id": "lyria-4",
       "name": "Lyria 4",
       "mode": "audio_speech",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
       "modalities": {
         "input": [
           "text",
           "audio"
         ],
         "output": [
-          "audio"
+          "audio",
+          "text"
         ]
       },
       "prices": {
         "per_request": 0.1
       },
-      "notes": "$0.10 per request, including each editing turn. Blocked requests are not billed."
+      "notes": "$0.10 per request, including each editing turn. Blocked requests are not billed. Output includes audio plus a labeled song plan and lyrics."
     }
   ]
 }
