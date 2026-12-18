@@ -141,6 +141,64 @@
     "verified_at": "2026-12-01"
   },
   {
+    "key": "azure/gpt-4o-mini-audio-preview",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 0.15,
+      "pricing.audio_input_per_mtok": 10.0,
+      "pricing.audio_output_per_mtok": 20.0
+    },
+    "source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
+    "verified_at": "2026-12-05"
+  },
+  {
+    "key": "azure/gpt-4o-mini-audio-preview-2024-12-17",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 0.15,
+      "pricing.audio_input_per_mtok": 10.0,
+      "pricing.audio_output_per_mtok": 20.0
+    },
+    "source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
+    "verified_at": "2026-12-05"
+  },
+  {
+    "key": "bedrock/global.openai.gpt-5.6-sol",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 5.0,
+      "pricing.output_per_mtok": 30.0,
+      "pricing.cached_input_per_mtok": 0.5,
+      "pricing.cache_write_per_mtok": 6.25
+    },
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+    "verified_at": "2026-12-05"
+  },
+  {
+    "key": "bedrock/openai.gpt-5.6-sol",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 5.5,
+      "pricing.output_per_mtok": 33.0,
+      "pricing.cached_input_per_mtok": 0.55,
+      "pricing.cache_write_per_mtok": 6.875
+    },
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+    "verified_at": "2026-12-05"
+  },
+  {
+    "key": "bedrock/us.openai.gpt-5.6-sol",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 5.5,
+      "pricing.output_per_mtok": 33.0,
+      "pricing.cached_input_per_mtok": 0.55,
+      "pricing.cache_write_per_mtok": 6.875
+    },
+    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+    "verified_at": "2026-12-05"
+  },
+  {
     "key": "cohere/c4ai-aya-expanse-8b",
     "set": {
       "deprecation_date": "2026-04-04"
@@ -470,6 +528,28 @@
     "verified_at": "2026-12-01"
   },
   {
+    "key": "gemini/gemini-4-live",
+    "set": {
+      "modes": [
+        "realtime"
+      ],
+      "modalities": {
+        "input": [
+          "text",
+          "audio",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text",
+          "audio"
+        ]
+      }
+    },
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live",
+    "verified_at": "2026-12-05"
+  },
+  {
     "key": "gemini/gemini-embedding-001",
     "set": {
       "pricing.batch_input_per_mtok": 0.075,
@@ -503,6 +583,23 @@
     },
     "source_url": "https://ai.google.dev/gemini-api/docs/models.md.txt",
     "verified_at": "2026-12-01"
+  },
+  {
+    "key": "gemini/lyria-4",
+    "set": {
+      "modes": [
+        "audio_speech"
+      ],
+      "context_window": 1048576,
+      "max_output_tokens": 65536
+    },
+    "unset": [
+      "pricing.per_image",
+      "pricing.input_per_mtok",
+      "pricing.output_per_mtok"
+    ],
+    "source_url": "https://ai.google.dev/gemini-api/docs/models/lyria-4",
+    "verified_at": "2026-12-18"
   },
   {
     "key": "gemini/lyria-realtime-exp",
@@ -645,6 +742,24 @@
     "verified_at": "2026-12-01"
   },
   {
+    "key": "meta/muse-spark-1.2-contributor",
+    "set": {
+      "deprecation_date": "2026-12-16"
+    },
+    "source_url": "https://dev.meta.ai/docs/pricing-rate-limits",
+    "verified_at": "2026-12-18",
+    "scope": "model"
+  },
+  {
+    "key": "meta/muse-spark-1.3-contributor",
+    "set": {
+      "deprecation_date": "2026-12-16"
+    },
+    "source_url": "https://dev.meta.ai/docs/pricing-rate-limits",
+    "verified_at": "2026-12-18",
+    "scope": "model"
+  },
+  {
     "key": "mistral/codestral-2508",
     "set": {
       "context_window": 128000,
@@ -719,6 +834,30 @@
     },
     "source_url": "https://docs.mistral.ai/inference/pricing",
     "verified_at": "2026-12-01"
+  },
+  {
+    "key": "mistral/mistral-5-flash",
+    "set": {
+      "context_window": 1000000,
+      "max_output_tokens": 256000,
+      "pricing.input_per_mtok": 0.21,
+      "pricing.cached_input_per_mtok": 0.025,
+      "pricing.output_per_mtok": 0.6
+    },
+    "source_url": "https://docs.mistral.ai/models/mistral-5-flash",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "key": "mistral/mistral-5-nano",
+    "set": {
+      "context_window": 1000000,
+      "max_output_tokens": 256000,
+      "pricing.input_per_mtok": 0.105,
+      "pricing.cached_input_per_mtok": 0.0125,
+      "pricing.output_per_mtok": 0.3
+    },
+    "source_url": "https://docs.mistral.ai/models/mistral-5-nano",
+    "verified_at": "2026-12-18"
   },
   {
     "key": "mistral/mistral-large",
@@ -1442,15 +1581,6 @@
     "verified_at": "2026-12-17"
   },
   {
-    "key": "openai/gpt-realtime-2.1-mini",
-    "set": {
-      "context_window": 128000,
-      "max_output_tokens": 32000
-    },
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini.md",
-    "verified_at": "2026-12-01"
-  },
-  {
     "key": "openai/gpt-realtime-mini",
     "set": {
       "deprecation_date": "2027-01-20"
@@ -1564,64 +1694,6 @@
     "verified_at": "2026-12-01"
   },
   {
-    "key": "azure/gpt-4o-mini-audio-preview",
-    "scope": "provider",
-    "set": {
-      "pricing.input_per_mtok": 0.15,
-      "pricing.audio_input_per_mtok": 10.0,
-      "pricing.audio_output_per_mtok": 20.0
-    },
-    "source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
-    "verified_at": "2026-12-05"
-  },
-  {
-    "key": "azure/gpt-4o-mini-audio-preview-2024-12-17",
-    "scope": "provider",
-    "set": {
-      "pricing.input_per_mtok": 0.15,
-      "pricing.audio_input_per_mtok": 10.0,
-      "pricing.audio_output_per_mtok": 20.0
-    },
-    "source_url": "https://prices.azure.com/api/retail/prices?$filter=contains(meterName,'gpt4omini-aud1217') and armRegionName eq 'eastus2'",
-    "verified_at": "2026-12-05"
-  },
-  {
-    "key": "bedrock/global.openai.gpt-5.6-sol",
-    "scope": "provider",
-    "set": {
-      "pricing.input_per_mtok": 5.0,
-      "pricing.output_per_mtok": 30.0,
-      "pricing.cached_input_per_mtok": 0.5,
-      "pricing.cache_write_per_mtok": 6.25
-    },
-    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
-    "verified_at": "2026-12-05"
-  },
-  {
-    "key": "bedrock/us.openai.gpt-5.6-sol",
-    "scope": "provider",
-    "set": {
-      "pricing.input_per_mtok": 5.5,
-      "pricing.output_per_mtok": 33.0,
-      "pricing.cached_input_per_mtok": 0.55,
-      "pricing.cache_write_per_mtok": 6.875
-    },
-    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
-    "verified_at": "2026-12-05"
-  },
-  {
-    "key": "bedrock/openai.gpt-5.6-sol",
-    "scope": "provider",
-    "set": {
-      "pricing.input_per_mtok": 5.5,
-      "pricing.output_per_mtok": 33.0,
-      "pricing.cached_input_per_mtok": 0.55,
-      "pricing.cache_write_per_mtok": 6.875
-    },
-    "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
-    "verified_at": "2026-12-05"
-  },
-  {
     "key": "vertex_ai/glm-5.2-maas",
     "set": {
       "pricing.input_per_mtok": 1.4,
@@ -1640,28 +1712,6 @@
       "pricing.cached_input_per_mtok": 0.03
     },
     "source_url": "https://docs.z.ai/guides/overview/pricing",
-    "verified_at": "2026-12-05"
-  },
-  {
-    "key": "gemini/gemini-4-live",
-    "set": {
-      "modes": [
-        "realtime"
-      ],
-      "modalities": {
-        "input": [
-          "text",
-          "audio",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text",
-          "audio"
-        ]
-      }
-    },
-    "source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live",
     "verified_at": "2026-12-05"
   }
 ]
