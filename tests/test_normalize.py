@@ -351,6 +351,31 @@ def test_normalize_openrouter_rows_strips_free_tier_suffix_from_canonical_hint()
     assert "aliases" not in record.fields
 
 
+def test_normalize_openrouter_rows_strips_tee_tier_suffix_from_canonical_hint() -> None:
+    rows = [
+        {
+            "id": "~moonshotai/kimi-latest:tee",
+            "canonical_slug": "~moonshotai/kimi-latest",
+            "name": "MoonshotAI: Kimi Latest (TEE)",
+            "pricing": {"prompt": "0.00000185", "completion": "0.0000095"},
+            "top_provider": {
+                "context_length": 1_048_576,
+                "max_completion_tokens": 65_535,
+            },
+            "architecture": {
+                "modality": "text->text",
+                "input_modalities": ["text"],
+                "output_modalities": ["text"],
+            },
+        }
+    ]
+
+    record = normalize_openrouter_rows(rows, rejection_policy={})[0]
+
+    assert record.canonical_hint == "kimi-latest"
+    assert "aliases" not in record.fields
+
+
 def test_normalize_litellm_entry_drops_tier_above_the_input_limit() -> None:
     entry = {
         "model_name": "gpt-5.6-cyber",

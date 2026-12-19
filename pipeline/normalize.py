@@ -70,7 +70,7 @@ KNOWN_PROVIDER_SLUGS = {
     "xai",
 }
 UNSTABLE_ALIAS_TOKENS = ("latest", "beta", "preview", "alpha", "experimental", "free")
-DEPLOYMENT_TIER_TOKENS = {"free"}
+DEPLOYMENT_TIER_TOKENS = {"free", "tee"}
 DATE_SUFFIX_PATTERN = re.compile(r"(?:[-_.])(?:\d{4}|\d{8})$")
 XAI_TOKEN_PRICE_DIVISOR = 10_000
 # xAI publishes every price in the same tick unit: 1 tick = $1e-10. Token

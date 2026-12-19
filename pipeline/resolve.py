@@ -445,7 +445,14 @@ def build_provider_clusters(
         respelled_elsewhere = (
             _is_host_respelling(record.canonical_hint) and record.canonical_hint.lower() != canonical_key
         )
-        if record.provider_slug in aggregate_provider_slugs and not respelled_elsewhere:
+        # A deployment-tier id (":free", ":tee") keeps its own provider entry.
+        # Folding it into the short alias would drop provider_model_id and mix
+        # the tier's price into the base offering.
+        if (
+            record.provider_slug in aggregate_provider_slugs
+            and not respelled_elsewhere
+            and _strip_deployment_tier_suffix(record.source_model_id) is None
+        ):
             aggregate_key = f"{record.provider_slug}/{canonical_key}"
             if aggregate_key != provider_model_key:
                 provider_clusters[aggregate_key].append(record)

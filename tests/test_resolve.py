@@ -526,6 +526,73 @@ def test_resolve_admits_openrouter_record_with_free_tier_suffix() -> None:
     assert not report["quarantine"]
 
 
+def test_resolve_keeps_short_openrouter_alias_id_when_tier_variant_exists() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="~moonshotai/kimi-latest",
+            provider_slug="openrouter",
+            canonical_hint="kimi-latest",
+            fields={
+                "display_name": "MoonshotAI: Kimi Latest",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 0.192, "output_per_mtok": 15.9},
+            },
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        ),
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="~moonshotai/kimi-latest:tee",
+            provider_slug="openrouter",
+            canonical_hint="kimi-latest",
+            fields={
+                "display_name": "MoonshotAI: Kimi Latest (TEE)",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 1.85, "output_per_mtok": 9.5},
+            },
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        ),
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="prime-intellect/intellect-4",
+            provider_slug="openrouter",
+            canonical_hint="intellect-4",
+            fields={
+                "display_name": "Prime Intellect: INTELLECT-4",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 0.1, "output_per_mtok": 0.4},
+            },
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        ),
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="prime-intellect/intellect-4:free",
+            provider_slug="openrouter",
+            canonical_hint="intellect-4",
+            fields={
+                "display_name": "Prime Intellect: INTELLECT-4 (free)",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 0.0, "output_per_mtok": 0.0},
+            },
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        ),
+    ]
+
+    registry, report = resolve_registry(evidence, curated={})
+
+    assert registry["provider_models"]["openrouter/kimi-latest"]["provider_model_id"] == "~moonshotai/kimi-latest"
+    assert registry["provider_models"]["openrouter/kimi-latest"]["pricing"]["input_per_mtok"] == 0.192
+    assert "provider_model_id" not in registry["provider_models"]["openrouter/~moonshotai/kimi-latest:tee"]
+    assert registry["provider_models"]["openrouter/intellect-4"]["provider_model_id"] == "prime-intellect/intellect-4"
+    assert registry["provider_models"]["openrouter/intellect-4"]["pricing"]["input_per_mtok"] == 0.1
+    assert registry["provider_models"]["openrouter/prime-intellect/intellect-4:free"]["pricing"]["input_per_mtok"] == 0.0
+    assert not report["quarantine"]
+
+
 def test_resolve_merges_pricing_components_across_authorities() -> None:
     evidence = [
         SourceEvidence(
