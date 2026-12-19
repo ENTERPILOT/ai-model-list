@@ -434,6 +434,7 @@ def build_provider_clusters(
 ) -> dict[str, list[SourceEvidence]]:
     provider_clusters: dict[str, list[SourceEvidence]] = defaultdict(list)
     aggregate_provider_slugs = {record.provider_slug for record in canonical_records if record.provider_slug is not None}
+    tier_records_by_provider: dict[str, list[SourceEvidence]] = defaultdict(list)
 
     for record in records:
         provider_model_key = build_provider_model_key(record)
@@ -445,10 +446,20 @@ def build_provider_clusters(
         respelled_elsewhere = (
             _is_host_respelling(record.canonical_hint) and record.canonical_hint.lower() != canonical_key
         )
-        if record.provider_slug in aggregate_provider_slugs and not respelled_elsewhere:
+        # A deployment-tier id (":free", ":tee") keeps its own provider entry.
+        # Folding it into the short alias would drop provider_model_id and mix
+        # the tier's price into the base offering.
+        is_tier_record = _strip_deployment_tier_suffix(record.source_model_id) is not None
+        if (
+            record.provider_slug in aggregate_provider_slugs
+            and not respelled_elsewhere
+            and not is_tier_record
+        ):
             aggregate_key = f"{record.provider_slug}/{canonical_key}"
             if aggregate_key != provider_model_key:
                 provider_clusters[aggregate_key].append(record)
+        elif record.provider_slug in aggregate_provider_slugs and not respelled_elsewhere and is_tier_record:
+            tier_records_by_provider[record.provider_slug].append(record)
 
         # Canonical keys are lower-case and plainly spelled; keep the
         # provider's own name addressable too ("azure/MAI-DS-R1" next to
@@ -464,7 +475,19 @@ def build_provider_clusters(
                 provider_clusters[own_key].append(record)
 
     for provider_slug in aggregate_provider_slugs:
-        provider_clusters.setdefault(f"{provider_slug}/{canonical_key}", [])
+        aggregate_key = f"{provider_slug}/{canonical_key}"
+        provider_clusters.setdefault(aggregate_key, [])
+        # A model offered only as a tier id has no base record to name the
+        # short alias. Keep that alias pointed at the sole tier offering.
+        if provider_clusters[aggregate_key]:
+            continue
+        tier_records = tier_records_by_provider.get(provider_slug, [])
+        tier_ids = {
+            _strip_provider_prefix(record.source_model_id, provider_slug)
+            for record in tier_records
+        }
+        if len(tier_ids) == 1:
+            provider_clusters[aggregate_key].extend(tier_records)
 
     return provider_clusters
 
