@@ -593,6 +593,31 @@ def test_resolve_keeps_short_openrouter_alias_id_when_tier_variant_exists() -> N
     assert not report["quarantine"]
 
 
+def test_resolve_points_short_alias_at_tier_only_openrouter_offering() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="scaledown/toolcall:free",
+            provider_slug="openrouter",
+            canonical_hint="toolcall",
+            fields={
+                "display_name": "ScaleDown: ToolCall (free)",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 0.0, "output_per_mtok": 0.0},
+            },
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        )
+    ]
+
+    registry, report = resolve_registry(evidence, curated={})
+
+    assert registry["provider_models"]["openrouter/toolcall"]["provider_model_id"] == "scaledown/toolcall:free"
+    assert registry["provider_models"]["openrouter/toolcall"]["pricing"]["input_per_mtok"] == 0.0
+    assert "provider_model_id" not in registry["provider_models"]["openrouter/scaledown/toolcall:free"]
+    assert not report["quarantine"]
+
+
 def test_resolve_merges_pricing_components_across_authorities() -> None:
     evidence = [
         SourceEvidence(
