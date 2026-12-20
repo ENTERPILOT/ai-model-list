@@ -5462,7 +5462,7 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -6906,7 +6906,7 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -8740,7 +8740,9 @@
         "gemini/gemini-2.5-flash-preview-tts"
       ],
       "context_window": 8192,
+      "deprecation_date": "2027-01-30",
       "display_name": "Gemini 2.5 Flash TTS",
+      "max_output_tokens": 16384,
       "modalities": {
         "input": [
           "text"
@@ -8936,7 +8938,9 @@
         "gemini/gemini-2.5-pro-preview-tts"
       ],
       "context_window": 8192,
+      "deprecation_date": "2027-01-30",
       "display_name": "Gemini 2.5 Pro TTS",
+      "max_output_tokens": 16384,
       "modalities": {
         "input": [
           "text"
@@ -9554,9 +9558,10 @@
         "gemini/gemini-3.1-flash-tts-preview",
         "vertex_ai/gemini-3.1-flash-tts-preview"
       ],
-      "deprecation_date": "2026-12-18",
+      "deprecation_date": "2027-01-30",
       "description": "Preview token-priced text-to-speech model in the Gemini 3.1 Flash family.",
       "display_name": "Gemini 3.1 Flash TTS Preview",
+      "max_output_tokens": 16384,
       "modalities": {
         "input": [
           "text"
@@ -11636,6 +11641,7 @@
         "input_per_mtok": 0.75,
         "output_per_mtok": 4.5
       },
+      "release_date": "2026-12-16",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-live-1"
     },
     "gemini-live-2.5-flash": {
@@ -11791,6 +11797,7 @@
         "output_per_mtok": 7.5,
         "per_second_input": 0.0015
       },
+      "release_date": "2026-12-16",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-live-duplex-1"
     },
     "gemini-nano-banana-2.1": {
@@ -24247,7 +24254,7 @@
         "pdf_input": true,
         "vision": true
       },
-      "display_name": "GPT Image 2 6 Flare",
+      "display_name": "GPT Image 2.6 Flare",
       "modalities": {
         "input": [
           "text",
@@ -24509,7 +24516,7 @@
         "pdf_input": true,
         "vision": true
       },
-      "display_name": "GPT Image 2 6 Sunburst",
+      "display_name": "GPT Image 2.6 Sunburst",
       "modalities": {
         "input": [
           "text",
@@ -37803,6 +37810,45 @@
       },
       "source_url": "https://opencode.ai/docs/zen"
     },
+    "muse-glimmer-1.5": {
+      "aliases": [
+        "meta/muse-glimmer-1.5",
+        "meta/muse-glimmer-1.5-20261218",
+        "openrouter/meta/muse-glimmer-1.5",
+        "openrouter/meta/muse-glimmer-1.5-20261218"
+      ],
+      "capabilities": {
+        "function_calling": true,
+        "reasoning": true,
+        "response_schema": true,
+        "structured_output": true,
+        "tool_choice": true,
+        "video_input": true,
+        "vision": true
+      },
+      "context_window": 1048576,
+      "display_name": "Muse Glimmer 1.5",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "pricing": {
+        "cached_input_per_mtok": 0.04,
+        "currency": "USD",
+        "input_per_mtok": 0.3,
+        "output_per_mtok": 1.2
+      },
+      "release_date": "2026-12-18"
+    },
     "muse-glimmer-30b": {
       "aliases": [
         "Muse-Glimmer-30B",
@@ -43508,7 +43554,7 @@
       },
       "context_window": 262144,
       "display_name": "Qwen: Qwen3.5-35B-A3B",
-      "max_output_tokens": 131072,
+      "max_output_tokens": 235929,
       "modalities": {
         "input": [
           "text",
@@ -46610,9 +46656,9 @@
         "video_input": true,
         "vision": true
       },
-      "context_window": 1048576,
+      "context_window": 1000000,
       "display_name": "StepFun: Step 5",
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "modalities": {
         "input": [
           "text",
@@ -82533,7 +82579,6 @@
     "gemini/gemini-2.5-flash-preview-tts": {
       "context_window": 8192,
       "enabled": true,
-      "max_output_tokens": 16384,
       "model_ref": "gemini-2.5-flash-tts",
       "pricing": {
         "currency": "USD",
@@ -82614,7 +82659,6 @@
     "gemini/gemini-2.5-pro-preview-tts": {
       "context_window": 8192,
       "enabled": true,
-      "max_output_tokens": 16384,
       "model_ref": "gemini-2.5-pro-tts",
       "pricing": {
         "currency": "USD",
@@ -83902,7 +83946,7 @@
         "output_per_mtok": 7.5,
         "per_second_input": 0.0015
       },
-      "pricing_source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-live-duplex-1",
+      "pricing_source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-live-duplex-1",
       "rate_limits": {
         "rpm": 10,
         "tpm": 200000
@@ -98531,7 +98575,7 @@
       "max_output_tokens": 943718,
       "model_ref": "deepseek-flash-latest",
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -98679,13 +98723,13 @@
     "openrouter/deepseek-v4.1-flash-1017": {
       "context_window": 1048576,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 393216,
       "model_ref": "deepseek-v4.1-flash-1017",
       "pricing": {
-        "cached_input_per_mtok": 0.002,
+        "cached_input_per_mtok": 0.00294,
         "currency": "USD",
-        "input_per_mtok": 0.1,
-        "output_per_mtok": 0.4
+        "input_per_mtok": 0.098,
+        "output_per_mtok": 0.294
       },
       "pricing_source_url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017",
       "provider_model_id": "deepseek/deepseek-v4.1-flash-1017",
@@ -98699,7 +98743,7 @@
       "max_output_tokens": 943718,
       "model_ref": "deepseek-v4.1-flash-1214",
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -98904,13 +98948,13 @@
     "openrouter/deepseek/deepseek-v4.1-flash-1017": {
       "context_window": 1048576,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 393216,
       "model_ref": "deepseek-v4.1-flash-1017",
       "pricing": {
-        "cached_input_per_mtok": 0.002,
+        "cached_input_per_mtok": 0.00294,
         "currency": "USD",
-        "input_per_mtok": 0.1,
-        "output_per_mtok": 0.4
+        "input_per_mtok": 0.098,
+        "output_per_mtok": 0.294
       },
       "pricing_source_url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017",
       "source_urls": [
@@ -98923,7 +98967,7 @@
       "max_output_tokens": 943718,
       "model_ref": "deepseek-v4.1-flash-1214",
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -100554,13 +100598,12 @@
     "openrouter/kimi-k2.5": {
       "context_window": 262144,
       "enabled": true,
-      "max_output_tokens": 235929,
+      "max_output_tokens": 131072,
       "model_ref": "kimi-k2.5",
       "pricing": {
-        "cached_input_per_mtok": 0.15,
         "currency": "USD",
-        "input_per_mtok": 0.5,
-        "output_per_mtok": 2.5
+        "input_per_mtok": 0.6,
+        "output_per_mtok": 3.0
       },
       "pricing_source_url": "https://openrouter.ai/moonshotai/kimi-k2.5",
       "provider_model_id": "moonshotai/kimi-k2.5",
@@ -101138,6 +101181,22 @@
         "https://openrouter.ai/meta/muse-ember-1.1"
       ]
     },
+    "openrouter/meta/muse-glimmer-1.5": {
+      "context_window": 1048576,
+      "enabled": true,
+      "max_output_tokens": 943718,
+      "model_ref": "muse-glimmer-1.5",
+      "pricing": {
+        "cached_input_per_mtok": 0.04,
+        "currency": "USD",
+        "input_per_mtok": 0.3,
+        "output_per_mtok": 1.2
+      },
+      "pricing_source_url": "https://openrouter.ai/meta/muse-glimmer-1.5",
+      "source_urls": [
+        "https://openrouter.ai/meta/muse-glimmer-1.5"
+      ]
+    },
     "openrouter/meta/muse-glimmer-30b": {
       "context_window": 131072,
       "enabled": true,
@@ -101665,13 +101724,12 @@
     "openrouter/moonshotai/kimi-k2.5": {
       "context_window": 262144,
       "enabled": true,
-      "max_output_tokens": 235929,
+      "max_output_tokens": 131072,
       "model_ref": "kimi-k2.5",
       "pricing": {
-        "cached_input_per_mtok": 0.15,
         "currency": "USD",
-        "input_per_mtok": 0.5,
-        "output_per_mtok": 2.5
+        "input_per_mtok": 0.6,
+        "output_per_mtok": 3.0
       },
       "pricing_source_url": "https://openrouter.ai/moonshotai/kimi-k2.5",
       "source_urls": [
@@ -101883,6 +101941,23 @@
       "provider_model_id": "meta/muse-ember",
       "source_urls": [
         "https://openrouter.ai/meta/muse-ember"
+      ]
+    },
+    "openrouter/muse-glimmer-1.5": {
+      "context_window": 1048576,
+      "enabled": true,
+      "max_output_tokens": 943718,
+      "model_ref": "muse-glimmer-1.5",
+      "pricing": {
+        "cached_input_per_mtok": 0.04,
+        "currency": "USD",
+        "input_per_mtok": 0.3,
+        "output_per_mtok": 1.2
+      },
+      "pricing_source_url": "https://openrouter.ai/meta/muse-glimmer-1.5",
+      "provider_model_id": "meta/muse-glimmer-1.5",
+      "source_urls": [
+        "https://openrouter.ai/meta/muse-glimmer-1.5"
       ]
     },
     "openrouter/muse-glimmer-30b": {
@@ -103906,13 +103981,13 @@
     "openrouter/qwen/qwen3.5-35b-a3b": {
       "context_window": 262144,
       "enabled": true,
-      "max_output_tokens": 131072,
+      "max_output_tokens": 235929,
       "model_ref": "qwen3.5-35b-a3b",
       "pricing": {
-        "cached_input_per_mtok": 0.0325,
+        "cached_input_per_mtok": 0.05,
         "currency": "USD",
-        "input_per_mtok": 0.065,
-        "output_per_mtok": 0.75
+        "input_per_mtok": 0.15,
+        "output_per_mtok": 1.0
       },
       "pricing_source_url": "https://openrouter.ai/qwen/qwen3.5-35b-a3b",
       "source_urls": [
@@ -104035,10 +104110,10 @@
       "max_output_tokens": 65536,
       "model_ref": "qwen3.6-35b-a3b",
       "pricing": {
-        "cached_input_per_mtok": 0.1,
+        "cached_input_per_mtok": 0.108,
         "currency": "USD",
-        "input_per_mtok": 0.111,
-        "output_per_mtok": 0.835
+        "input_per_mtok": 0.12,
+        "output_per_mtok": 0.9
       },
       "pricing_source_url": "https://openrouter.ai/qwen/qwen3.6-35b-a3b",
       "source_urls": [
@@ -104542,13 +104617,13 @@
     "openrouter/qwen3.5-35b-a3b": {
       "context_window": 262144,
       "enabled": true,
-      "max_output_tokens": 131072,
+      "max_output_tokens": 235929,
       "model_ref": "qwen3.5-35b-a3b",
       "pricing": {
-        "cached_input_per_mtok": 0.0325,
+        "cached_input_per_mtok": 0.05,
         "currency": "USD",
-        "input_per_mtok": 0.065,
-        "output_per_mtok": 0.75
+        "input_per_mtok": 0.15,
+        "output_per_mtok": 1.0
       },
       "pricing_source_url": "https://openrouter.ai/qwen/qwen3.5-35b-a3b",
       "provider_model_id": "qwen/qwen3.5-35b-a3b",
@@ -104662,10 +104737,10 @@
       "max_output_tokens": 65536,
       "model_ref": "qwen3.6-35b-a3b",
       "pricing": {
-        "cached_input_per_mtok": 0.1,
+        "cached_input_per_mtok": 0.108,
         "currency": "USD",
-        "input_per_mtok": 0.111,
-        "output_per_mtok": 0.835
+        "input_per_mtok": 0.12,
+        "output_per_mtok": 0.9
       },
       "pricing_source_url": "https://openrouter.ai/qwen/qwen3.6-35b-a3b",
       "provider_model_id": "qwen/qwen3.6-35b-a3b",
@@ -105489,9 +105564,9 @@
       ]
     },
     "openrouter/step-5": {
-      "context_window": 1048576,
+      "context_window": 1000000,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "model_ref": "step-5",
       "pricing": {
         "cached_input_per_mtok": 0.1,
@@ -105522,9 +105597,9 @@
       ]
     },
     "openrouter/stepfun/step-5": {
-      "context_window": 1048576,
+      "context_window": 1000000,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "model_ref": "step-5",
       "pricing": {
         "cached_input_per_mtok": 0.1,
@@ -106488,7 +106563,7 @@
       "max_output_tokens": 943718,
       "model_ref": "deepseek-flash-latest",
       "pricing": {
-        "cached_input_per_mtok": 0.0135,
+        "cached_input_per_mtok": 0.0165,
         "currency": "USD",
         "input_per_mtok": 0.034,
         "output_per_mtok": 0.6
@@ -118979,6 +119054,6 @@
       "website": "https://z.ai"
     }
   },
-  "updated_at": "2026-12-19T04:28:16Z",
+  "updated_at": "2026-12-20T04:11:54Z",
   "version": 1
 }
