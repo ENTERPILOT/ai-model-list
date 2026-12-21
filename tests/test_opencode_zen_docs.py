@@ -137,6 +137,67 @@ def test_build_opencode_zen_models_snapshot_parses_image_video_and_embedding_tab
     assert models["voyage-4"]["prices"] == {"input_mtok": 0.06}
 
 
+def test_build_opencode_zen_models_snapshot_reads_h3_image_and_video_labels() -> None:
+    html = """
+<html><body>
+<table><thead><tr><th>Model</th><th>Model ID</th><th>Endpoint</th><th>AI SDK Package</th></tr></thead><tbody>
+<tr><td>MiniMax H3 Image</td><td>minimax-h3-image</td><td><code>https://opencode.ai/inference/minimax/v1/images/generations</code></td><td>-</td></tr>
+<tr><td>MiniMax H3 Video</td><td>minimax-h3-video</td><td><code>https://opencode.ai/inference/minimax/v2/video_generation</code></td><td>-</td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>Price</th><th>Notes</th></tr></thead><tbody>
+<tr><td>MiniMax H3 Image</td><td>$2.30 / $1.50 / $3.80 per 1M tokens</td><td>Text input / image input / image output. Reference images bill at the image input rate.</td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>Output video</th><th>Input video</th><th>Input image</th></tr></thead><tbody>
+<tr><td>MiniMax H3 Video (768P)</td><td>$0.08 / second</td><td>$0.08 / second</td><td>$0.04 / image</td></tr>
+<tr><td>MiniMax H3 Video (2K)</td><td>$0.13 / second</td><td>$0.13 / second</td><td>$0.04 / image</td></tr>
+</tbody></table>
+</body></html>
+"""
+    payload = build_opencode_zen_models_snapshot(html, SOURCE_URL)
+    models = {model["id"]: model for model in payload[0]["models"]}
+
+    assert models["minimax-h3-image"]["mode"] == "image_generation"
+    assert models["minimax-h3-image"]["prices"] == {
+        "input_mtok": 2.3,
+        "input_image_mtok": 1.5,
+        "output_image_mtok": 3.8,
+    }
+    assert models["minimax-h3-video"]["mode"] == "video_generation"
+    assert models["minimax-h3-video"]["prices"] == {
+        "per_second_output": 0.08,
+        "per_second_input": 0.08,
+    }
+
+
+def test_build_opencode_zen_models_snapshot_records_only_768p_video_rates() -> None:
+    html = """
+<html><body>
+<table><thead><tr><th>Model</th><th>Model ID</th><th>Endpoint</th><th>AI SDK Package</th></tr></thead><tbody>
+<tr><td>MiniMax H3 Highspeed</td><td>minimax-h3-highspeed</td><td><code>https://opencode.ai/inference/minimax/v2/video_generation</code></td><td>-</td></tr>
+<tr><td>MiniMax H3 Lite</td><td>minimax-h3-lite</td><td><code>https://opencode.ai/inference/minimax/v2/video_generation</code></td><td>-</td></tr>
+</tbody></table>
+
+<table><thead><tr><th>Model</th><th>Output video</th><th>Input video</th><th>Input image</th></tr></thead><tbody>
+<tr><td>MiniMax H3 Highspeed (480P)</td><td>$0.04 / second</td><td>$0.04 / second</td><td>$0.03 / image</td></tr>
+<tr><td>MiniMax H3 Lite (480P)</td><td>$0.025 / second</td><td>$0.025 / second</td><td>$0.02 / image</td></tr>
+<tr><td>MiniMax H3 Lite (768P)</td><td>$0.04 / second</td><td>$0.04 / second</td><td>$0.02 / image</td></tr>
+</tbody></table>
+</body></html>
+"""
+    payload = build_opencode_zen_models_snapshot(html, SOURCE_URL)
+    models = {model["id"]: model for model in payload[0]["models"]}
+
+    assert models["minimax-h3-highspeed"]["mode"] == "video_generation"
+    assert "prices" not in models["minimax-h3-highspeed"]
+    assert models["minimax-h3-lite"]["mode"] == "video_generation"
+    assert models["minimax-h3-lite"]["prices"] == {
+        "per_second_output": 0.04,
+        "per_second_input": 0.04,
+    }
+
+
 def test_build_opencode_zen_models_snapshot_assigns_audio_modes() -> None:
     html = """
 <html><body>

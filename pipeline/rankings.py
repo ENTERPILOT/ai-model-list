@@ -174,7 +174,17 @@ def match_model_keys(
         return [override]
 
     if lowered in exact_lookup:
-        return sorted(exact_lookup[lowered])
+        exact_matches = exact_lookup[lowered]
+        # A leaderboard name that is itself a model key identifies that model,
+        # even when another model lists the same string as an alias.
+        key_matches = [key for key in exact_matches if key.casefold() == lowered]
+        if len(key_matches) == 1:
+            return key_matches
+        # A shared alias or display name cannot identify one model. Leave the
+        # row unmatched instead of copying the score onto every colliding key.
+        if len(exact_matches) == 1:
+            return sorted(exact_matches)
+        return []
 
     normalized = normalize_leaderboard_model_name(lowered)
     normalized_matches = normalized_lookup.get(normalized, set())
