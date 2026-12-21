@@ -161,6 +161,9 @@ GOOGLE_OWN_MODEL_PATTERN = re.compile(
 )
 BEDROCK_PREFIX_PATTERN = re.compile(r"^(?:(?:regional|global|us|eu|ap|sa|ca|me|af)\.)*anthropic\.")
 BEDROCK_SUFFIX_PATTERN = re.compile(r"-v\d+:\d+$")
+# Aggregators label Bedrock routing-scope rows as "Model (regional)" / "(global)".
+# Those suffixes are not part of the vendor's display name.
+BEDROCK_ROUTING_DISPLAY_SUFFIX = re.compile(r"\s*\((?:regional|global)\)\s*$", re.IGNORECASE)
 
 
 def normalize_provider_slug(value: str | None) -> str | None:
@@ -810,6 +813,11 @@ def _display_name_basis(model_id: str, provider_slug: str | None) -> str:
     return f"{vendor}-{model_key}"
 
 
+def _strip_bedrock_routing_display_suffix(display_name: str) -> str:
+    stripped = BEDROCK_ROUTING_DISPLAY_SUFFIX.sub("", display_name).strip()
+    return stripped or display_name
+
+
 def _display_name_from_model_id(model_id: str) -> str:
     tokens = [token for token in DISPLAY_NAME_SPLIT_PATTERN.split(model_id) if token]
     display_tokens: list[str] = []
@@ -995,6 +1003,8 @@ def extract_official_catalog_fields(
     normalized_display_name = (
         display_name if isinstance(display_name, str) and display_name else _display_name_from_model_id(str(model_id))
     )
+    if provider_slug == "bedrock":
+        normalized_display_name = _strip_bedrock_routing_display_suffix(normalized_display_name)
     fields["display_name"] = normalized_display_name
 
     inferred_owner = infer_owned_by(str(model_id), normalized_display_name)

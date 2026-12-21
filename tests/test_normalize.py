@@ -48,6 +48,44 @@ def test_bedrock_display_names_drop_routing_scope_and_vendor() -> None:
     assert [record.fields.get("display_name") for record in portkey_records] == ["Twelvelabs Pegasus 1 2 v1"]
 
 
+def test_bedrock_catalog_display_names_drop_routing_suffix() -> None:
+    records = normalize_pydantic_genai_rows(
+        [
+            {
+                "id": "aws",
+                "pricing_urls": ["https://example.com/bedrock-pricing"],
+                "models": [
+                    {
+                        "id": "regional.openai.gpt-6.2-sol",
+                        "name": "GPT-6.2 Sol (regional)",
+                        "mode": "chat",
+                        "match": {"or": [{"equals": "gpt-6.2-sol"}]},
+                        "prices": {"input_mtok": 2.0, "output_mtok": 10.0},
+                    },
+                    {
+                        "id": "global.openai.gpt-6.2-astra",
+                        "name": "GPT-6.2 Astra (global)",
+                        "mode": "chat",
+                        "prices": {"input_mtok": 8.0, "output_mtok": 40.0},
+                    },
+                ],
+            }
+        ],
+        allowed_providers=["bedrock"],
+        owner_providers=["openai"],
+        source_name="pydantic_genai",
+        confidence="high",
+    )
+    names = {record.fields.get("display_name") for record in records}
+
+    assert "GPT-6.2 Sol" in names
+    assert "GPT-6.2 Astra" in names
+    assert not any(
+        isinstance(name, str) and ("(regional)" in name.lower() or "(global)" in name.lower())
+        for name in names
+    )
+
+
 def test_normalize_litellm_entry_marks_sample_spec_as_rejected() -> None:
     entry = {
         "model_name": "sample_spec",
