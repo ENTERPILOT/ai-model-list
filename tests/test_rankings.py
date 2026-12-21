@@ -94,6 +94,26 @@ def test_match_model_keys_leaves_shared_display_names_unmatched() -> None:
     assert match_model_keys("kimi-k3.1", exact_lookup, normalized_lookup) == ["kimi-k3.1"]
 
 
+def test_match_model_keys_prefers_a_key_that_is_also_another_models_alias() -> None:
+    models_data = {
+        "models": {
+            "gpt-4o": {
+                "display_name": "GPT-4o",
+                "modes": ["chat"],
+                "aliases": ["gpt-4o-2024-08-06"],
+            },
+            "gpt-4o-2024-08-06": {
+                "display_name": "GPT-4o 2024-08-06",
+                "modes": ["chat"],
+            },
+        }
+    }
+    exact_lookup, normalized_lookup = build_model_lookup(models_data)
+
+    assert match_model_keys("gpt-4o-2024-08-06", exact_lookup, normalized_lookup) == ["gpt-4o-2024-08-06"]
+    assert match_model_keys("gpt-4o", exact_lookup, normalized_lookup) == ["gpt-4o"]
+
+
 def test_apply_snapshot_rankings_uses_snapshot_metadata_date() -> None:
     models_data = {
         "models": {

@@ -250,25 +250,34 @@ def _parse_video_pricing_table(html: str) -> dict[str, dict[str, float]]:
         return pricing_by_name
 
     # The catalog records one per-second rate. MiniMax H3 rows publish a rate
-    # per resolution, and the MiniMax catalog uses the 768P output rate.
-    rates_by_name: dict[str, dict[str, float]] = {}
+    # per resolution, and the MiniMax catalog uses the 768P rates. A row with
+    # no 768P price is left unpriced rather than stored at another resolution.
+    # Input images bill only after the first five, so that conditional fee is
+    # not stored as an unconditional input_per_image.
+    output_rates: dict[str, dict[str, float]] = {}
+    input_rates: dict[str, dict[str, float]] = {}
     for row_match in MINIMAX_VIDEO_PRICING_ROW_PATTERN.finditer(match.group("body")):
         raw_name = row_match.group("name").strip()
         resolution_match = MINIMAX_VIDEO_RESOLUTION_PATTERN.match(raw_name)
         if resolution_match is None:
             continue
-        per_second = _parse_first_dollar(row_match.group("output_video"))
-        if per_second is None:
-            continue
         name = resolution_match.group("name").strip()
         resolution = resolution_match.group("resolution").upper()
-        rates_by_name.setdefault(name, {})[resolution] = per_second
+        output_rate = _parse_first_dollar(row_match.group("output_video"))
+        if output_rate is not None:
+            output_rates.setdefault(name, {})[resolution] = output_rate
+        input_rate = _parse_first_dollar(row_match.group("input_video"))
+        if input_rate is not None:
+            input_rates.setdefault(name, {})[resolution] = input_rate
 
-    for name, rates in rates_by_name.items():
-        if "768P" in rates:
-            pricing_by_name[name] = {"per_second_output": rates["768P"]}
-        elif len(rates) == 1:
-            pricing_by_name[name] = {"per_second_output": next(iter(rates.values()))}
+    for name, rates in output_rates.items():
+        if "768P" not in rates:
+            continue
+        prices = {"per_second_output": rates["768P"]}
+        input_rate = input_rates.get(name, {}).get("768P")
+        if input_rate is not None:
+            prices["per_second_input"] = input_rate
+        pricing_by_name[name] = prices
     return pricing_by_name
 
 
@@ -318,7 +327,7 @@ def _mode_from_endpoint(endpoint_html: str) -> str:
         return "embedding"
     if "/images/generations" in url or url.endswith("/images"):
         return "image_generation"
-    if "/videos/generations" in url or url.endswith("/videos"):
+    if "/videos/generations" in url or "/video_generation" in url or url.endswith("/videos"):
         return "video_generation"
     if "/audio/transcriptions" in url or "/audio/translations" in url:
         return "audio_transcription"

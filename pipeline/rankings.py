@@ -175,8 +175,13 @@ def match_model_keys(
 
     if lowered in exact_lookup:
         exact_matches = exact_lookup[lowered]
-        # A shared display name cannot identify one model. Leave the row
-        # unmatched instead of copying the score onto every colliding key.
+        # A leaderboard name that is itself a model key identifies that model,
+        # even when another model lists the same string as an alias.
+        key_matches = [key for key in exact_matches if key.casefold() == lowered]
+        if len(key_matches) == 1:
+            return key_matches
+        # A shared alias or display name cannot identify one model. Leave the
+        # row unmatched instead of copying the score onto every colliding key.
         if len(exact_matches) == 1:
             return sorted(exact_matches)
         return []
