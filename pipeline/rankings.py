@@ -174,7 +174,12 @@ def match_model_keys(
         return [override]
 
     if lowered in exact_lookup:
-        return sorted(exact_lookup[lowered])
+        exact_matches = exact_lookup[lowered]
+        # A shared display name cannot identify one model. Leave the row
+        # unmatched instead of copying the score onto every colliding key.
+        if len(exact_matches) == 1:
+            return sorted(exact_matches)
+        return []
 
     normalized = normalize_leaderboard_model_name(lowered)
     normalized_matches = normalized_lookup.get(normalized, set())

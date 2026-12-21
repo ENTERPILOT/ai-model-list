@@ -2,9 +2,11 @@ import scripts.build_registry as build_registry_module
 from pipeline.loaders import load_snapshot_payloads
 from pipeline.rankings import (
     apply_snapshot_rankings,
+    build_model_lookup,
     import_arena_rankings,
     import_artificial_analysis_rankings,
     import_livebench_rankings,
+    match_model_keys,
 )
 
 
@@ -71,6 +73,25 @@ def test_import_arena_rankings_matches_aliases_and_safe_variant_suffixes() -> No
         "rank": 4,
         "as_of": "2026-03-26",
     }
+
+
+def test_match_model_keys_leaves_shared_display_names_unmatched() -> None:
+    models_data = {
+        "models": {
+            "kimi-k3.1": {
+                "display_name": "Kimi K3.1 Pro Highspeed",
+                "modes": ["chat"],
+            },
+            "kimi-code-k3.1-pro-highspeed": {
+                "display_name": "Kimi K3.1 Pro Highspeed",
+                "modes": ["chat"],
+            },
+        }
+    }
+    exact_lookup, normalized_lookup = build_model_lookup(models_data)
+
+    assert match_model_keys("Kimi K3.1 Pro Highspeed", exact_lookup, normalized_lookup) == []
+    assert match_model_keys("kimi-k3.1", exact_lookup, normalized_lookup) == ["kimi-k3.1"]
 
 
 def test_apply_snapshot_rankings_uses_snapshot_metadata_date() -> None:

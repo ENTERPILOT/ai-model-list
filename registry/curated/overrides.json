@@ -681,7 +681,29 @@
     "unset": [
       "pricing.output_per_mtok"
     ],
-    "source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-decision-1",
+    "source_url": "https://opencode.ai/docs/zen",
+    "verified_at": "2026-12-21",
+    "scope": "provider"
+  },
+  {
+    "key": "vertex_ai/gemini-decision-2",
+    "unset": [
+      "pricing.output_per_mtok"
+    ],
+    "source_url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+    "verified_at": "2026-12-21",
+    "scope": "provider"
+  },
+  {
+    "key": "vertex_ai/gemini-helium",
+    "set": {
+      "pricing.batch_input_per_mtok": 0.75,
+      "pricing.batch_output_per_mtok": 3.75
+    },
+    "unset": [
+      "pricing.cache_write_per_mtok"
+    ],
+    "source_url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
     "verified_at": "2026-12-21",
     "scope": "provider"
   },
@@ -1858,6 +1880,7 @@
   {
     "key": "openai/gpt-6.3-astra",
     "set": {
+      "description": "GPT-6.3 Astra is a reasoning model for complex coding, visual design, and research. It accepts text, image, and audio input. Video can be inspected with the video understanding tool.",
       "modalities": {
         "input": [
           "text",
@@ -1910,5 +1933,23 @@
     },
     "source_url": "https://docs.z.ai/guides/overview/pricing",
     "verified_at": "2026-12-05"
+  },
+  {
+    "key": "openrouter/qwen/qwen3.5-35b-a3b",
+    "set": {
+      "max_output_tokens": 65536
+    },
+    "source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
+    "verified_at": "2026-12-21",
+    "scope": "model"
+  },
+  {
+    "key": "openrouter/nvidia/nemotron-3.5-lightning",
+    "set": {
+      "max_output_tokens": 32768
+    },
+    "source_url": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference",
+    "verified_at": "2026-12-21",
+    "scope": "model"
   }
 ]
