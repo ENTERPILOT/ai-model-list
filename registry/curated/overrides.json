@@ -711,10 +711,11 @@
     "key": "gemini/gemini-helium",
     "unset": [
       "pricing.cache_write_per_mtok",
-      "pricing.input_image_per_mtok"
+      "pricing.input_image_per_mtok",
+      "pricing.reasoning_output_per_mtok"
     ],
     "source_url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-helium",
-    "verified_at": "2026-12-21"
+    "verified_at": "2026-12-22"
   },
   {
     "key": "groq/llama-3.1-70b-versatile",
@@ -1132,12 +1133,21 @@
     "verified_at": "2026-12-01"
   },
   {
+    "key": "mistral/zai-glm-5-4",
+    "set": {
+      "pricing.cached_input_per_mtok": 0.18
+    },
+    "source_url": "https://docs.mistral.ai/inference/pricing",
+    "verified_at": "2026-12-22",
+    "scope": "provider"
+  },
+  {
     "key": "mistral/voxtral-mini-2602",
     "set": {
       "deprecation_date": "2027-04-30"
     },
     "source_url": "https://docs.mistral.ai/models",
-    "verified_at": "2026-12-01"
+    "verified_at": "2026-12-22"
   },
   {
     "key": "mistral/voxtral-mini-latest",
@@ -1583,10 +1593,63 @@
   {
     "key": "openai/gpt-6-cyber",
     "set": {
+      "display_name": "GPT-6 Cyber",
       "context_window": 1050000
     },
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-6-cyber.md",
-    "verified_at": "2026-12-01"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-6-cyber",
+    "verified_at": "2026-12-22",
+    "scope": "model"
+  },
+  {
+    "key": "openai/gpt-6.2-cyber",
+    "set": {
+      "display_name": "GPT-6.2 Cyber",
+      "context_window": 1050000,
+      "description": "GPT-6.2 Cyber is a reasoning model for authorized security research. Investigate vulnerabilities in code and binaries, then verify fixes."
+    },
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
+    "verified_at": "2026-12-22",
+    "scope": "model"
+  },
+  {
+    "key": "openai/gpt-6-astra-law",
+    "set": {
+      "display_name": "GPT-6 Astra for Law"
+    },
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "verified_at": "2026-12-22",
+    "scope": "model"
+  },
+  {
+    "key": "openai/gpt-6.2-astra-law",
+    "set": {
+      "display_name": "GPT-6.2 Astra for Law"
+    },
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "verified_at": "2026-12-22",
+    "scope": "model"
+  },
+  {
+    "key": "openai/gpt-6.3-astra-law",
+    "set": {
+      "display_name": "GPT-6.3 Astra for Law",
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "output": [
+          "text"
+        ]
+      }
+    },
+    "unset": [
+      "capabilities.video_input"
+    ],
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "verified_at": "2026-12-22",
+    "scope": "model"
   },
   {
     "key": "openai/gpt-audio",
