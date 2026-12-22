@@ -1,0 +1,91 @@
+{
+  "provider": "mistral",
+  "kind": "vendor",
+  "pricing_urls": [
+    "https://docs.mistral.ai/inference/pricing"
+  ],
+  "model_urls": [
+    "https://docs.mistral.ai/models",
+    "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family",
+    "https://docs.mistral.ai/models/voxtral-mini-transcribe-3-1",
+    "https://docs.mistral.ai/models/voxtral-mini-transcribe-realtime-3-1",
+    "https://docs.mistral.ai/models/voxtral-small-transcribe-3-1",
+    "https://docs.mistral.ai/models/voxtral-mini-tts-3-1"
+  ],
+  "verified_at": "2026-12-22",
+  "notes": "Partial catalog for Voxtral 3.1 audio models launched 2026-12-21 (Public Preview). Aggregators do not yet list these API ids. Transcription prices are stored per second ($/min ÷ 60). TTS is billed per character ($/M chars ÷ 1e6).",
+  "models": [
+    {
+      "id": "voxtral-mini-transcribe-3-1",
+      "name": "Voxtral Mini Transcribe 3.1",
+      "mode": "audio_transcription",
+      "context_window": 64000,
+      "release_date": "2026-12-21",
+      "modalities": {
+        "input": ["audio"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "audio_input": true
+      },
+      "prices": {
+        "per_second_input": 0.00005833333333333333
+      },
+      "notes": "$0.0035 per minute of audio. Public Preview. Offline transcription and diarization across 54 languages."
+    },
+    {
+      "id": "voxtral-mini-transcribe-realtime-3-1",
+      "name": "Voxtral Mini Transcribe Realtime 3.1",
+      "mode": "audio_transcription",
+      "context_window": 64000,
+      "release_date": "2026-12-21",
+      "modalities": {
+        "input": ["audio"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "audio_input": true
+      },
+      "prices": {
+        "per_second_input": 0.00013333333333333334
+      },
+      "notes": "$0.008 per minute of audio. Public Preview. Realtime streaming transcription across 46 languages and dialects."
+    },
+    {
+      "id": "voxtral-small-transcribe-3-1",
+      "name": "Voxtral Small Transcribe 3.1",
+      "mode": "audio_transcription",
+      "context_window": 64000,
+      "release_date": "2026-12-21",
+      "modalities": {
+        "input": ["audio"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "audio_input": true
+      },
+      "prices": {
+        "per_second_input": 0.00006666666666666667
+      },
+      "notes": "$0.004 per minute of audio. Public Preview. Flagship offline transcription across 54 languages."
+    },
+    {
+      "id": "voxtral-mini-tts-3-1",
+      "name": "Voxtral Mini TTS 3.1",
+      "mode": "audio_speech",
+      "release_date": "2026-12-21",
+      "modalities": {
+        "input": ["text", "audio"],
+        "output": ["audio"]
+      },
+      "capabilities": {
+        "audio_input": true,
+        "audio_output": true
+      },
+      "prices": {
+        "per_character_input": 0.000013
+      },
+      "notes": "$13 per million characters. Public Preview. Audio input supports voice cloning reference clips."
+    }
+  ]
+}
