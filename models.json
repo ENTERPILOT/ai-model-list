@@ -6319,47 +6319,6 @@
       },
       "source_url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure"
     },
-    "deepseek-v4-1-flash-1214": {
-      "aliases": [
-        "deepseek-v4.1-flash-1214",
-        "mistral/deepseek-v4-1-flash-1214",
-        "deepseek/deepseek-v4.1-flash-1214",
-        "deepseek/deepseek-v4.1-flash-20261214",
-        "openrouter/deepseek/deepseek-v4.1-flash-1214",
-        "openrouter/deepseek/deepseek-v4.1-flash-20261214"
-      ],
-      "capabilities": {
-        "function_calling": true,
-        "prompt_caching": true,
-        "reasoning": true,
-        "response_schema": true,
-        "tool_choice": true,
-        "vision": true
-      },
-      "context_window": 1048576,
-      "display_name": "DeepSeek V4.1 Flash 1214",
-      "max_output_tokens": 131072,
-      "modalities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "modes": [
-        "chat"
-      ],
-      "pricing": {
-        "cached_input_per_mtok": 0.007,
-        "currency": "USD",
-        "input_per_mtok": 0.3,
-        "output_per_mtok": 1.2
-      },
-      "release_date": "2026-12-22",
-      "source_url": "https://docs.mistral.ai/resources/release-notes/2026-12-22-deepseek-v4-1-flash-1214-release"
-    },
     "deepseek-v4-flash": {
       "aliases": [
         "deepseek-chat",
@@ -7065,6 +7024,47 @@
         "output_per_mtok": 1.2
       },
       "source_url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+    },
+    "deepseek-v4.1-flash-1214": {
+      "aliases": [
+        "deepseek-v4-1-flash-1214",
+        "mistral/deepseek-v4-1-flash-1214",
+        "deepseek/deepseek-v4.1-flash-1214",
+        "deepseek/deepseek-v4.1-flash-20261214",
+        "openrouter/deepseek/deepseek-v4.1-flash-1214",
+        "openrouter/deepseek/deepseek-v4.1-flash-20261214"
+      ],
+      "capabilities": {
+        "function_calling": true,
+        "reasoning": true,
+        "response_schema": true,
+        "structured_output": true,
+        "tool_choice": true,
+        "vision": true
+      },
+      "context_window": 1048576,
+      "display_name": "DeepSeek V4.1 Flash 1214",
+      "max_output_tokens": 131072,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "modes": [
+        "chat"
+      ],
+      "pricing": {
+        "cached_input_per_mtok": 0.012,
+        "currency": "USD",
+        "input_per_mtok": 0.034,
+        "output_per_mtok": 0.46
+      },
+      "release_date": "2026-12-22",
+      "source_url": "https://docs.mistral.ai/resources/release-notes/2026-12-22-deepseek-v4-1-flash-1214-release"
     },
     "deepseek-v4.1-flash-fast": {
       "aliases": [
@@ -38743,7 +38743,9 @@
         "reasoning": true,
         "tool_choice": true
       },
+      "context_window": 262144,
       "display_name": "Nemotron 3 Nano 30B A3B",
+      "max_output_tokens": 262144,
       "modes": [
         "chat"
       ],
@@ -66036,7 +66038,7 @@
       ]
     },
     "bedrock/global.openai.gpt-6.2-cyber": {
-      "context_window": 922000,
+      "context_window": 1050000,
       "enabled": true,
       "endpoints": [
         "/v1/chat/completions",
@@ -73184,7 +73186,7 @@
       ]
     },
     "bedrock/us.openai.gpt-6.2-cyber": {
-      "context_window": 922000,
+      "context_window": 1050000,
       "enabled": true,
       "endpoints": [
         "/v1/chat/completions",
@@ -76115,7 +76117,9 @@
       ]
     },
     "deepinfra/Nemotron-3-Nano-30B-A3B": {
+      "context_window": 262144,
       "enabled": true,
+      "max_output_tokens": 262144,
       "model_ref": "nemotron-3-nano-30b-a3b",
       "pricing": {
         "currency": "USD",
@@ -87845,7 +87849,7 @@
       "context_window": 1048576,
       "enabled": true,
       "max_output_tokens": 131072,
-      "model_ref": "deepseek-v4-1-flash-1214",
+      "model_ref": "deepseek-v4.1-flash-1214",
       "pricing": {
         "cached_input_per_mtok": 0.007,
         "currency": "USD",
@@ -100024,6 +100028,23 @@
         "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017"
       ]
     },
+    "openrouter/deepseek-v4.1-flash-1214": {
+      "context_window": 1048576,
+      "enabled": true,
+      "max_output_tokens": 943718,
+      "model_ref": "deepseek-v4.1-flash-1214",
+      "pricing": {
+        "cached_input_per_mtok": 0.012,
+        "currency": "USD",
+        "input_per_mtok": 0.034,
+        "output_per_mtok": 0.46
+      },
+      "pricing_source_url": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+      "provider_model_id": "deepseek/deepseek-v4.1-flash-1214",
+      "source_urls": [
+        "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214"
+      ]
+    },
     "openrouter/deepseek/deepseek-chat-v3-0324": {
       "context_window": 163840,
       "enabled": true,
@@ -100235,7 +100256,7 @@
       "context_window": 1048576,
       "enabled": true,
       "max_output_tokens": 943718,
-      "model_ref": "deepseek-v4-1-flash-1214",
+      "model_ref": "deepseek-v4.1-flash-1214",
       "pricing": {
         "cached_input_per_mtok": 0.012,
         "currency": "USD",
