@@ -199,6 +199,24 @@
     "verified_at": "2026-12-05"
   },
   {
+    "key": "anthropic/claude-opus-5-6",
+    "scope": "model",
+    "set": {
+      "release_date": "2026-12-21"
+    },
+    "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "verified_at": "2026-12-24"
+  },
+  {
+    "key": "anthropic/claude-sonnet-5-6",
+    "scope": "model",
+    "set": {
+      "release_date": "2026-12-21"
+    },
+    "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "verified_at": "2026-12-24"
+  },
+  {
     "key": "bedrock/anthropic.claude-opus-5-6",
     "scope": "provider",
     "set": {
@@ -724,6 +742,33 @@
     "source_url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
     "verified_at": "2026-12-21",
     "scope": "provider"
+  },
+  {
+    "key": "vertex_ai/gemini-helium-cyber-permissive",
+    "set": {
+      "display_name": "Gemini Helium Cyber Permissive",
+      "release_date": "2026-12-23",
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "pricing.batch_input_per_mtok": 0.75,
+      "pricing.batch_output_per_mtok": 3.75,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      }
+    },
+    "unset": [
+      "pricing.cache_write_per_mtok"
+    ],
+    "source_url": "https://cloud.google.com/model-garden/pricing",
+    "verified_at": "2026-12-24"
   },
   {
     "key": "gemini/gemini-helium",
@@ -1631,11 +1676,13 @@
     "scope": "model",
     "set": {
       "display_name": "GPT-6.2 Cyber",
+      "release_date": "2026-12-21",
       "context_window": 1050000,
+      "max_output_tokens": 128000,
       "description": "GPT-6.2 Cyber is a reasoning model for authorized security research. Investigate vulnerabilities in code and binaries, then verify fixes."
     },
     "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
-    "verified_at": "2026-12-22"
+    "verified_at": "2026-12-24"
   },
   {
     "key": "openai/gpt-6-astra-law",
@@ -1969,6 +2016,7 @@
   {
     "key": "openai/gpt-6.3-astra",
     "set": {
+      "release_date": "2026-12-11",
       "description": "GPT-6.3 Astra is a reasoning model for complex coding, visual design, and research. It accepts text, image, and audio input. Video can be inspected with the video understanding tool.",
       "modalities": {
         "input": [
@@ -1985,7 +2033,7 @@
       "capabilities.video_input"
     ],
     "source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
-    "verified_at": "2026-12-21",
+    "verified_at": "2026-12-24",
     "scope": "model"
   },
   {
