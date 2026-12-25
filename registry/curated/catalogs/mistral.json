@@ -6,15 +6,42 @@
   ],
   "model_urls": [
     "https://docs.mistral.ai/models",
+    "https://docs.mistral.ai/llms/resources/release-notes/2026-12-22-deepseek-v4-1-flash-1214-release/llms.txt",
     "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family",
     "https://docs.mistral.ai/models/voxtral-mini-transcribe-3-1",
     "https://docs.mistral.ai/models/voxtral-mini-transcribe-realtime-3-1",
     "https://docs.mistral.ai/models/voxtral-small-transcribe-3-1",
     "https://docs.mistral.ai/models/voxtral-mini-tts-3-1"
   ],
-  "verified_at": "2026-12-22",
-  "notes": "Partial catalog for Voxtral 3.1 audio models launched 2026-12-21 (Public Preview). Aggregators do not yet list these API ids. Transcription prices are stored per second ($/min ÷ 60). TTS is billed per character ($/M chars ÷ 1e6).",
+  "verified_at": "2026-12-25",
+  "notes": "Partial catalog for models aggregators miss. DeepSeek V4.1 Flash 1214 is GA on the Mistral API per the 2026-12-22 release note (replaces 1017 at the same $0.30/$1.20 rates); the pricing page still labels the row as 1017. Voxtral 3.1 audio models launched 2026-12-21 (Public Preview). Transcription prices are stored per second ($/min ÷ 60). TTS is billed per character ($/M chars ÷ 1e6).",
   "models": [
+    {
+      "id": "deepseek-v4-1-flash-1214",
+      "canonical": "deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "mode": "chat",
+      "context_window": 1048576,
+      "max_output_tokens": 131072,
+      "release_date": "2026-12-22",
+      "modalities": {
+        "input": ["text", "image"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true,
+        "function_calling": true,
+        "structured_output": true,
+        "prompt_caching": true
+      },
+      "prices": {
+        "input_mtok": 0.3,
+        "output_mtok": 1.2,
+        "cache_read_mtok": 0.007
+      },
+      "notes": "Third-party DeepSeek weights hosted by Mistral without modifications. Replaces deepseek-v4-1-flash-1017 (deprecated). Aggregators do not yet list the Mistral API id."
+    },
     {
       "id": "voxtral-mini-transcribe-3-1",
       "name": "Voxtral Mini Transcribe 3.1",
