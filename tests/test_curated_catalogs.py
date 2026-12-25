@@ -157,6 +157,72 @@ def test_vendor_catalog_does_not_replace_another_vendors_canonical_price() -> No
     assert {record.source_model_id for record in hosted_records} == {"mistral/deepseek-v4-1-flash-1214"}
 
 
+def test_hosted_vendor_row_still_describes_the_model_when_nothing_else_does() -> None:
+    host = _catalog(
+        provider="mistral",
+        kind="vendor",
+        models=[
+            {
+                "id": "deepseek-v4-1-flash-1214",
+                "canonical": "deepseek-v4.1-flash-1214",
+                "name": "DeepSeek V4.1 Flash 1214",
+                "mode": "chat",
+                "prices": {"input_mtok": 0.3, "output_mtok": 1.2},
+            }
+        ],
+    )
+
+    registry = _resolve([host])
+
+    model = registry["models"]["deepseek-v4.1-flash-1214"]
+    assert model["pricing"]["input_per_mtok"] == 0.3
+    assert model["owned_by"] == "deepseek"
+    provider_model = registry["provider_models"]["mistral/deepseek-v4-1-flash-1214"]
+    assert provider_model["model_ref"] == "deepseek-v4.1-flash-1214"
+    assert provider_model["pricing"]["input_per_mtok"] == 0.3
+
+
+def test_hosted_vendor_row_does_not_outrank_another_hosts_canonical_price() -> None:
+    host = _catalog(
+        provider="mistral",
+        kind="vendor",
+        models=[
+            {
+                "id": "deepseek-v4-1-flash-1214",
+                "canonical": "deepseek-v4.1-flash-1214",
+                "name": "DeepSeek V4.1 Flash 1214",
+                "mode": "chat",
+                "max_output_tokens": 131072,
+                "prices": {"input_mtok": 0.3, "output_mtok": 1.2},
+            }
+        ],
+    )
+    openrouter = normalize_curated_catalogs(
+        [
+            _catalog(
+                provider="openrouter",
+                kind="reseller",
+                models=[
+                    {
+                        "id": "deepseek-v4.1-flash-1214",
+                        "canonical": "deepseek-v4.1-flash-1214",
+                        "mode": "chat",
+                        "max_output_tokens": 262144,
+                        "prices": {"input_mtok": 0.02, "output_mtok": 0.1},
+                    }
+                ],
+            )
+        ]
+    )
+
+    registry = _resolve([host], extra_evidence=openrouter)
+
+    model = registry["models"]["deepseek-v4.1-flash-1214"]
+    assert model["pricing"]["input_per_mtok"] == 0.02
+    assert model["max_output_tokens"] == 262144
+    assert registry["provider_models"]["mistral/deepseek-v4-1-flash-1214"]["pricing"]["input_per_mtok"] == 0.3
+
+
 def test_vendor_catalog_owns_the_canonical_model() -> None:
     catalog = _catalog(
         provider="zai",

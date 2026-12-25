@@ -187,7 +187,9 @@ def normalize_curated_catalogs(
             source_ids = {f"{provider_slug}/{model_id}"}
             # ``provider/canonical`` is a clean alias record. A vendor catalog
             # row for another vendor's model must not emit it, or that alias
-            # becomes the canonical description and hides other sources.
+            # becomes the canonical description and hides other sources. The
+            # resolver still admits the host id from its canonical hint when
+            # no cleaner record describes the model.
             if canonical_id != model_id and not hosted_third_party:
                 source_ids.add(f"{provider_slug}/{canonical_id}")
             if is_vendor:

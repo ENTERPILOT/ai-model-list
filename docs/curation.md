@@ -61,7 +61,9 @@ tracks, or to add models the aggregators miss.
   the canonical model too) and `reseller` when it hosts other vendors' models
   (its rows feed `provider_models`, and describe the canonical model only
   when no other source does). A vendor catalog row whose id belongs to
-  another vendor is treated as a reseller row. Give a subscription product
+  another vendor is treated as a reseller row. If that host id differs from
+  the canonical key only by punctuation, the build still admits the model
+  from the catalog when no other source describes it. Give a subscription product
   its own `canonical` keys, so its entries do not inherit another API's
   per-token prices.
 - `id` is the exact string the provider's API accepts. The canonical key
