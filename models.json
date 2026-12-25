@@ -48641,6 +48641,14 @@
       },
       "source_url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing"
     },
+    "vooqi-gpt-6.1-sol": {
+      "description": "Vooqi's provider-advertised API model ID, documented as an OpenAI-compatible chat example. Upstream model identity and runtime availability have not been independently verified; access depends on the API key's group.",
+      "display_name": "Vooqi gpt-6.1-sol",
+      "modes": [
+        "chat"
+      ],
+      "source_url": "https://vooqi.xyz/model-plaza?embedded=1"
+    },
     "voxtral-mini-2602": {
       "aliases": [
         "voxtral-mini-latest",
@@ -118356,6 +118364,21 @@
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
+    "vooqi/gpt-6.1-sol": {
+      "enabled": true,
+      "model_ref": "vooqi-gpt-6.1-sol",
+      "source_urls": [
+        "https://vooqi.xyz/model-plaza?embedded=1"
+      ]
+    },
+    "vooqi/vooqi-gpt-6.1-sol": {
+      "enabled": true,
+      "model_ref": "vooqi-gpt-6.1-sol",
+      "provider_model_id": "gpt-6.1-sol",
+      "source_urls": [
+        "https://vooqi.xyz/model-plaza?embedded=1"
+      ]
+    },
     "xai/grok-3": {
       "enabled": true,
       "model_ref": "grok-3",
@@ -121358,6 +121381,22 @@
         "video_generation"
       ],
       "website": "https://cloud.google.com/vertex-ai"
+    },
+    "vooqi": {
+      "api_type": "openai",
+      "auth": {
+        "env_var": "VOOQI_API_KEY",
+        "type": "bearer"
+      },
+      "base_url_env": "VOOQI_BASE_URL",
+      "default_base_url": "https://vooqi.xyz/v1",
+      "display_name": "Vooqi API (伍六七API)",
+      "docs_url": "https://vooqi.xyz/docs/",
+      "pricing_url": "https://vooqi.xyz/model-plaza?embedded=1",
+      "supported_modes": [
+        "chat"
+      ],
+      "website": "https://vooqi.xyz/"
     },
     "xai": {
       "api_type": "openai",
