@@ -424,7 +424,12 @@ def select_canonical_records(
     if alias_records:
         return alias_records
     # Last resort: the model is only known through providers' own spellings.
-    return [record for record in records if derived_canonical_key(record, alias_map) == canonical_key]
+    derived_records = [record for record in records if derived_canonical_key(record, alias_map) == canonical_key]
+    if derived_records:
+        return derived_records
+    # A host id can still name the model when it differs from the stated
+    # canonical key only by punctuation. A different spelling stays quarantined.
+    return [record for record in records if _host_spelling_matches_canonical_hint(record, canonical_key)]
 
 
 def build_provider_clusters(
@@ -494,6 +499,18 @@ def build_provider_clusters(
 
 def _is_host_respelling(model_id: Any) -> bool:
     return isinstance(model_id, str) and plain_model_spelling(model_id) != model_id.lower()
+
+
+def _host_spelling_matches_canonical_hint(record: SourceEvidence, canonical_key: str) -> bool:
+    """Whether a provider-qualified id is the canonical key with other punctuation."""
+    if record.provider_slug is None or is_canonical_model_key(record.source_model_id):
+        return False
+    hint = record.canonical_hint
+    if not isinstance(hint, str) or not is_canonical_model_key(hint) or hint.lower() != canonical_key:
+        return False
+    spelling = _strip_provider_prefix(record.source_model_id, record.provider_slug)
+    spellings = {spelling, spelling.rsplit("/", 1)[-1]}
+    return any(_separator_token(candidate) == _separator_token(canonical_key) for candidate in spellings)
 
 
 def is_exact_canonical_record(
