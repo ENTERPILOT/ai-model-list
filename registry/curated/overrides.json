@@ -199,6 +199,24 @@
     "verified_at": "2026-12-05"
   },
   {
+    "key": "anthropic/claude-opus-5-6",
+    "scope": "model",
+    "set": {
+      "release_date": "2026-12-21"
+    },
+    "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "verified_at": "2026-12-24"
+  },
+  {
+    "key": "anthropic/claude-sonnet-5-6",
+    "scope": "model",
+    "set": {
+      "release_date": "2026-12-21"
+    },
+    "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "verified_at": "2026-12-24"
+  },
+  {
     "key": "bedrock/anthropic.claude-opus-5-6",
     "scope": "provider",
     "set": {
@@ -724,6 +742,33 @@
     "source_url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
     "verified_at": "2026-12-21",
     "scope": "provider"
+  },
+  {
+    "key": "vertex_ai/gemini-helium-cyber-permissive",
+    "set": {
+      "display_name": "Gemini Helium Cyber Permissive",
+      "release_date": "2026-12-23",
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "pricing.batch_input_per_mtok": 0.75,
+      "pricing.batch_output_per_mtok": 3.75,
+      "modalities": {
+        "input": [
+          "text",
+          "image",
+          "audio",
+          "video"
+        ],
+        "output": [
+          "text"
+        ]
+      }
+    },
+    "unset": [
+      "pricing.cache_write_per_mtok"
+    ],
+    "source_url": "https://cloud.google.com/model-garden/pricing",
+    "verified_at": "2026-12-24"
   },
   {
     "key": "gemini/gemini-helium",
@@ -1619,23 +1664,60 @@
   },
   {
     "key": "openai/gpt-6.2-cyber",
-    "scope": "provider",
     "set": {
-      "context_window": 1050000
+      "context_window": 1050000,
+      "modes": [
+        "responses"
+      ]
     },
     "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
-    "verified_at": "2026-12-22"
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "openai/gpt-6.3-astra-healthcare",
+    "scope": "model",
+    "set": {
+      "modes": [
+        "responses"
+      ]
+    },
+    "source_url": "https://developers.openai.com/api/docs/changelog",
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "openai/gpt-6.1-terra-healthcare",
+    "scope": "model",
+    "set": {
+      "modes": [
+        "responses"
+      ]
+    },
+    "source_url": "https://developers.openai.com/api/docs/changelog",
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "openai/gpt-6-luna-healthcare",
+    "scope": "model",
+    "set": {
+      "modes": [
+        "responses"
+      ]
+    },
+    "source_url": "https://developers.openai.com/api/docs/changelog",
+    "verified_at": "2026-12-25"
   },
   {
     "key": "openrouter/openai/gpt-6.2-cyber",
     "scope": "model",
     "set": {
       "display_name": "GPT-6.2 Cyber",
+      "release_date": "2026-12-21",
       "context_window": 1050000,
+      "max_output_tokens": 128000,
       "description": "GPT-6.2 Cyber is a reasoning model for authorized security research. Investigate vulnerabilities in code and binaries, then verify fixes."
     },
     "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
-    "verified_at": "2026-12-22"
+    "verified_at": "2026-12-24"
   },
   {
     "key": "openai/gpt-6-astra-law",
@@ -1823,15 +1905,12 @@
   },
   {
     "key": "openai/gpt-live-1.2",
+    "scope": "model",
     "set": {
-      "display_name": "GPT Live 1.2",
-      "modes": [
-        "realtime"
-      ],
-      "pricing.per_second_input": 0.000833333333333
+      "display_name": "GPT Live 1.2"
     },
     "source_url": "https://developers.openai.com/api/docs/models/gpt-live-1.2",
-    "verified_at": "2026-12-19"
+    "verified_at": "2026-12-25"
   },
   {
     "key": "openai/gpt-realtime",
@@ -1969,6 +2048,7 @@
   {
     "key": "openai/gpt-6.3-astra",
     "set": {
+      "release_date": "2026-12-11",
       "description": "GPT-6.3 Astra is a reasoning model for complex coding, visual design, and research. It accepts text, image, and audio input. Video can be inspected with the video understanding tool.",
       "modalities": {
         "input": [
@@ -1985,8 +2065,28 @@
       "capabilities.video_input"
     ],
     "source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
-    "verified_at": "2026-12-21",
+    "verified_at": "2026-12-24",
     "scope": "model"
+  },
+  {
+    "key": "vertex_ai/text-embedding-005",
+    "set": {
+      "pricing.input_per_mtok": 0.025,
+      "pricing.batch_input_per_mtok": 0.02,
+      "pricing.per_character_input": 2.5e-08
+    },
+    "source_url": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+    "verified_at": "2026-12-24"
+  },
+  {
+    "key": "vertex_ai/text-multilingual-embedding-002",
+    "set": {
+      "pricing.input_per_mtok": 0.025,
+      "pricing.batch_input_per_mtok": 0.02,
+      "pricing.per_character_input": 2.5e-08
+    },
+    "source_url": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+    "verified_at": "2026-12-24"
   },
   {
     "key": "openrouter/meta/muse-glimmer-1.5",
@@ -2040,6 +2140,69 @@
     "source_url": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference",
     "verified_at": "2026-12-21",
     "scope": "model"
+  },
+  {
+    "key": "bedrock/global.openai.gpt-6.2-cyber",
+    "scope": "provider",
+    "set": {
+      "context_window": 1050000
+    },
+    "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-cyber.html",
+    "verified_at": "2026-12-23"
+  },
+  {
+    "key": "bedrock/us.openai.gpt-6.2-cyber",
+    "scope": "provider",
+    "set": {
+      "context_window": 1050000
+    },
+    "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-cyber.html",
+    "verified_at": "2026-12-23"
+  },
+  {
+    "key": "deepinfra/Nemotron-3-Nano-30B-A3B",
+    "set": {
+      "context_window": 262144,
+      "max_output_tokens": 262144
+    },
+    "source_url": "https://api.deepinfra.com/models/list",
+    "verified_at": "2026-12-23"
+  },
+  {
+    "key": "cohere/parse-v5.0",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-02-15"
+    },
+    "source_url": "https://docs.cohere.com/docs/models",
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "fireworks/deepseek-v4p1-flash-1214",
+    "scope": "provider",
+    "set": {
+      "provider_model_id": "accounts/fireworks/models/deepseek-v4p1-flash-1214"
+    },
+    "source_url": "https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1214",
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "fireworks/minimax-m3p1-flash",
+    "scope": "provider",
+    "set": {
+      "provider_model_id": "accounts/fireworks/models/minimax-m3p1-flash"
+    },
+    "source_url": "https://fireworks.ai/models/fireworks/minimax-m3p1-flash",
+    "verified_at": "2026-12-25"
+  },
+  {
+    "key": "bedrock/gpt-6.3-astra",
+    "scope": "provider",
+    "set": {
+      "provider_model_id": "global.openai.gpt-6.3-astra"
+    },
+    "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html",
+    "verified_at": "2026-12-25"
   },
   {
     "key": "vooqi/vooqi-gpt-6.1-sol",
