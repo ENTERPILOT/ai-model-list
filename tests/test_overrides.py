@@ -44,6 +44,19 @@ def test_override_patches_the_owner_provider_model_and_its_canonical_model() -> 
     assert "modes" not in registry["provider_models"]["openai/gpt-realtime"]
 
 
+def test_override_can_set_the_callable_provider_model_id() -> None:
+    registry = _registry()
+
+    results = apply_overrides(
+        registry,
+        [_override(key="groq/llama-4-scout", scope="provider", set={"provider_model_id": "llama-4-scout-instruct"})],
+    )
+
+    assert results == [{"key": "groq/llama-4-scout", "status": "applied"}]
+    assert registry["provider_models"]["groq/llama-4-scout"]["provider_model_id"] == "llama-4-scout-instruct"
+    assert "provider_model_id" not in registry["models"]["llama-4-scout"]
+
+
 def test_override_from_a_host_leaves_a_shared_canonical_model_alone() -> None:
     registry = _registry()
 

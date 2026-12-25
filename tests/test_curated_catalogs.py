@@ -7,6 +7,7 @@ from pipeline.curated_catalogs import (
     catalog_age_days,
     catalog_canonical_id,
     catalog_errors,
+    catalog_row_owns_canonical,
     load_curated_catalogs,
     normalize_curated_catalogs,
 )
@@ -78,6 +79,82 @@ def test_reseller_catalog_does_not_replace_the_vendors_canonical_price() -> None
 
     assert registry["models"]["gpt-oss-120b"]["pricing"]["input_per_mtok"] == 0.15
     assert registry["provider_models"]["coreweave/openai/gpt-oss-120b"]["pricing"]["input_per_mtok"] == 0.03
+
+
+def test_vendor_catalog_row_for_another_vendors_model_is_not_canonical() -> None:
+    assert catalog_row_owns_canonical(
+        "mistral",
+        {"id": "deepseek-v4-1-flash-1214", "name": "DeepSeek V4.1 Flash 1214"},
+        "deepseek-v4.1-flash-1214",
+        True,
+    ) is False
+    assert catalog_row_owns_canonical(
+        "mistral",
+        {"id": "voxtral-mini-transcribe-3-1", "name": "Voxtral Mini Transcribe 3.1"},
+        "voxtral-mini-transcribe-3-1",
+        True,
+    ) is True
+
+
+def test_vendor_catalog_does_not_replace_another_vendors_canonical_price() -> None:
+    host = _catalog(
+        provider="mistral",
+        kind="vendor",
+        models=[
+            {
+                "id": "deepseek-v4-1-flash-1214",
+                "canonical": "deepseek-v4.1-flash-1214",
+                "name": "DeepSeek V4.1 Flash 1214",
+                "mode": "chat",
+                "prices": {"input_mtok": 0.3, "output_mtok": 1.2},
+            }
+        ],
+    )
+    vendor = normalize_curated_catalogs(
+        [
+            _catalog(
+                provider="deepseek",
+                kind="vendor",
+                models=[
+                    {
+                        "id": "deepseek-v4.1-flash-1214",
+                        "mode": "chat",
+                        "capabilities": {"tool_choice": True, "response_schema": True},
+                        "prices": {"input_mtok": 0.14, "output_mtok": 0.28},
+                    }
+                ],
+            )
+        ]
+    )
+    openrouter = normalize_curated_catalogs(
+        [
+            _catalog(
+                provider="openrouter",
+                kind="reseller",
+                models=[
+                    {
+                        "id": "deepseek-v4.1-flash-1214",
+                        "canonical": "deepseek-v4.1-flash-1214",
+                        "mode": "chat",
+                        "prices": {"input_mtok": 0.02, "output_mtok": 0.1},
+                    }
+                ],
+            )
+        ]
+    )
+
+    registry = _resolve([host], extra_evidence=[*vendor, *openrouter])
+
+    model = registry["models"]["deepseek-v4.1-flash-1214"]
+    assert model["pricing"]["input_per_mtok"] == 0.14
+    assert model["capabilities"]["tool_choice"] is True
+    assert registry["provider_models"]["mistral/deepseek-v4-1-flash-1214"]["pricing"]["input_per_mtok"] == 0.3
+    assert "openrouter/deepseek-v4.1-flash-1214" in registry["provider_models"]
+
+    hosted_records = normalize_curated_catalogs([host])
+    assert {record.source_name for record in hosted_records} == {"mistral"}
+    assert {record.confidence for record in hosted_records} == {"low"}
+    assert {record.source_model_id for record in hosted_records} == {"mistral/deepseek-v4-1-flash-1214"}
 
 
 def test_vendor_catalog_owns_the_canonical_model() -> None:

@@ -60,8 +60,10 @@ tracks, or to add models the aggregators miss.
 - `kind` is `vendor` when the provider builds the models (its rows describe
   the canonical model too) and `reseller` when it hosts other vendors' models
   (its rows feed `provider_models`, and describe the canonical model only
-  when no other source does). Give a subscription product its own `canonical`
-  keys, so its entries do not inherit another API's per-token prices.
+  when no other source does). A vendor catalog row whose id belongs to
+  another vendor is treated as a reseller row. Give a subscription product
+  its own `canonical` keys, so its entries do not inherit another API's
+  per-token prices.
 - `id` is the exact string the provider's API accepts. The canonical key
   defaults to the last path segment, lower-cased; set `canonical` when that is
   not the registry's spelling (`"id": "k3"`, `"canonical": "kimi-k3"`).
