@@ -74,6 +74,50 @@ def test_resolve_quarantines_unapproved_alias_cluster() -> None:
     assert report["quarantine"]
 
 
+def test_resolve_does_not_admit_a_provider_id_whose_hint_is_a_different_spelling() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="openrouter",
+            source_model_id="qwen/qwen3-235b-a22b-2507",
+            provider_slug="openrouter",
+            canonical_hint="qwen3-235b-a22b-07-25",
+            fields={"display_name": "Qwen3 235B", "modes": ["chat"]},
+            confidence="low",
+            evidence_ref="openrouter",
+        )
+    ]
+
+    registry, report = resolve_registry(evidence, curated={})
+
+    assert "qwen3-235b-a22b-07-25" not in registry["models"]
+    assert report["quarantine"]
+
+
+def test_resolve_admits_provider_qualified_id_from_its_canonical_hint() -> None:
+    evidence = [
+        SourceEvidence(
+            source_name="mistral",
+            source_model_id="mistral/deepseek-v4-1-flash-1214",
+            provider_slug="mistral",
+            canonical_hint="deepseek-v4.1-flash-1214",
+            fields={
+                "display_name": "DeepSeek V4.1 Flash 1214",
+                "owned_by": "deepseek",
+                "modes": ["chat"],
+                "pricing": {"currency": "USD", "input_per_mtok": 0.3, "output_per_mtok": 1.2},
+            },
+            confidence="low",
+            evidence_ref="https://docs.mistral.ai/inference/pricing",
+        )
+    ]
+
+    registry, report = resolve_registry(evidence, curated={})
+
+    assert registry["models"]["deepseek-v4.1-flash-1214"]["pricing"]["input_per_mtok"] == 0.3
+    assert registry["provider_models"]["mistral/deepseek-v4-1-flash-1214"]["model_ref"] == "deepseek-v4.1-flash-1214"
+    assert not report["quarantine"]
+
+
 def test_resolve_does_not_promote_clean_alias_from_canonical_hint_without_curated_alias() -> None:
     evidence = [
         SourceEvidence(

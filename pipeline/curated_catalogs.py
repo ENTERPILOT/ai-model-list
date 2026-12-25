@@ -11,7 +11,9 @@ Two kinds of provider are supported:
 ``vendor``
     The provider builds the models it serves (Z.ai, MiniMax). Its rows are the
     official data for the canonical model as well as for the provider's own
-    ``provider_models`` entry.
+    ``provider_models`` entry. A vendor catalog row whose model belongs to
+    another vendor (Mistral hosting DeepSeek) is treated as a reseller row, so
+    the host's price does not become the canonical model's price.
 
 ``reseller``
     The provider hosts other vendors' models (CoreWeave, Kimi Code). Its rows
@@ -32,6 +34,7 @@ from pipeline.normalize import (
     SUPPORTED_MODALITIES,
     _maybe_url,
     extract_official_catalog_fields,
+    infer_owned_by,
     is_rejected_model_id,
     normalize_provider_slug,
 )
@@ -116,6 +119,25 @@ def catalog_errors(catalog: Any, *, expected_provider: str | None = None) -> lis
     return errors
 
 
+def catalog_row_owns_canonical(
+    provider_slug: str,
+    model: Mapping[str, Any],
+    canonical_id: str,
+    catalog_is_vendor: bool,
+) -> bool:
+    """Whether this catalog row may describe the canonical model.
+
+    A vendor catalog still hosts some models built by another vendor. Those
+    rows price the host's deployment; they must not rewrite the canonical
+    model's price, capabilities, or lookup aliases.
+    """
+    if not catalog_is_vendor:
+        return False
+    display_name = model.get("name") if isinstance(model.get("name"), str) else None
+    owner = infer_owned_by(canonical_id, display_name) or infer_owned_by(str(model.get("id") or ""), display_name)
+    return owner is None or owner == provider_slug
+
+
 def catalog_canonical_id(model: Mapping[str, Any]) -> str:
     """The vendor-neutral key a catalog row describes.
 
@@ -149,29 +171,43 @@ def normalize_curated_catalogs(
         provider_slug = normalize_provider_slug(catalog.get("provider"))
         if provider_slug is None or (allowed and provider_slug not in allowed):
             continue
-        is_vendor = catalog.get("kind") == "vendor"
+        catalog_is_vendor = catalog.get("kind") == "vendor"
         pricing_url = next(iter(_string_list(catalog.get("pricing_urls"))), "")
         source_url = _maybe_url(pricing_url)
 
         for model in catalog.get("models", []):
             model_id = model["id"]
             canonical_id = catalog_canonical_id(model)
+            is_vendor = catalog_row_owns_canonical(provider_slug, model, canonical_id, catalog_is_vendor)
+            hosted_third_party = catalog_is_vendor and not is_vendor
             fields = _catalog_fields(model, provider_slug, canonical_id, is_vendor=is_vendor)
             if pricing_url:
                 fields.setdefault("source_url", pricing_url)
 
-            source_ids = {f"{provider_slug}/{model_id}", f"{provider_slug}/{canonical_id}"}
+            source_ids = {f"{provider_slug}/{model_id}"}
+            # ``provider/canonical`` is a clean alias record. A vendor catalog
+            # row for another vendor's model must not emit it, or that alias
+            # becomes the canonical description and hides other sources. The
+            # resolver still admits the host id from its canonical hint when
+            # no cleaner record describes the model.
+            if canonical_id != model_id and not hosted_third_party:
+                source_ids.add(f"{provider_slug}/{canonical_id}")
             if is_vendor:
                 source_ids.add(canonical_id)
+            # A host's price for another vendor's model is official for that
+            # deployment, but it is not the vendor's canonical price. Keep it
+            # below aggregator authority so an existing canonical record stays.
+            source_name = "official" if is_vendor else provider_slug
+            confidence = "official" if is_vendor else "low"
             for source_id in sorted(source_ids):
                 records.append(
                     SourceEvidence(
-                        source_name="official",
+                        source_name=source_name,
                         source_model_id=source_id,
                         provider_slug=provider_slug,
                         canonical_hint=canonical_id,
                         fields=fields,
-                        confidence="official",
+                        confidence=confidence,
                         evidence_ref=pricing_url or f"catalogs/{provider_slug}.json",
                         rejected=is_rejected_model_id(model_id, rejection_policy),
                         source_url=source_url,

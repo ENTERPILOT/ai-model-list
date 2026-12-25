@@ -5,10 +5,12 @@
     "https://cohere.com/pricing"
   ],
   "model_urls": [
-    "https://docs.cohere.com/docs/models"
+    "https://docs.cohere.com/docs/models",
+    "https://docs.cohere.com/docs/transcribe",
+    "https://cohere.com/blog/transcribe-2"
   ],
-  "verified_at": "2026-12-01",
-  "notes": "Supplement: only the models Cohere documents that no aggregator source carries. Everything else for Cohere comes from the aggregated sources and overrides.json.",
+  "verified_at": "2026-12-25",
+  "notes": "Supplement: only the models Cohere documents that no aggregator source carries. Everything else for Cohere comes from the aggregated sources and overrides.json. Transcribe 2 / 2 Nano are on the Cohere Audio Transcriptions API; Cohere does not publish a self-serve per-second rate on cohere.com/pricing (trial keys are free/rate-limited; production is Model Vault GPU-hour pricing). parse-v5.0 is deprecated with retirement 2027-02-15.",
   "models": [
     {
       "id": "command-a-plus-05-2026",
@@ -82,6 +84,34 @@
       "mode": "chat",
       "context_window": 16000,
       "max_output_tokens": 4000
+    },
+    {
+      "id": "cohere-transcribe-2.0",
+      "name": "Cohere Transcribe 2.0",
+      "mode": "audio_transcription",
+      "release_date": "2026-12-07",
+      "modalities": {
+        "input": ["audio"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "audio_input": true
+      },
+      "notes": "Open-weight 2B ASR. Word-level timestamps, automatic language detection, verbatim/clean modes. Max upload 25MB. No Cohere self-serve per-second price published; Model Vault uses H100 GPU-hour rates."
+    },
+    {
+      "id": "cohere-transcribe-2.0-nano",
+      "name": "Cohere Transcribe 2.0 Nano",
+      "mode": "audio_transcription",
+      "release_date": "2026-12-07",
+      "modalities": {
+        "input": ["audio"],
+        "output": ["text"]
+      },
+      "capabilities": {
+        "audio_input": true
+      },
+      "notes": "Open-weight 450M ASR. Same features as Transcribe 2.0. Max upload 25MB. No Cohere self-serve per-second price published."
     },
     {
       "id": "cohere-transcribe-03-2026",

@@ -22,10 +22,18 @@ NAME_SEPARATORS = re.compile(r"[^a-z0-9]+")
 # Fields that exist on a provider_models entry. Anything else (modes,
 # deprecation_date, capabilities, ...) describes the model itself.
 PROVIDER_MODEL_FIELDS = frozenset(
-    {"pricing", "context_window", "max_output_tokens", "rate_limits", "endpoints", "regions"}
+    {
+        "pricing",
+        "context_window",
+        "max_output_tokens",
+        "rate_limits",
+        "endpoints",
+        "regions",
+        "provider_model_id",
+    }
 )
 # Of those, the ones a canonical model has no place for.
-PROVIDER_ONLY_FIELDS = frozenset({"rate_limits", "endpoints", "regions"})
+PROVIDER_ONLY_FIELDS = frozenset({"rate_limits", "endpoints", "regions", "provider_model_id"})
 SCOPES = frozenset({"auto", "provider", "model"})
 
 STATUS_APPLIED = "applied"
