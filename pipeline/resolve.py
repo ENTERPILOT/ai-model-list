@@ -334,8 +334,14 @@ def build_model_record(
             del model["max_output_tokens"]
 
     missing_fallback_fields = FALLBACK_MODEL_FIELD_NAMES - model.keys()
-    for field_name in sorted((_collect_field_names(support_records) & missing_fallback_fields) - {"aliases"}):
-        value = choose_field_value(field_name, support_records, policy)
+    # Host catalog rows may fill a missing canonical field only when they are
+    # the records that describe the model. Otherwise a reseller's source URL
+    # or partial capability list would leak onto a model other sources own.
+    fallback_records = support_records
+    if canonical_records and all(not record.host_catalog for record in canonical_records):
+        fallback_records = [record for record in support_records if not record.host_catalog]
+    for field_name in sorted((_collect_field_names(fallback_records) & missing_fallback_fields) - {"aliases"}):
+        value = choose_field_value(field_name, fallback_records, policy)
         if value is not None:
             model[field_name] = value
 
@@ -410,6 +416,22 @@ def has_required_model_fields(model: dict[str, Any]) -> bool:
 
 
 def select_canonical_records(
+    canonical_key: str,
+    records: list[SourceEvidence],
+    alias_map: dict[str, Any],
+) -> list[SourceEvidence]:
+    # A reseller or hosted-vendor catalog can emit a clean ``provider/model``
+    # alias. That alias must not become the canonical description while another
+    # source already describes the model, or the host's partial fields replace
+    # capabilities, modalities, and limits those sources publish.
+    describing_records = [record for record in records if not record.host_catalog]
+    selected = _select_canonical_records(canonical_key, describing_records, alias_map)
+    if selected:
+        return selected
+    return _select_canonical_records(canonical_key, records, alias_map)
+
+
+def _select_canonical_records(
     canonical_key: str,
     records: list[SourceEvidence],
     alias_map: dict[str, Any],

@@ -13,3 +13,6 @@ class SourceEvidence:
     evidence_ref: str
     rejected: bool = False
     source_url: str | None = None
+    # Host catalog rows price a deployment. They describe the canonical model
+    # only when no other source does.
+    host_catalog: bool = False

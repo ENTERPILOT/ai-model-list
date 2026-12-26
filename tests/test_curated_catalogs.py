@@ -13,6 +13,7 @@ from pipeline.curated_catalogs import (
 )
 from pipeline.loaders import load_curated_config
 from pipeline.resolve import resolve_registry
+from pipeline.types import SourceEvidence
 
 CURATED_DIR = Path(__file__).resolve().parents[1] / "registry" / "curated"
 
@@ -62,6 +63,64 @@ def test_reseller_catalog_prices_the_provider_model_under_its_api_id() -> None:
         "output_per_mtok": 0.17,
         "cached_input_per_mtok": 0.03,
     }
+
+
+def test_reseller_catalog_does_not_replace_another_sources_canonical_fields() -> None:
+    reseller = _catalog(
+        models=[
+            {
+                "id": "Qwen/Qwen4-35B-A3B",
+                "name": "Qwen4 35B A3B",
+                "mode": "chat",
+                "context_window": 1049000,
+                "capabilities": {"vision": True, "reasoning": True},
+                "modalities": {"input": ["text", "image"], "output": ["text"]},
+                "prices": {"input_mtok": 0.06, "output_mtok": 0.36},
+            }
+        ]
+    )
+    openrouter = SourceEvidence(
+        source_name="openrouter",
+        source_model_id="openrouter/qwen/qwen4-35b-a3b",
+        provider_slug="openrouter",
+        canonical_hint="qwen4-35b-a3b",
+        fields={
+            "display_name": "Qwen: Qwen4 35B A3B",
+            "modes": ["chat"],
+            "context_window": 500000,
+            "capabilities": {
+                "function_calling": True,
+                "reasoning": True,
+                "structured_output": True,
+                "tool_choice": True,
+                "video_input": True,
+                "vision": True,
+            },
+            "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+        },
+        confidence="low",
+        evidence_ref="openrouter_models.json",
+    )
+
+    registry = _resolve([reseller], extra_evidence=[openrouter])
+
+    model = registry["models"]["qwen4-35b-a3b"]
+    assert model["context_window"] == 500000
+    assert model["capabilities"]["function_calling"] is True
+    assert model["capabilities"]["video_input"] is True
+    assert model["modalities"]["input"] == ["text", "image", "video"]
+    assert registry["provider_models"]["coreweave/Qwen/Qwen4-35B-A3B"]["pricing"]["input_per_mtok"] == 0.06
+    assert registry["provider_models"]["coreweave/qwen4-35b-a3b"]["context_window"] == 1049000
+    assert "source_url" not in model
+
+
+def test_reseller_catalog_describes_the_model_when_nothing_else_does() -> None:
+    registry = _resolve([_catalog()])
+
+    model = registry["models"]["gpt-oss-120b"]
+    assert model["context_window"] == 131000
+    assert model["capabilities"] == {"reasoning": True}
+    assert registry["provider_models"]["coreweave/gpt-oss-120b"]["provider_model_id"] == "openai/gpt-oss-120b"
 
 
 def test_reseller_catalog_does_not_replace_the_vendors_canonical_price() -> None:

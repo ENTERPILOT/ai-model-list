@@ -5,11 +5,36 @@
     "https://www.coreweave.com/forge-pricing/inference-agents"
   ],
   "model_urls": [
-    "https://docs.coreweave.com/inference/models"
+    "https://docs.coreweave.com/products/inference/serverless/models",
+    "https://docs.coreweave.com/products/inference/serverless/lifecycle"
   ],
-  "verified_at": "2026-12-01",
-  "notes": "Context windows are the rounded figures the docs publish (131k, 262k, 1049k) times 1000. Max output tokens are not published. The separate CoreWeave ARIA agent rates on the pricing page are not serverless inference models.",
+  "verified_at": "2026-12-26",
+  "notes": "Context windows are the rounded figures the docs publish (131k, 262k, 1049k) times 1000. Max output tokens are not published. The separate CoreWeave ARIA agent rates on the pricing page are not serverless inference models. DeepSeek V3.1 and Nemotron 3 Ultra left the GA list on 2026-12-21 (see lifecycle).",
   "models": [
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "name": "DeepSeek V4.1-Flash-1214",
+      "mode": "chat",
+      "context_window": 1049000,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "prices": {
+        "input_mtok": 0.15,
+        "output_mtok": 0.6,
+        "cache_read_mtok": 0.003
+      }
+    },
     {
       "id": "deepseek-ai/DeepSeek-V4.1-Flash",
       "name": "DeepSeek V4.1-Flash",
@@ -29,7 +54,7 @@
       },
       "prices": {
         "input_mtok": 0.13,
-        "output_mtok": 0.65,
+        "output_mtok": 0.59,
         "cache_read_mtok": 0.002
       }
     },
@@ -52,7 +77,7 @@
       },
       "prices": {
         "input_mtok": 0.3,
-        "output_mtok": 1.2,
+        "output_mtok": 0.6,
         "cache_read_mtok": 0.006
       }
     },
@@ -70,9 +95,9 @@
         ]
       },
       "prices": {
-        "input_mtok": 0.13,
-        "output_mtok": 0.27,
-        "cache_read_mtok": 0.05
+        "input_mtok": 0.06,
+        "output_mtok": 0.18,
+        "cache_read_mtok": 0.015
       }
     },
     {
@@ -89,31 +114,9 @@
         ]
       },
       "prices": {
-        "input_mtok": 1.31,
+        "input_mtok": 1.27,
         "output_mtok": 3.96,
         "cache_read_mtok": 0.044
-      }
-    },
-    {
-      "id": "deepseek-ai/DeepSeek-V3.1",
-      "name": "DeepSeek V3.1",
-      "mode": "chat",
-      "context_window": 161000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "capabilities": {
-        "reasoning": true
-      },
-      "prices": {
-        "input_mtok": 0.5,
-        "output_mtok": 1.5,
-        "cache_read_mtok": 0.2
       }
     },
     {
@@ -307,9 +310,9 @@
         ]
       },
       "prices": {
-        "input_mtok": 0.07,
-        "output_mtok": 0.2,
-        "cache_read_mtok": 0.04
+        "input_mtok": 0.05,
+        "output_mtok": 0.16,
+        "cache_read_mtok": 0.01
       }
     },
     {
@@ -334,26 +337,6 @@
         "input_mtok": 0.15,
         "output_mtok": 0.47,
         "cache_read_mtok": 0.02
-      }
-    },
-    {
-      "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
-      "canonical": "nemotron-3-ultra-550b-a55b",
-      "name": "NVIDIA Nemotron 3 Ultra",
-      "mode": "chat",
-      "context_window": 262000,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
-      "prices": {
-        "input_mtok": 0.5,
-        "output_mtok": 2.15,
-        "cache_read_mtok": 0.1
       }
     },
     {
@@ -398,6 +381,30 @@
       }
     },
     {
+      "id": "Qwen/Qwen4-35B-A3B",
+      "name": "Qwen4 35B A3B",
+      "mode": "chat",
+      "context_window": 1049000,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true,
+        "reasoning": true
+      },
+      "prices": {
+        "input_mtok": 0.06,
+        "output_mtok": 0.36,
+        "cache_read_mtok": 0.003
+      }
+    },
+    {
       "id": "Qwen/Qwen3.8-27B",
       "name": "Qwen3.8 27B",
       "mode": "chat",
@@ -415,8 +422,8 @@
         "vision": true
       },
       "prices": {
-        "input_mtok": 0.4,
-        "output_mtok": 3.0,
+        "input_mtok": 0.2,
+        "output_mtok": 1.25,
         "cache_read_mtok": 0.15
       }
     },
@@ -457,7 +464,7 @@
         ]
       },
       "prices": {
-        "input_mtok": 0.3,
+        "input_mtok": 0.26,
         "output_mtok": 1.0,
         "cache_read_mtok": 0.04
       }
