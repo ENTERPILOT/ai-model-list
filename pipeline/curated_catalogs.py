@@ -211,6 +211,7 @@ def normalize_curated_catalogs(
                         evidence_ref=pricing_url or f"catalogs/{provider_slug}.json",
                         rejected=is_rejected_model_id(model_id, rejection_policy),
                         source_url=source_url,
+                        host_catalog=not is_vendor,
                     )
                 )
 

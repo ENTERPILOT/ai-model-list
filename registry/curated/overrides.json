@@ -2249,7 +2249,6 @@
         }
       ]
     },
-    "notes": "Global CRIS uses OpenAI base rates (in-Region is 10% higher per the model card).",
     "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-daybreak-blue-56-sol.html",
     "verified_at": "2026-12-26"
   },
@@ -2278,16 +2277,35 @@
     "verified_at": "2026-12-26"
   },
   {
-    "key": "openrouter/moonshotai/kimi-k3.2-flash",
+    "key": "azure/deepseek-v3.1",
     "scope": "model",
+    "set": {
+      "context_window": 128000
+    },
+    "source_url": "https://api-docs.deepseek.com/news/news250821",
+    "verified_at": "2026-12-26"
+  },
+  {
+    "key": "openrouter/kimi-k3.2-flash",
+    "scope": "auto",
     "set": {
       "max_output_tokens": 1048576,
       "pricing.input_per_mtok": 0.3,
       "pricing.output_per_mtok": 1.2,
-      "pricing.cached_input_per_mtok": 0.006,
-      "release_date": "2026-12-21"
+      "pricing.cached_input_per_mtok": 0.006
     },
-    "notes": "Self-serve Moonshot API access still requires contacting sales; prices and max_completion_tokens ceiling are from the official K3.2 Flash guide.",
+    "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+    "verified_at": "2026-12-26"
+  },
+  {
+    "key": "openrouter/moonshotai/kimi-k3.2-flash",
+    "scope": "provider",
+    "set": {
+      "max_output_tokens": 1048576,
+      "pricing.input_per_mtok": 0.3,
+      "pricing.output_per_mtok": 1.2,
+      "pricing.cached_input_per_mtok": 0.006
+    },
     "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
     "verified_at": "2026-12-26"
   }
