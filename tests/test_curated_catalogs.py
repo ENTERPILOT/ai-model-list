@@ -111,7 +111,7 @@ def test_reseller_catalog_does_not_replace_another_sources_canonical_fields() ->
     assert model["modalities"]["input"] == ["text", "image", "video"]
     assert registry["provider_models"]["coreweave/Qwen/Qwen4-35B-A3B"]["pricing"]["input_per_mtok"] == 0.06
     assert registry["provider_models"]["coreweave/qwen4-35b-a3b"]["context_window"] == 1049000
-    assert model.get("source_url") != "https://example.com/pricing"
+    assert "source_url" not in model
 
 
 def test_reseller_catalog_describes_the_model_when_nothing_else_does() -> None:
