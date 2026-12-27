@@ -171,6 +171,50 @@ def test_resolve_admits_clean_alias_records_via_curated_aliases() -> None:
     assert not report["quarantine"]
 
 
+def test_resolve_prefers_callable_id_alias_over_stale_hint() -> None:
+    """Curated aliases for the API id win over an aggregator's outdated hint."""
+    evidence = [
+        SourceEvidence(
+            source_name="pydantic_genai",
+            source_model_id="mistral/codestral-latest",
+            provider_slug="mistral",
+            canonical_hint="codestral",
+            fields={
+                "display_name": "Codestral",
+                "owned_by": "mistral",
+                "modes": ["chat"],
+                "context_window": 256000,
+            },
+            confidence="high",
+            evidence_ref="https://mistral.ai/pricing/api",
+        ),
+        SourceEvidence(
+            source_name="litellm",
+            source_model_id="mistral/codestral-2508",
+            provider_slug="mistral",
+            canonical_hint="codestral-2508",
+            fields={
+                "display_name": "Codestral 2508",
+                "owned_by": "mistral",
+                "modes": ["chat"],
+                "context_window": 128000,
+            },
+            confidence="low",
+            evidence_ref="https://docs.mistral.ai/models/codestral-25-08",
+        ),
+    ]
+
+    registry, report = resolve_registry(
+        evidence,
+        curated={"canonical_aliases": {"codestral-latest": "codestral-2508"}},
+    )
+
+    assert "codestral-2508" in registry["models"]
+    assert registry["provider_models"]["mistral/codestral-latest"]["model_ref"] == "codestral-2508"
+    assert "codestral" not in registry["models"]
+    assert not report["quarantine"]
+
+
 def test_resolve_admits_exact_canonical_record_even_with_different_hint() -> None:
     evidence = [
         SourceEvidence(

@@ -647,6 +647,13 @@ def _resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) ->
     if is_canonical_model_key(record.source_model_id):
         return approved_source_alias or record.source_model_id
 
+    # A curated alias for the provider's callable id beats a stale aggregator
+    # hint (e.g. mistral/codestral-latest hinted as "codestral" while the
+    # alias maps codestral-latest → codestral-2508).
+    explicit_alias = _explicit_source_alias(record, alias_map)
+    if explicit_alias is not None:
+        return explicit_alias
+
     for candidate in (record.canonical_hint, record.source_model_id):
         if not candidate:
             continue
@@ -662,6 +669,23 @@ def _resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) ->
         if candidate:
             return canonicalize_model_id(candidate, alias_map)
     return record.source_model_id
+
+
+def _explicit_source_alias(record: SourceEvidence, alias_map: dict[str, Any]) -> str | None:
+    """Return a curated alias for the record's callable id, if any."""
+    candidates: list[str] = [record.source_model_id]
+    stripped = split_provider_model_name(record.source_model_id)[1]
+    if isinstance(stripped, str) and stripped:
+        candidates.append(stripped)
+    if record.provider_slug:
+        leaf = _strip_provider_prefix(record.source_model_id, record.provider_slug)
+        if leaf and leaf not in candidates:
+            candidates.append(leaf)
+    for candidate in candidates:
+        resolved = lookup_alias(candidate, alias_map)
+        if isinstance(resolved, str) and resolved:
+            return resolved
+    return None
 
 
 def derived_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str | None:
