@@ -3918,10 +3918,8 @@
     },
     "codestral": {
       "aliases": [
-        "codestral-2501",
         "codestral@latest",
         "mistral/codestral",
-        "mistral/codestral-2501",
         "vertex_ai/codestral@latest"
       ],
       "capabilities": {
@@ -4018,6 +4016,7 @@
         "function_calling": true,
         "tool_choice": true
       },
+      "description": "Mistral's cutting-edge language model for coding. Codestral specializes in low-latency, high-frequency tasks such as fill-in-the-middle (FIM), code correction and test generation.",
       "display_name": "Codestral 2501",
       "modalities": {
         "input": [
@@ -4030,16 +4029,16 @@
       "modes": [
         "chat"
       ],
+      "owned_by": "mistral",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.3,
         "output_per_mtok": 0.9
       },
-      "source_url": "https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20'Foundry%20Models'%20and%20armRegionName%20eq%20'eastus'%20and%20priceType%20eq%20'Consumption'"
+      "source_url": "https://mistral.ai/pricing/api"
     },
     "codestral-2508": {
       "aliases": [
-        "codestral",
         "codestral-latest",
         "mistral/codestral-2508",
         "mistral/codestral-latest",
@@ -19527,11 +19526,13 @@
         "gpt-5-3-chat",
         "gpt-5.3-chat",
         "gpt-5-3-chat-latest",
+        "gpt-5.3-chat-latest",
         "openai/gpt-5-3",
         "openai/gpt-5.3",
         "openai/gpt-5-3-chat",
         "openai/gpt-5.3-chat",
-        "openai/gpt-5-3-chat-latest"
+        "openai/gpt-5-3-chat-latest",
+        "openai/gpt-5.3-chat-latest"
       ],
       "context_window": 128000,
       "description": "GPT-5.3 Instant model used in ChatGPT",
@@ -19551,7 +19552,6 @@
     },
     "gpt-5.3-chat": {
       "aliases": [
-        "gpt-5.3",
         "gpt-5.3-chat-latest",
         "azure/gpt-5.3-chat",
         "openai/gpt-5.3-chat-latest"
@@ -19565,7 +19565,6 @@
         "tool_choice": true,
         "vision": true
       },
-      "description": "GPT-5.3 Instant model used in ChatGPT",
       "display_name": "GPT 5 3 Chat",
       "modalities": {
         "input": [
@@ -19580,14 +19579,13 @@
         "chat",
         "responses"
       ],
-      "owned_by": "openai",
       "pricing": {
         "cached_input_per_mtok": 0.175,
         "currency": "USD",
         "input_per_mtok": 1.75,
         "output_per_mtok": 14.0
       },
-      "source_url": "https://developers.openai.com/api/docs/pricing"
+      "source_url": "https://developers.openai.com/api/docs/models/gpt-5.3-chat-latest"
     },
     "gpt-5.3-codex": {
       "aliases": [
@@ -42940,19 +42938,19 @@
       },
       "rankings": {
         "chatbot_arena": {
-          "as_of": "2026-12-27",
-          "elo": 1367,
-          "rank": 69
+          "as_of": "2026-03-31",
+          "elo": 1392,
+          "rank": 52
         },
         "chatbot_arena_coding": {
-          "as_of": "2026-12-27",
-          "elo": 1385,
-          "rank": 66
+          "as_of": "2026-03-31",
+          "elo": 1397,
+          "rank": 57
         },
         "chatbot_arena_creative_writing": {
-          "as_of": "2026-12-27",
-          "elo": 1322,
-          "rank": 81
+          "as_of": "2026-03-31",
+          "elo": 1357,
+          "rank": 55
         },
         "chatbot_arena_math": {
           "as_of": "2026-03-31",
@@ -42964,15 +42962,10 @@
     },
     "qwen3-235b-a22b-2507-v1": {
       "aliases": [
-        "qwen3-235b-a22b-07-25",
         "qwen.qwen3-235b-a22b-2507",
         "qwen.qwen3-235b-a22b-2507-v1:0",
-        "qwen/qwen3-235b-a22b-2507",
-        "qwen/qwen3-235b-a22b-07-25",
         "bedrock/qwen.qwen3-235b-a22b-2507",
-        "bedrock/qwen.qwen3-235b-a22b-2507-v1:0",
-        "openrouter/qwen/qwen3-235b-a22b-2507",
-        "openrouter/qwen/qwen3-235b-a22b-07-25"
+        "bedrock/qwen.qwen3-235b-a22b-2507-v1:0"
       ],
       "capabilities": {
         "function_calling": true,
@@ -42982,14 +42975,6 @@
       "context_window": 262144,
       "display_name": "Qwen qwen3 235b a22b 2507",
       "max_output_tokens": 8192,
-      "modalities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ]
-      },
       "modes": [
         "chat"
       ],
@@ -44072,7 +44057,6 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.085,
         "currency": "USD",
         "input_per_mtok": 0.15,
         "output_per_mtok": 0.6
@@ -44193,7 +44177,6 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.05625,
         "currency": "USD",
         "input_per_mtok": 0.26,
         "output_per_mtok": 2.6
@@ -45344,7 +45327,6 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.00145,
         "currency": "USD",
         "input_per_mtok": 0.02,
         "output_per_mtok": 0.15
@@ -82439,7 +82421,6 @@
       ]
     },
     "fireworks/deepseek-v4p1-flash-1214": {
-      "context_window": 1040000,
       "enabled": true,
       "model_ref": "deepseek-v4.1-flash-1214",
       "pricing": {
@@ -88635,22 +88616,22 @@
         "output_per_mtok": 0.9
       },
       "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
-      "provider_model_id": "codestral-2501",
       "source_urls": [
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
     "mistral/codestral-2501": {
-      "context_window": 256000,
+      "context_window": 128000,
       "enabled": true,
-      "model_ref": "codestral",
+      "model_ref": "codestral-2501",
       "pricing": {
         "currency": "USD",
         "input_per_mtok": 0.3,
         "output_per_mtok": 0.9
       },
-      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
+      "pricing_source_url": "https://configs.portkey.ai/pricing/mistral-ai.json",
       "source_urls": [
+        "https://configs.portkey.ai/pricing/mistral-ai.json",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
@@ -88666,11 +88647,9 @@
         "output_per_mtok": 0.9
       },
       "pricing_source_url": "https://configs.portkey.ai/pricing/mistral-ai.json",
-      "provider_model_id": "codestral-latest",
       "source_urls": [
         "https://configs.portkey.ai/pricing/mistral-ai.json",
         "https://docs.mistral.ai/models/model-cards/codestral-25-08",
-        "https://llmprices.dev/",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
@@ -89641,7 +89620,7 @@
         "input_per_mtok": 1.5,
         "output_per_mtok": 7.5
       },
-      "pricing_source_url": "https://docs.mistral.ai/getting-started/models/",
+      "pricing_source_url": "https://docs.mistral.ai/inference/pricing",
       "source_urls": [
         "https://configs.portkey.ai/pricing/mistral-ai.json",
         "https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04",
@@ -93514,22 +93493,16 @@
     "openai/gpt-5.3-chat-latest": {
       "context_window": 128000,
       "enabled": true,
-      "endpoints": [
-        "/v1/chat/completions",
-        "/v1/responses"
-      ],
       "max_output_tokens": 16384,
-      "model_ref": "gpt-5.3-chat",
+      "model_ref": "gpt-5.3",
       "pricing": {
         "cached_input_per_mtok": 0.175,
         "currency": "USD",
         "input_per_mtok": 1.75,
         "output_per_mtok": 14.0
       },
-      "pricing_source_url": "https://configs.portkey.ai/pricing/openai.json",
+      "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
       "source_urls": [
-        "https://configs.portkey.ai/pricing/openai.json",
-        "https://developers.openai.com/api/docs/models/gpt-5.3-chat-latest",
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
     },
@@ -105980,22 +105953,6 @@
       "pricing_source_url": "https://openrouter.ai/qwen/qwen3-14b",
       "source_urls": [
         "https://openrouter.ai/qwen/qwen3-14b"
-      ]
-    },
-    "openrouter/qwen/qwen3-235b-a22b-2507": {
-      "context_window": 262144,
-      "enabled": true,
-      "max_output_tokens": 235929,
-      "model_ref": "qwen3-235b-a22b-2507-v1",
-      "pricing": {
-        "cached_input_per_mtok": 0.05,
-        "currency": "USD",
-        "input_per_mtok": 0.14,
-        "output_per_mtok": 0.8
-      },
-      "pricing_source_url": "https://openrouter.ai/qwen/qwen3-235b-a22b-2507",
-      "source_urls": [
-        "https://openrouter.ai/qwen/qwen3-235b-a22b-2507"
       ]
     },
     "openrouter/qwen/qwen3-30b-a3b": {
