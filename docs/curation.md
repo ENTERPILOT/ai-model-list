@@ -123,8 +123,16 @@ wrong, for providers that are otherwise covered.
   corrects a default `chat` mode, and embedding models carry no output price
   (`pipeline/consistency.py`).
 
+- A deployment-tier offering (`:free`, `:tee`) keeps its own price and does not
+  feed the canonical model's price when a base offering is priced.
+
 `-latest` aliases and dated snapshots stay separate models on purpose: an
 alias can point at a newer snapshot with a different price.
+
+`registry/curated/canonical_aliases.json` maps an id to a canonical key. Key an
+entry `provider/model` (`"mistral/codestral-latest": "codestral-2508"`) to
+override an aggregator's hint for that one provider's id. Such an id shares the
+canonical model's metadata and keeps its own `provider_models` entry.
 
 ## Verifying a Provider
 

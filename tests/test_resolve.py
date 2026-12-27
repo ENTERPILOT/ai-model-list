@@ -1,4 +1,9 @@
-from pipeline.resolve import canonicalize_model_id, merge_separator_variant_clusters, resolve_registry
+from pipeline.resolve import (
+    canonicalize_model_id,
+    merge_separator_variant_clusters,
+    resolve_canonical_key,
+    resolve_registry,
+)
 from pipeline.types import SourceEvidence
 
 
@@ -169,6 +174,73 @@ def test_resolve_admits_clean_alias_records_via_curated_aliases() -> None:
         "model_ref": "grok-4",
     }
     assert not report["quarantine"]
+
+
+def _codestral_evidence(source_model_id: str, hint: str, provider: str = "mistral", **fields) -> SourceEvidence:
+    return SourceEvidence(
+        source_name="pydantic_genai",
+        source_model_id=source_model_id,
+        provider_slug=provider,
+        canonical_hint=hint,
+        fields={"display_name": hint, "owned_by": "mistral", "modes": ["chat"], **fields},
+        confidence="high",
+        evidence_ref="https://mistral.ai/pricing/api",
+    )
+
+
+def test_resolve_provider_scoped_alias_overrides_stale_hint() -> None:
+    evidence = [
+        _codestral_evidence("codestral", "codestral", context_window=256000),
+        _codestral_evidence("codestral-2508", "codestral-2508", context_window=128000),
+        _codestral_evidence("mistral/codestral-latest", "codestral", context_window=256000),
+        _codestral_evidence("codestral-latest", "codestral-latest"),
+        _codestral_evidence("other/codestral-latest", "codestral", provider="other"),
+    ]
+
+    registry, report = resolve_registry(
+        evidence,
+        curated={"canonical_aliases": {"mistral/codestral-latest": "codestral-2508"}},
+    )
+
+    provider_models = registry["provider_models"]
+    assert provider_models["mistral/codestral-latest"]["model_ref"] == "codestral-2508"
+    assert provider_models["mistral/codestral-latest"]["context_window"] == 256000
+    assert provider_models["mistral/codestral-2508"] == {
+        "enabled": True,
+        "model_ref": "codestral-2508",
+        "context_window": 128000,
+    }
+    assert provider_models["other/codestral-latest"]["model_ref"] == "codestral"
+    assert registry["models"]["codestral-2508"]["context_window"] == 128000
+    assert registry["models"]["codestral-2508"]["aliases"] == [
+        "codestral-latest",
+        "mistral/codestral-2508",
+        "mistral/codestral-latest",
+    ]
+    assert not report["quarantine"]
+
+
+def test_resolve_admits_provider_scoped_alias_without_exact_record() -> None:
+    evidence = [
+        _codestral_evidence("codestral", "codestral"),
+        _codestral_evidence("mistral/codestral-latest", "codestral"),
+    ]
+
+    registry, report = resolve_registry(
+        evidence,
+        curated={"canonical_aliases": {"mistral/codestral-latest": "codestral-2508"}},
+    )
+
+    assert registry["provider_models"]["mistral/codestral-latest"]["model_ref"] == "codestral-2508"
+    assert registry["provider_models"]["mistral/codestral-2508"]["provider_model_id"] == "codestral-latest"
+    assert "codestral" not in registry["models"]["codestral-2508"]["aliases"]
+    assert not report["quarantine"]
+
+
+def test_resolve_ignores_non_canonical_provider_scoped_alias() -> None:
+    evidence = [_codestral_evidence("mistral/codestral-latest", "codestral")]
+
+    assert resolve_canonical_key(evidence[0], {"mistral/codestral-latest": "mistral/codestral-2508"}) == "codestral"
 
 
 def test_resolve_admits_exact_canonical_record_even_with_different_hint() -> None:
@@ -635,6 +707,36 @@ def test_resolve_keeps_short_openrouter_alias_id_when_tier_variant_exists() -> N
     assert registry["provider_models"]["openrouter/intellect-4"]["pricing"]["input_per_mtok"] == 0.1
     assert registry["provider_models"]["openrouter/prime-intellect/intellect-4:free"]["pricing"]["input_per_mtok"] == 0.0
     assert not report["quarantine"]
+
+
+def test_resolve_keeps_tier_pricing_off_the_canonical_model() -> None:
+    def offering(source_model_id: str, pricing: dict) -> SourceEvidence:
+        return SourceEvidence(
+            source_name="openrouter",
+            source_model_id=source_model_id,
+            provider_slug="openrouter",
+            canonical_hint="qwen3-vl-30b-a3b-instruct",
+            fields={"display_name": "Qwen3 VL 30B", "modes": ["chat"], "pricing": {"currency": "USD", **pricing}},
+            confidence="low",
+            evidence_ref="openrouter_models.json",
+        )
+
+    base = {"input_per_mtok": 0.15, "output_per_mtok": 0.6}
+    tier = {"input_per_mtok": 0.17, "output_per_mtok": 0.65, "cached_input_per_mtok": 0.085}
+    registry, _ = resolve_registry(
+        [
+            offering("qwen/qwen3-vl-30b-a3b-instruct", base),
+            offering("qwen/qwen3-vl-30b-a3b-instruct:tee", tier),
+        ],
+        curated={},
+    )
+
+    assert registry["models"]["qwen3-vl-30b-a3b-instruct"]["pricing"] == {"currency": "USD", **base}
+    tier_entry = registry["provider_models"]["openrouter/qwen/qwen3-vl-30b-a3b-instruct:tee"]
+    assert tier_entry["pricing"] == {"currency": "USD", **tier}
+
+    tier_only, _ = resolve_registry([offering("qwen/qwen3-vl-30b-a3b-instruct:tee", tier)], curated={})
+    assert tier_only["models"]["qwen3-vl-30b-a3b-instruct"]["pricing"] == {"currency": "USD", **tier}
 
 
 def test_resolve_points_short_alias_at_tier_only_openrouter_offering() -> None:

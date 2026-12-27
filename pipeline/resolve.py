@@ -208,14 +208,14 @@ def resolve_registry(
             quarantine_records(report["quarantine"], records)
             continue
 
-        canonical_model = build_model_record(canonical_key, canonical_records, records, policy)
+        canonical_model = build_model_record(canonical_key, canonical_records, records, policy, alias_map)
         if not has_required_model_fields(canonical_model):
             quarantine_records(report["quarantine"], records)
             continue
 
         registry["models"][canonical_key] = canonical_model
 
-        provider_clusters = build_provider_clusters(canonical_key, records, canonical_records)
+        provider_clusters = build_provider_clusters(canonical_key, records, canonical_records, alias_map)
         for provider_model_key, provider_records in provider_clusters.items():
             registry["provider_models"][provider_model_key] = build_provider_model_record(
                 provider_model_key,
@@ -314,10 +314,14 @@ def build_model_record(
     canonical_records: list[SourceEvidence],
     support_records: list[SourceEvidence],
     policy: dict[str, Any],
+    alias_map: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     model: dict[str, Any] = {}
     for field_name in sorted((_collect_field_names(canonical_records) & MODEL_FIELD_NAMES) - {"aliases"}):
-        value = choose_field_value(field_name, canonical_records, policy)
+        candidates = canonical_records
+        if field_name == "pricing":
+            candidates = _base_pricing_records(canonical_records)
+        value = choose_field_value(field_name, candidates, policy)
         if value is not None:
             model[field_name] = value
 
@@ -345,13 +349,27 @@ def build_model_record(
         if value is not None:
             model[field_name] = value
 
-    aliases = collect_model_aliases(canonical_key, support_records)
+    aliases = collect_model_aliases(canonical_key, support_records, alias_map)
     if aliases:
         model["aliases"] = aliases
 
     if not model.get("display_name") and can_fallback_display_name(canonical_records, support_records):
         model["display_name"] = _display_name_from_model_id(canonical_key)
     return model
+
+
+def _base_pricing_records(records: list[SourceEvidence]) -> list[SourceEvidence]:
+    """Price the model from its base offerings when it has any.
+
+    A deployment-tier id (":free", ":tee") has its own price schedule, so
+    merging its fields into the base price would publish a mix no offering has.
+    """
+    base_records = [
+        record for record in records if _strip_deployment_tier_suffix(record.source_model_id) is None
+    ]
+    if merge_pricing_values(base_records) is not None:
+        return base_records
+    return records
 
 
 def build_provider_model_record(
@@ -458,10 +476,13 @@ def build_provider_clusters(
     canonical_key: str,
     records: list[SourceEvidence],
     canonical_records: list[SourceEvidence],
+    alias_map: dict[str, Any] | None = None,
 ) -> dict[str, list[SourceEvidence]]:
     provider_clusters: dict[str, list[SourceEvidence]] = defaultdict(list)
     aggregate_provider_slugs = {record.provider_slug for record in canonical_records if record.provider_slug is not None}
     tier_records_by_provider: dict[str, list[SourceEvidence]] = defaultdict(list)
+    scoped_records_by_provider: dict[str, list[SourceEvidence]] = defaultdict(list)
+    alias_map = alias_map or {}
 
     for record in records:
         provider_model_key = build_provider_model_key(record)
@@ -477,7 +498,13 @@ def build_provider_clusters(
         # Folding it into the short alias would drop provider_model_id and mix
         # the tier's price into the base offering.
         is_tier_record = _strip_deployment_tier_suffix(record.source_model_id) is not None
-        if (
+        is_scoped_alias = (
+            provider_model_key != f"{record.provider_slug}/{canonical_key}"
+            and provider_scoped_alias(record, alias_map) is not None
+        )
+        if is_scoped_alias and record.provider_slug in aggregate_provider_slugs:
+            scoped_records_by_provider[record.provider_slug].append(record)
+        elif (
             record.provider_slug in aggregate_provider_slugs
             and not respelled_elsewhere
             and not is_tier_record
@@ -504,6 +531,10 @@ def build_provider_clusters(
     for provider_slug in aggregate_provider_slugs:
         aggregate_key = f"{provider_slug}/{canonical_key}"
         provider_clusters.setdefault(aggregate_key, [])
+        # A provider-scoped alias only shares the model's metadata. It names
+        # the short alias only when the provider has no entry of that name.
+        if not provider_clusters[aggregate_key]:
+            provider_clusters[aggregate_key].extend(scoped_records_by_provider.get(provider_slug, []))
         # A model offered only as a tier id has no base record to name the
         # short alias. Keep that alias pointed at the sole tier offering.
         if provider_clusters[aggregate_key]:
@@ -551,6 +582,9 @@ def is_clean_alias_record(
     canonical_key: str,
     alias_map: dict[str, Any],
 ) -> bool:
+    scoped_alias = provider_scoped_alias(record, alias_map)
+    if scoped_alias is not None:
+        return scoped_alias.lower() == canonical_key
     approved_alias = lookup_alias(record.source_model_id, alias_map)
     return (
         record.source_model_id.lower() != canonical_key
@@ -643,6 +677,10 @@ def resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> 
 
 
 def _resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str:
+    scoped_alias = provider_scoped_alias(record, alias_map)
+    if scoped_alias is not None:
+        return scoped_alias
+
     approved_source_alias = canonicalize_model_id(record.source_model_id, alias_map)
     if is_canonical_model_key(record.source_model_id):
         return approved_source_alias or record.source_model_id
@@ -662,6 +700,21 @@ def _resolve_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) ->
         if candidate:
             return canonicalize_model_id(candidate, alias_map)
     return record.source_model_id
+
+
+def provider_scoped_alias(record: SourceEvidence, alias_map: dict[str, Any]) -> str | None:
+    """The canonical key a curator assigned to one provider's callable id.
+
+    An alias keyed ``provider/model`` overrides the aggregator's hint for that
+    provider only, e.g. ``mistral/codestral-latest`` hinted as ``codestral``.
+    """
+    provider_model_key = build_provider_model_key(record)
+    if provider_model_key is None:
+        return None
+    resolved = lookup_alias(provider_model_key, alias_map)
+    if isinstance(resolved, str) and is_canonical_model_key(resolved):
+        return resolved
+    return None
 
 
 def derived_canonical_key(record: SourceEvidence, alias_map: dict[str, Any]) -> str | None:
@@ -711,16 +764,23 @@ def _collect_field_names(records: list[SourceEvidence]) -> set[str]:
     return field_names
 
 
-def collect_model_aliases(canonical_key: str, records: list[SourceEvidence]) -> list[str]:
+def collect_model_aliases(
+    canonical_key: str,
+    records: list[SourceEvidence],
+    alias_map: dict[str, Any] | None = None,
+) -> list[str]:
     aliases: set[str] = set()
     for record in records:
-        for candidate in _alias_candidates(record):
+        # A provider-scoped alias supersedes the source's hint, which may name
+        # a different canonical model.
+        include_hint = provider_scoped_alias(record, alias_map or {}) is None
+        for candidate in _alias_candidates(record, include_hint=include_hint):
             if candidate and candidate != canonical_key:
                 aliases.add(candidate)
     return sorted(aliases, key=lambda value: (value.count("/"), len(value), value))
 
 
-def _alias_candidates(record: SourceEvidence) -> set[str]:
+def _alias_candidates(record: SourceEvidence, *, include_hint: bool = True) -> set[str]:
     source_aliases = {record.source_model_id}
     field_aliases = record.fields.get("aliases")
     if isinstance(field_aliases, list):
@@ -733,7 +793,7 @@ def _alias_candidates(record: SourceEvidence) -> set[str]:
                 candidates.add(f"{record.provider_slug}/{alias}")
             stripped = _strip_provider_prefix(alias, record.provider_slug)
             candidates.add(stripped)
-    if record.canonical_hint:
+    if include_hint and record.canonical_hint:
         candidates.add(record.canonical_hint)
     return {candidate for candidate in candidates if candidate}
 
