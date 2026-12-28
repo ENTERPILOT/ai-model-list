@@ -1,0 +1,34 @@
+{
+  "provider": "fireworks",
+  "kind": "reseller",
+  "pricing_urls": [
+    "https://fireworks.ai/models/fireworks/rune",
+    "https://fireworks.ai/pricing"
+  ],
+  "model_urls": [
+    "https://fireworks.ai/models/fireworks/rune"
+  ],
+  "verified_at": "2026-12-28",
+  "notes": "Partial catalog for Fireworks-hosted models aggregators miss. Rune is billed input-only (output tokens are always zero).",
+  "models": [
+    {
+      "id": "accounts/fireworks/models/rune",
+      "name": "Rune 26B-A4B",
+      "mode": "chat",
+      "context_window": 262000,
+      "modalities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "prices": {
+        "input_mtok": 0.042,
+        "cache_read_mtok": 0.008
+      },
+      "notes": "System One decision model: does not reason and does not generate free-form text; returns calibrated probabilities for up to 256 typed questions in one pass. Output tokens are always zero (input-only billing). Fireworks lists Standard serverless as $0.042 / $0.008 / $0.00 per 1M input / cached input / output and 262k context, text only."
+    }
+  ]
+}
