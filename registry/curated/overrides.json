@@ -927,8 +927,7 @@
           "input_per_mtok": 0.3,
           "output_per_mtok": 1.5
         }
-      ],
-      "description": "Long-context tier (over 200K input tokens, cached tokens included) bills the whole request at $0.30/$1.50 per 1M input/output. Cached input is $0.004 up to 200K and $0.012 over 200K; tier rows only carry input/output."
+      ]
     },
     "source_url": "https://dev.meta.ai/docs/pricing-rate-limits",
     "verified_at": "2026-12-28"
@@ -1946,11 +1945,10 @@
     "key": "openai/gpt-live-1.2",
     "scope": "model",
     "set": {
-      "display_name": "GPT Live 1.2",
-      "description": "Session duration: $0.05/min active audio (stored as per_second_input), $0.07/min active audio+video ($0.02 video surcharge only while the caller shares video), $0.02/min standby. Backend model and tool usage billed separately."
+      "display_name": "GPT Live 1.2"
     },
-    "source_url": "https://developers.openai.com/api/docs/pricing",
-    "verified_at": "2026-12-28"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+    "verified_at": "2026-12-25"
   },
   {
     "key": "openai/gpt-realtime",
@@ -2230,18 +2228,42 @@
     "key": "fireworks/kimi-k3p1-pro",
     "scope": "provider",
     "set": {
-      "context_window": 1040000
+      "context_window": 1048576
     },
-    "source_url": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro",
+    "source_url": "https://app.fireworks.ai/models/fireworks/kimi-k3p1-pro",
     "verified_at": "2026-12-28"
   },
   {
     "key": "fireworks/accounts/fireworks/models/kimi-k3p1-pro",
     "scope": "provider",
     "set": {
-      "context_window": 1040000
+      "context_window": 1048576
     },
-    "source_url": "https://fireworks.ai/models/fireworks/kimi-k3p1-pro",
+    "source_url": "https://app.fireworks.ai/models/fireworks/kimi-k3p1-pro",
+    "verified_at": "2026-12-28"
+  },
+  {
+    "key": "fireworks/rune",
+    "scope": "provider",
+    "set": {
+      "endpoints": [
+        "/v1/systemone",
+        "/v1/decisions"
+      ]
+    },
+    "source_url": "https://docs.fireworks.ai/api-reference/post-systemone",
+    "verified_at": "2026-12-28"
+  },
+  {
+    "key": "fireworks/accounts/fireworks/models/rune",
+    "scope": "provider",
+    "set": {
+      "endpoints": [
+        "/v1/systemone",
+        "/v1/decisions"
+      ]
+    },
+    "source_url": "https://docs.fireworks.ai/api-reference/post-systemone",
     "verified_at": "2026-12-28"
   },
   {
@@ -2366,25 +2388,5 @@
     },
     "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
     "verified_at": "2026-12-26"
-  },
-  {
-    "key": "openrouter/moonshotai/kimi-k2.6",
-    "scope": "model",
-    "set": {
-      "deprecation_date": "2026-12-31",
-      "description": "Moonshot first-party: no longer available to newly registered users (from 2026-10-31); users registered before 2026-11-01 can continue until planned retirement at the end of December 2026. Migrate to Kimi K3 / K3.1 Pro."
-    },
-    "source_url": "https://platform.kimi.ai/docs/models",
-    "verified_at": "2026-12-28"
-  },
-  {
-    "key": "openrouter/moonshotai/kimi-k2.7-code",
-    "scope": "model",
-    "set": {
-      "deprecation_date": "2026-12-31",
-      "description": "Moonshot first-party: no longer available to newly registered users (from 2026-10-31); users registered before 2026-11-01 can continue until planned retirement at the end of December 2026. Migrate to Kimi K3 / K3.1 Pro."
-    },
-    "source_url": "https://platform.kimi.ai/docs/models",
-    "verified_at": "2026-12-28"
   }
 ]

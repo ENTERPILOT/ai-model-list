@@ -25362,7 +25362,6 @@
         "function_calling": true,
         "video_input": true
       },
-      "description": "Session duration: $0.05/min active audio (stored as per_second_input), $0.07/min active audio+video ($0.02 video surcharge only while the caller shares video), $0.02/min standby. Backend model and tool usage billed separately.",
       "display_name": "GPT Live 1.2",
       "modalities": {
         "input": [
@@ -30635,8 +30634,6 @@
         "vision": true
       },
       "context_window": 262144,
-      "deprecation_date": "2026-12-31",
-      "description": "Moonshot first-party: no longer available to newly registered users (from 2026-10-31); users registered before 2026-11-01 can continue until planned retirement at the end of December 2026. Migrate to Kimi K3 / K3.1 Pro.",
       "display_name": "Kimi K2.6",
       "max_output_tokens": 262144,
       "modalities": {
@@ -30733,8 +30730,7 @@
         "vision": true
       },
       "context_window": 262144,
-      "deprecation_date": "2026-12-31",
-      "description": "Moonshot first-party: no longer available to newly registered users (from 2026-10-31); users registered before 2026-11-01 can continue until planned retirement at the end of December 2026. Migrate to Kimi K3 / K3.1 Pro.",
+      "description": "Kimi K2.7 Code is a coding-focused agentic model built upon Kimi K2.6, delivering substantial improvements on real-world long-horizon coding tasks while reducing thinking tokens by roughly 30% compared to its predecessor.",
       "display_name": "Kimi k2 7 Code",
       "max_output_tokens": 262144,
       "modalities": {
@@ -38372,7 +38368,7 @@
         "web_search": true
       },
       "context_window": 1048576,
-      "description": "Long-context tier (over 200K input tokens, cached tokens included) bills the whole request at $0.30/$1.50 per 1M input/output. Cached input is $0.004 up to 200K and $0.012 over 200K; tier rows only carry input/output.",
+      "description": "Meta's Muse Ember, served on Vertex AI's global endpoint through the OpenAI-compatible Responses API.",
       "display_name": "Muse Ember 1.0",
       "modalities": {
         "input": [
@@ -45969,13 +45965,11 @@
         "accounts/fireworks/models/rune",
         "fireworks/accounts/fireworks/models/rune"
       ],
-      "context_window": 262000,
+      "context_window": 262144,
+      "description": "System One decision model from Surogate. It reads text once and returns calibrated probabilities for up to 256 typed questions through the System One and Decisions APIs. It does not generate text and does not serve chat or completions.",
       "display_name": "Rune 26B-A4B",
       "modalities": {
         "input": [
-          "text"
-        ],
-        "output": [
           "text"
         ]
       },
@@ -45983,11 +45977,12 @@
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.008,
+        "cached_input_per_mtok": 0.0084,
         "currency": "USD",
-        "input_per_mtok": 0.042
+        "input_per_mtok": 0.042,
+        "output_per_mtok": 0.0
       },
-      "source_url": "https://fireworks.ai/models/fireworks/rune"
+      "source_url": "https://app.fireworks.ai/models/fireworks/rune"
     },
     "sakana-namazu": {
       "aliases": [
@@ -81668,7 +81663,7 @@
       ]
     },
     "fireworks/accounts/fireworks/models/kimi-k3p1-pro": {
-      "context_window": 1040000,
+      "context_window": 1048576,
       "enabled": true,
       "model_ref": "kimi-k3.1-pro",
       "pricing": {
@@ -81910,17 +81905,22 @@
       ]
     },
     "fireworks/accounts/fireworks/models/rune": {
-      "context_window": 262000,
+      "context_window": 262144,
       "enabled": true,
+      "endpoints": [
+        "/v1/systemone",
+        "/v1/decisions"
+      ],
       "model_ref": "rune",
       "pricing": {
-        "cached_input_per_mtok": 0.008,
+        "cached_input_per_mtok": 0.0084,
         "currency": "USD",
-        "input_per_mtok": 0.042
+        "input_per_mtok": 0.042,
+        "output_per_mtok": 0.0
       },
-      "pricing_source_url": "https://fireworks.ai/models/fireworks/rune",
+      "pricing_source_url": "https://app.fireworks.ai/models/fireworks/rune",
       "source_urls": [
-        "https://fireworks.ai/models/fireworks/rune"
+        "https://app.fireworks.ai/models/fireworks/rune"
       ]
     },
     "fireworks/accounts/fireworks/models/ultramarine-1-flash": {
@@ -83682,7 +83682,7 @@
       ]
     },
     "fireworks/kimi-k3p1-pro": {
-      "context_window": 1040000,
+      "context_window": 1048576,
       "enabled": true,
       "model_ref": "kimi-k3.1-pro",
       "pricing": {
@@ -84035,18 +84035,23 @@
       ]
     },
     "fireworks/rune": {
-      "context_window": 262000,
+      "context_window": 262144,
       "enabled": true,
+      "endpoints": [
+        "/v1/systemone",
+        "/v1/decisions"
+      ],
       "model_ref": "rune",
       "pricing": {
-        "cached_input_per_mtok": 0.008,
+        "cached_input_per_mtok": 0.0084,
         "currency": "USD",
-        "input_per_mtok": 0.042
+        "input_per_mtok": 0.042,
+        "output_per_mtok": 0.0
       },
-      "pricing_source_url": "https://fireworks.ai/models/fireworks/rune",
+      "pricing_source_url": "https://app.fireworks.ai/models/fireworks/rune",
       "provider_model_id": "accounts/fireworks/models/rune",
       "source_urls": [
-        "https://fireworks.ai/models/fireworks/rune"
+        "https://app.fireworks.ai/models/fireworks/rune"
       ]
     },
     "fireworks/ultramarine-1-flash": {
