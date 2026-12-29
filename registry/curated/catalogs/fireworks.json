@@ -1,0 +1,33 @@
+{
+  "provider": "fireworks",
+  "kind": "reseller",
+  "pricing_urls": [
+    "https://app.fireworks.ai/models/fireworks/rune"
+  ],
+  "model_urls": [
+    "https://app.fireworks.ai/models/fireworks/rune",
+    "https://docs.fireworks.ai/api-reference/post-systemone"
+  ],
+  "verified_at": "2026-12-28",
+  "notes": "Partial catalog for Fireworks-hosted models aggregators miss. Context windows and prices are the exact contextLength and SKU values in the model object on the app.fireworks.ai model page; the fireworks.ai marketing pages round them.",
+  "models": [
+    {
+      "id": "accounts/fireworks/models/rune",
+      "name": "Rune 26B-A4B",
+      "description": "System One decision model from Surogate. It reads text once and returns calibrated probabilities for up to 256 typed questions through the System One and Decisions APIs. It does not generate text and does not serve chat or completions.",
+      "mode": "chat",
+      "context_window": 262144,
+      "modalities": {
+        "input": [
+          "text"
+        ]
+      },
+      "prices": {
+        "input_mtok": 0.042,
+        "output_mtok": 0.0,
+        "cache_read_mtok": 0.0084
+      },
+      "notes": "Decisions-only model. The schema has no decision mode, so it follows the other decision models in the registry: chat mode, input-only modalities, and the decision endpoints on the provider entry. Output tokens are always zero."
+    }
+  ]
+}
