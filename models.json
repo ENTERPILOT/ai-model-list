@@ -7279,10 +7279,10 @@
       ],
       "owned_by": "deepseek",
       "pricing": {
-        "cached_input_per_mtok": 0.048,
+        "cached_input_per_mtok": 0.024,
         "currency": "USD",
-        "input_per_mtok": 2.4,
-        "output_per_mtok": 9.6
+        "input_per_mtok": 1.2,
+        "output_per_mtok": 4.8
       },
       "source_url": "https://fireworks.ai/pricing"
     },
@@ -18650,6 +18650,7 @@
         "web_search": true
       },
       "context_window": 272000,
+      "deprecation_date": "2027-04-01",
       "display_name": "GPT 5 1 2025 11 13",
       "max_output_tokens": 128000,
       "modalities": {
@@ -30992,16 +30993,16 @@
         "tool_choice": true,
         "vision": true
       },
-      "context_window": 1040000,
+      "context_window": 1048576,
       "display_name": "Kimi K3 US",
       "modes": [
         "chat"
       ],
       "pricing": {
-        "cached_input_per_mtok": 0.33,
+        "cached_input_per_mtok": 0.45,
         "currency": "USD",
-        "input_per_mtok": 3.3,
-        "output_per_mtok": 16.5
+        "input_per_mtok": 4.5,
+        "output_per_mtok": 22.5
       },
       "source_url": "https://fireworks.ai/pricing"
     },
@@ -31134,7 +31135,7 @@
       },
       "context_window": 1048576,
       "display_name": "MoonshotAI: Kimi K3.2 Flash",
-      "max_output_tokens": 943718,
+      "max_output_tokens": 1048576,
       "modalities": {
         "input": [
           "text",
@@ -47392,7 +47393,7 @@
       },
       "context_window": 1048576,
       "display_name": "StepFun: Step 5",
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "modalities": {
         "input": [
           "text",
@@ -83600,6 +83601,7 @@
         "output_per_mtok": 4.4
       },
       "pricing_source_url": "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json",
+      "provider_model_id": "accounts/fireworks/models/glm-5p4",
       "source_urls": [
         "https://raw.githubusercontent.com/pydantic/genai-prices/main/prices/new_data/v2/data.json"
       ]
@@ -89374,7 +89376,7 @@
       ]
     },
     "mistral/ministral-3-3b-2512": {
-      "context_window": 131072,
+      "context_window": 256000,
       "enabled": true,
       "max_output_tokens": 131072,
       "model_ref": "ministral-3-3b-2512",
@@ -92597,7 +92599,7 @@
         "output_per_mtok": 10.0,
         "per_second_input": 0.0001
       },
-      "pricing_source_url": "https://developers.openai.com/api/docs/deprecations",
+      "pricing_source_url": "https://configs.portkey.ai/pricing/openai.json",
       "source_urls": [
         "https://configs.portkey.ai/pricing/openai.json",
         "https://developers.openai.com/api/docs/pricing"
@@ -93161,6 +93163,7 @@
       "enabled": true,
       "endpoints": [
         "/v1/chat/completions",
+        "/v1/batch",
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
@@ -94345,6 +94348,7 @@
       "enabled": true,
       "endpoints": [
         "/v1/chat/completions",
+        "/v1/batch",
         "/v1/responses"
       ],
       "max_output_tokens": 128000,
@@ -95335,7 +95339,8 @@
       "endpoints": [
         "/v1/chat/completions",
         "/v1/responses",
-        "/v1/realtime"
+        "/v1/realtime",
+        "/v1/batch"
       ],
       "max_output_tokens": 16384,
       "model_ref": "gpt-audio",
@@ -95380,7 +95385,8 @@
       "endpoints": [
         "/v1/chat/completions",
         "/v1/responses",
-        "/v1/realtime"
+        "/v1/realtime",
+        "/v1/batch"
       ],
       "max_output_tokens": 16384,
       "model_ref": "gpt-audio-2025-08-28",
@@ -95403,7 +95409,8 @@
       "endpoints": [
         "/v1/chat/completions",
         "/v1/responses",
-        "/v1/realtime"
+        "/v1/realtime",
+        "/v1/batch"
       ],
       "max_output_tokens": 16384,
       "model_ref": "gpt-audio-mini",
@@ -95451,7 +95458,8 @@
       "endpoints": [
         "/v1/chat/completions",
         "/v1/responses",
-        "/v1/realtime"
+        "/v1/realtime",
+        "/v1/batch"
       ],
       "max_output_tokens": 16384,
       "model_ref": "gpt-audio-mini-2025-12-15",
@@ -108086,7 +108094,7 @@
     "openrouter/step-5": {
       "context_window": 1048576,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "model_ref": "step-5",
       "pricing": {
         "cached_input_per_mtok": 0.1,
@@ -108119,7 +108127,7 @@
     "openrouter/stepfun/step-5": {
       "context_window": 1048576,
       "enabled": true,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 64000,
       "model_ref": "step-5",
       "pricing": {
         "cached_input_per_mtok": 0.1,

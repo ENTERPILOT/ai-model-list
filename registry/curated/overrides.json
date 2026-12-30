@@ -1663,10 +1663,15 @@
           "output_per_mtok": 45.0,
           "up_to_tokens": 922000
         }
+      ],
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/batch",
+        "/v1/responses"
       ]
     },
     "source_url": "https://developers.openai.com/api/docs/pricing.md",
-    "verified_at": "2026-12-01"
+    "verified_at": "2026-12-30"
   },
   {
     "key": "openai/gpt-5.6-cyber",
@@ -1808,10 +1813,16 @@
       "modes": [
         "chat"
       ],
-      "deprecation_date": "2027-01-20"
+      "deprecation_date": "2027-01-20",
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/responses",
+        "/v1/realtime",
+        "/v1/batch"
+      ]
     },
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-audio.md",
-    "verified_at": "2026-12-01"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-audio",
+    "verified_at": "2026-12-30"
   },
   {
     "key": "openai/gpt-audio-mini",
@@ -1821,10 +1832,16 @@
       "modes": [
         "chat"
       ],
-      "deprecation_date": "2027-01-20"
+      "deprecation_date": "2027-01-20",
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/responses",
+        "/v1/realtime",
+        "/v1/batch"
+      ]
     },
     "source_url": "https://developers.openai.com/api/docs/pricing.md",
-    "verified_at": "2026-12-01"
+    "verified_at": "2026-12-30"
   },
   {
     "key": "openai/gpt-daybreak-blue-latest",
@@ -2398,8 +2415,7 @@
     "key": "openai/gpt-4o-transcribe-diarize",
     "scope": "model",
     "set": {
-      "deprecation_date": "2027-02-26",
-      "pricing.audio_input_per_mtok": 6.0
+      "deprecation_date": "2027-02-26"
     },
     "source_url": "https://developers.openai.com/api/docs/deprecations",
     "verified_at": "2026-12-30"
@@ -2478,12 +2494,17 @@
   },
   {
     "key": "openai/gpt-audio-2025-08-28",
-    "scope": "model",
     "set": {
-      "deprecation_date": "2027-01-20"
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/responses",
+        "/v1/realtime",
+        "/v1/batch"
+      ]
     },
-    "source_url": "https://developers.openai.com/api/docs/deprecations",
-    "verified_at": "2026-12-30"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-audio",
+    "verified_at": "2026-12-30",
+    "scope": "provider"
   },
   {
     "key": "openai/gpt-realtime-mini-2025-12-15",
@@ -2496,9 +2517,14 @@
   },
   {
     "key": "openai/gpt-audio-mini-2025-12-15",
-    "scope": "model",
     "set": {
-      "deprecation_date": "2027-01-20"
+      "deprecation_date": "2027-01-20",
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/responses",
+        "/v1/realtime",
+        "/v1/batch"
+      ]
     },
     "source_url": "https://developers.openai.com/api/docs/deprecations",
     "verified_at": "2026-12-30"
@@ -2540,17 +2566,7 @@
     "verified_at": "2026-12-30"
   },
   {
-    "key": "openai/gpt-5.1-2025-11-13",
-    "scope": "model",
-    "set": {
-      "deprecation_date": "2027-04-01"
-    },
-    "source_url": "https://developers.openai.com/api/docs/deprecations",
-    "verified_at": "2026-12-30"
-  },
-  {
     "key": "fireworks/deepseek-v4p1-flash-1017-ultrafast",
-    "scope": "provider",
     "set": {
       "pricing.input_per_mtok": 1.2,
       "pricing.output_per_mtok": 4.8,
@@ -2572,7 +2588,6 @@
   },
   {
     "key": "fireworks/kimi-k3-us",
-    "scope": "provider",
     "set": {
       "pricing.input_per_mtok": 4.5,
       "pricing.output_per_mtok": 22.5,
@@ -2615,7 +2630,6 @@
   },
   {
     "key": "mistral/ministral-3-3b-2512",
-    "scope": "model",
     "set": {
       "context_window": 256000
     },
@@ -2647,6 +2661,82 @@
       "context_window": 1048576
     },
     "source_url": "https://platform.moonshot.ai/docs/pricing/chat",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "azure/gpt-5.1-2025-11-13",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-04-01"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/kimi-k3.2-flash",
+    "scope": "model",
+    "set": {
+      "max_output_tokens": 1048576
+    },
+    "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-5-6",
+    "scope": "provider",
+    "set": {
+      "endpoints": [
+        "/v1/chat/completions",
+        "/v1/batch",
+        "/v1/responses"
+      ]
+    },
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/glm-5p4",
+    "scope": "provider",
+    "set": {
+      "provider_model_id": "accounts/fireworks/models/glm-5p4"
+    },
+    "source_url": "https://app.fireworks.ai/models/fireworks/glm-5p4",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openrouter/step-5",
+    "scope": "provider",
+    "set": {
+      "max_output_tokens": 64000
+    },
+    "source_url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openrouter/stepfun/step-5",
+    "scope": "provider",
+    "set": {
+      "max_output_tokens": 64000
+    },
+    "source_url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "together/stepfun-ai/Step-5",
+    "scope": "model",
+    "set": {
+      "max_output_tokens": 64000
+    },
+    "source_url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "azure/gpt-audio-2025-08-28",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
     "verified_at": "2026-12-30"
   }
 ]
