@@ -2,15 +2,69 @@
   "provider": "fireworks",
   "kind": "reseller",
   "pricing_urls": [
+    "https://docs.fireworks.ai/serverless/pricing",
     "https://app.fireworks.ai/models/fireworks/rune"
   ],
   "model_urls": [
+    "https://docs.fireworks.ai/updates/changelog",
+    "https://docs.fireworks.ai/serverless/pricing",
+    "https://app.fireworks.ai/models/fireworks/kimi-k3p2-flash",
+    "https://app.fireworks.ai/models/fireworks/muse-spark-open",
     "https://app.fireworks.ai/models/fireworks/rune",
     "https://docs.fireworks.ai/api-reference/post-systemone"
   ],
-  "verified_at": "2026-12-28",
-  "notes": "Partial catalog for Fireworks-hosted models aggregators miss. Context windows and prices are the exact contextLength and SKU values in the model object on the app.fireworks.ai model page; the fireworks.ai marketing pages round them.",
+  "verified_at": "2026-12-30",
+  "notes": "Partial catalog for Fireworks-hosted models aggregators miss or misprice. For base models, context windows and prices are the exact contextLength and SKU values in the model object on the app.fireworks.ai model page when present; otherwise rates come from https://docs.fireworks.ai/serverless/pricing. Ultra-fast and Flex router IDs are taken from the changelog and serverless pricing table.",
   "models": [
+    {
+      "id": "accounts/fireworks/models/kimi-k3p2-flash",
+      "canonical": "kimi-k3.2-flash",
+      "name": "Kimi K3.2 Flash",
+      "mode": "chat",
+      "context_window": 1048576,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      },
+      "prices": {
+        "input_mtok": 0.3,
+        "output_mtok": 1.2,
+        "cache_read_mtok": 0.006
+      },
+      "notes": "Standard serverless rates from the Fireworks pricing table; contextLength 1048576 from the app model page."
+    },
+    {
+      "id": "accounts/fireworks/routers/muse-spark-open-ultrafast",
+      "canonical": "muse-spark-open-ultrafast",
+      "name": "Muse Spark Open Ultra-fast (Preview)",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 3.125,
+        "output_mtok": 10.625,
+        "cache_read_mtok": 0.375
+      },
+      "notes": "Ultra-fast preview router announced 2026-12-29. Rates from the changelog and serverless pricing table. No separate contextLength is published for the router id."
+    },
+    {
+      "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+      "canonical": "deepseek-v4p1-flash-1214-flex",
+      "name": "DeepSeek V4.1 Flash 1214 Flex",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 0.075,
+        "output_mtok": 0.6,
+        "cache_read_mtok": 0.0
+      },
+      "notes": "Flex rates from the Fireworks serverless pricing table (cached input $0.00). No separate contextLength is published for the router id."
+    },
     {
       "id": "accounts/fireworks/models/rune",
       "name": "Rune 26B-A4B",

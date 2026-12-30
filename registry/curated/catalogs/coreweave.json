@@ -8,7 +8,7 @@
     "https://docs.coreweave.com/products/inference/serverless/models",
     "https://docs.coreweave.com/products/inference/serverless/lifecycle"
   ],
-  "verified_at": "2026-12-26",
+  "verified_at": "2026-12-30",
   "notes": "Context windows are the rounded figures the docs publish (131k, 262k, 1049k) times 1000. Max output tokens are not published. The separate CoreWeave ARIA agent rates on the pricing page are not serverless inference models. DeepSeek V3.1 and Nemotron 3 Ultra left the GA list on 2026-12-21 (see lifecycle).",
   "models": [
     {
@@ -186,6 +186,29 @@
         "input_mtok": 0.06,
         "output_mtok": 0.15,
         "cache_read_mtok": 0.015
+      }
+    },
+    {
+      "id": "thinkingmachines/Inkling-2-Small",
+      "name": "Inkling 2 Small",
+      "mode": "chat",
+      "context_window": 1049000,
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      },
+      "prices": {
+        "input_mtok": 0.3,
+        "output_mtok": 1.0,
+        "cache_read_mtok": 0.029
       }
     },
     {
