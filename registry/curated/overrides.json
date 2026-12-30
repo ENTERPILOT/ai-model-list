@@ -1068,8 +1068,8 @@
     "set": {
       "context_window": 256000
     },
-    "source_url": "https://docs.mistral.ai/inference/pricing",
-    "verified_at": "2026-12-01"
+    "source_url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    "verified_at": "2026-12-30"
   },
   {
     "key": "mistral/mistral-5-flash",
@@ -1145,19 +1145,24 @@
     "set": {
       "pricing.input_per_mtok": 1.5,
       "pricing.output_per_mtok": 7.5,
-      "deprecation_date": "2027-04-30"
+      "deprecation_date": "2027-04-30",
+      "context_window": 262144
     },
-    "source_url": "https://docs.mistral.ai/inference/pricing",
-    "verified_at": "2026-12-01"
+    "source_url": "https://docs.mistral.ai/models/mistral-medium-3-5-26-04",
+    "verified_at": "2026-12-30",
+    "unset": [
+      "pricing.cached_input_per_mtok"
+    ]
   },
   {
     "key": "mistral/mistral-medium-3-5",
     "scope": "model",
     "set": {
-      "deprecation_date": "2027-04-30"
+      "deprecation_date": "2027-04-30",
+      "context_window": 262144
     },
-    "source_url": "https://docs.mistral.ai/models",
-    "verified_at": "2026-12-27"
+    "source_url": "https://docs.mistral.ai/models/mistral-medium-3-5-26-04",
+    "verified_at": "2026-12-30"
   },
   {
     "key": "mistral/mistral-ocr-2512",
@@ -1463,11 +1468,11 @@
   {
     "key": "openai/gpt-4o-mini-transcribe",
     "set": {
-      "pricing.audio_input_per_mtok": 1.25,
+      "pricing.audio_input_per_mtok": 3.0,
       "deprecation_date": "2027-02-26"
     },
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe.md",
-    "verified_at": "2026-12-01"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+    "verified_at": "2026-12-30"
   },
   {
     "key": "openai/gpt-4o-mini-tts",
@@ -1488,11 +1493,11 @@
   {
     "key": "openai/gpt-4o-transcribe",
     "set": {
-      "pricing.audio_input_per_mtok": 2.5,
+      "pricing.audio_input_per_mtok": 6.0,
       "deprecation_date": "2027-02-26"
     },
-    "source_url": "https://developers.openai.com/api/docs/models/gpt-4o-transcribe.md",
-    "verified_at": "2026-12-01"
+    "source_url": "https://developers.openai.com/api/docs/models/gpt-4o-transcribe",
+    "verified_at": "2026-12-30"
   },
   {
     "key": "openai/gpt-5",
@@ -2388,5 +2393,260 @@
     },
     "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
     "verified_at": "2026-12-26"
+  },
+  {
+    "key": "openai/gpt-4o-transcribe-diarize",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-02-26",
+      "pricing.audio_input_per_mtok": 6.0
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-mini-tts-2025-03-20",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-06"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-mini-tts-2025-12-15",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-06"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-2024-08-06",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-14"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-2024-11-20",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-14"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-mini-2024-07-18",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-14"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4.1-2025-04-14",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-14"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4.1-mini-2025-04-14",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-14"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-realtime-2025-08-28",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-audio-2025-08-28",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-realtime-mini-2025-12-15",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-audio-mini-2025-12-15",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-mini-transcribe-2025-03-20",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-01-20"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-4o-mini-transcribe-2025-12-15",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-02-26"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-image-2-2026-04-21",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-02-10"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-5.4-nano-2026-03-17",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-04-01"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openai/gpt-5.1-2025-11-13",
+    "scope": "model",
+    "set": {
+      "deprecation_date": "2027-04-01"
+    },
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/deepseek-v4p1-flash-1017-ultrafast",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 1.2,
+      "pricing.output_per_mtok": 4.8,
+      "pricing.cached_input_per_mtok": 0.024
+    },
+    "source_url": "https://docs.fireworks.ai/serverless/pricing",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 1.2,
+      "pricing.output_per_mtok": 4.8,
+      "pricing.cached_input_per_mtok": 0.024
+    },
+    "source_url": "https://docs.fireworks.ai/serverless/pricing",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/kimi-k3-us",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 4.5,
+      "pricing.output_per_mtok": 22.5,
+      "pricing.cached_input_per_mtok": 0.45,
+      "context_window": 1048576,
+      "provider_model_id": "accounts/fireworks/routers/kimi-k3-us"
+    },
+    "source_url": "https://docs.fireworks.ai/serverless/pricing",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/accounts/fireworks/routers/kimi-k3-us",
+    "scope": "provider",
+    "set": {
+      "pricing.input_per_mtok": 4.5,
+      "pricing.output_per_mtok": 22.5,
+      "pricing.cached_input_per_mtok": 0.45,
+      "context_window": 1048576,
+      "provider_model_id": "accounts/fireworks/routers/kimi-k3-us"
+    },
+    "source_url": "https://docs.fireworks.ai/serverless/pricing",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/kimi-k3",
+    "set": {
+      "context_window": 1048576
+    },
+    "source_url": "https://app.fireworks.ai/models/fireworks/kimi-k3",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "fireworks/accounts/fireworks/models/kimi-k3",
+    "scope": "provider",
+    "set": {
+      "context_window": 1048576
+    },
+    "source_url": "https://app.fireworks.ai/models/fireworks/kimi-k3",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "mistral/ministral-3-3b-2512",
+    "scope": "model",
+    "set": {
+      "context_window": 256000
+    },
+    "source_url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "mistral/ministral-3b-latest",
+    "set": {
+      "context_window": 256000,
+      "display_name": "Ministral 3 (3B)"
+    },
+    "source_url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openrouter/moonshotai/kimi-k3",
+    "scope": "model",
+    "set": {
+      "context_window": 1048576
+    },
+    "source_url": "https://platform.moonshot.ai/docs/pricing/chat",
+    "verified_at": "2026-12-30"
+  },
+  {
+    "key": "openrouter/moonshotai/kimi-k3.1-pro",
+    "scope": "model",
+    "set": {
+      "context_window": 1048576
+    },
+    "source_url": "https://platform.moonshot.ai/docs/pricing/chat",
+    "verified_at": "2026-12-30"
   }
 ]
