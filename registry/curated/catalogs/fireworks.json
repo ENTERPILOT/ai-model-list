@@ -13,7 +13,7 @@
     "https://app.fireworks.ai/models/fireworks/rune",
     "https://docs.fireworks.ai/api-reference/post-systemone"
   ],
-  "verified_at": "2026-12-30",
+  "verified_at": "2026-12-31",
   "notes": "Partial catalog for Fireworks-hosted models aggregators miss or misprice. For base models, context windows and prices are the exact contextLength and SKU values in the model object on the app.fireworks.ai model page when present; otherwise rates come from https://docs.fireworks.ai/serverless/pricing. Ultra-fast and Flex router IDs are taken from the changelog and serverless pricing table.",
   "models": [
     {
@@ -82,6 +82,102 @@
         "cache_read_mtok": 0.0084
       },
       "notes": "Decisions-only model. The schema has no decision mode, so it follows the other decision models in the registry: chat mode, input-only modalities, and the decision endpoints on the provider entry. Output tokens are always zero."
+    },
+    {
+      "id": "accounts/fireworks/routers/kimi-k3p1-pro-flex",
+      "canonical": "kimi-k3p1-pro-flex",
+      "name": "Kimi K3.1 Pro Flex",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 1.0,
+        "output_mtok": 5.0,
+        "cache_read_mtok": 0.1
+      },
+      "notes": "Flex router announced 2026-12-31 at 50% of Standard. Rates from the changelog and serverless pricing table. No separate contextLength is published for the router id. Same model as the Standard listing: Fireworks app pages list image input for the base models.",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      }
+    },
+    {
+      "id": "accounts/fireworks/routers/kimi-k3p2-flash-flex",
+      "canonical": "kimi-k3p2-flash-flex",
+      "name": "Kimi K3.2 Flash Flex",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 0.15,
+        "output_mtok": 0.6,
+        "cache_read_mtok": 0.003
+      },
+      "notes": "Flex router announced 2026-12-31 at 50% of Standard. Rates from the changelog and serverless pricing table. No separate contextLength is published for the router id. Same model as the Standard listing: Fireworks app pages list image input for the base models.",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      }
+    },
+    {
+      "id": "accounts/fireworks/routers/kimi-k3p2-flash-spot",
+      "canonical": "kimi-k3p2-flash-spot",
+      "name": "Kimi K3.2 Flash Spot",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 0.15,
+        "output_mtok": 0.6,
+        "cache_read_mtok": 0.003
+      },
+      "notes": "Spot router announced 2026-12-31 at 50% of Standard. Rates from the changelog and serverless pricing table. Also available via service_tier spot on accounts/fireworks/models/kimi-k3p2-flash. No separate contextLength is published for the router id. Same model as the Standard listing: Fireworks app pages list image input for the base models.",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      }
+    },
+    {
+      "id": "accounts/fireworks/routers/glm-5p4-spot",
+      "canonical": "glm-5p4-spot",
+      "name": "GLM 5.4 Spot",
+      "mode": "chat",
+      "prices": {
+        "input_mtok": 0.7,
+        "output_mtok": 2.2,
+        "cache_read_mtok": 0.13
+      },
+      "notes": "Spot router announced 2026-12-28 at 50% of Standard ($0.70/$0.13/$2.20). Rates from the changelog and serverless pricing table. Also available via service_tier spot on accounts/fireworks/models/glm-5p4. No separate contextLength is published for the router id. Same model as the Standard listing: Fireworks app pages list image input for the base models.",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "capabilities": {
+        "vision": true
+      }
     }
   ]
 }
