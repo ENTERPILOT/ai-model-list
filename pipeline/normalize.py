@@ -120,6 +120,7 @@ MODE_HINTS = (
 )
 DISPLAY_NAME_ACRONYMS = {"ai", "api", "asr", "gpt", "json", "ocr", "oss", "pdf", "tts", "ui", "ux"}
 SUPPORTED_MODALITIES = {"text", "image", "audio", "video", "pdf"}
+SUPPORTED_OUTPUT_MODALITIES = {"text", "image", "audio", "video"}
 MODALITY_ORDER = {"text": 0, "image": 1, "audio": 2, "video": 3, "pdf": 4}
 OPENAI_RESPONSES_MODEL_PATTERN = re.compile(r"^(?:chatgpt-4o(?:[.-]|$)|gpt-(?:4(?:[.-]|$)|4o(?:[.-]|$)|5(?:[.-]|$)))")
 ENDPOINT_MODE_HINTS = {
@@ -143,7 +144,7 @@ MODE_MODALITY_HINTS = {
 }
 OWNER_BY_MODEL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^claude"), "anthropic"),
-    (re.compile(r"^(?:chatgpt|codex|curie|babbage|ada|davinci|dall-e|gpt(?:[-.]|$)|o[134](?:[-.]|$)|text-embedding|text-moderation|sora)"), "openai"),
+    (re.compile(r"^(?:chatgpt|codex|curie|babbage|ada|davinci|dall-e|gpt(?:[-.]|$)|o[134](?:[-.]|$)|text-embedding-(?:3|ada)|text-moderation|sora)"), "openai"),
     (re.compile(r"^(?:gemini|gemma|imagen|veo|chirp|multimodalembedding)"), "gemini"),
     (re.compile(r"^grok"), "xai"),
     (re.compile(r"^deepseek"), "deepseek"),
@@ -949,13 +950,14 @@ def _merge_modalities(*modality_maps: Mapping[str, Sequence[str]] | None) -> dic
         if not isinstance(modality_map, Mapping):
             continue
         for direction in ("input", "output"):
+            allowed = SUPPORTED_MODALITIES if direction == "input" else SUPPORTED_OUTPUT_MODALITIES
             values = modality_map.get(direction)
             if not isinstance(values, Sequence) or isinstance(values, (str, bytes, bytearray)):
                 continue
             normalized_values = {
                 value
                 for value in values
-                if isinstance(value, str) and value in SUPPORTED_MODALITIES
+                if isinstance(value, str) and value in allowed
             }
             if normalized_values:
                 merged.setdefault(direction, set()).update(normalized_values)
@@ -1446,7 +1448,7 @@ def extract_supported_fields(entry: Mapping[str, Any], provider_slug: str | None
     normalized_output_modalities = [
         modality
         for modality in (output_modalities or [])
-        if modality in SUPPORTED_MODALITIES
+        if modality in SUPPORTED_OUTPUT_MODALITIES
     ]
     if normalized_input_modalities:
         modalities["input"] = normalized_input_modalities

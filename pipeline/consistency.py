@@ -48,6 +48,17 @@ def apply_consistency_rules(registry: dict[str, Any]) -> list[dict[str, str]]:
     models = registry.get("models", {})
     for key, provider_model in registry.get("provider_models", {}).items():
         model = models.get(provider_model.get("model_ref"), {})
+        if isinstance(provider_model.get("capabilities"), dict):
+            pm_view = {
+                "modes": model.get("modes"),
+                "modalities": model.get("modalities"),
+                "capabilities": provider_model["capabilities"],
+            }
+            for rule in (_capabilities_from_modalities, _implied_capabilities):
+                change = rule(key, pm_view)
+                if change:
+                    provider_model["capabilities"] = pm_view["capabilities"]
+                    changes.append({"model": key, "change": change})
         change = _embedding_has_no_output_price(key, {**provider_model, "modes": model.get("modes")}, provider_model)
         if change:
             changes.append({"model": key, "change": change})

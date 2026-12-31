@@ -74,7 +74,7 @@ When resolving data for `openai/gpt-4o`:
 2. Overlay `models["gpt-4o"]` — model-level defaults (provider-agnostic)
 3. Overlay `provider_models["openai/gpt-4o"]` — most specific overrides
 
-Null fields in a more specific layer inherit from the layer above. Non-null fields override.
+Null fields in a more specific layer inherit from the layer above. Non-null fields override, except `behavior`, which is a sparse trait object and merges **key-by-key** (`provider_models[key].behavior` overlays individual keys onto `models[model_ref].behavior`).
 
 ### Providers
 
@@ -106,14 +106,13 @@ Keyed by canonical model name (e.g., `gpt-4o`, `claude-opus-4-6`).
 | `family` | string/null | Model family/series |
 | `release_date` | date/null | ISO date of release |
 | `deprecation_date` | date/null | ISO date of deprecation |
-| `tags` | array/null | Curated tags (see Tags enum) |
 | `modes` | array | Supported operational modes (required, see Mode enum) |
-| `modalities` | object/null | `input` and `output` arrays of: `text`, `image`, `audio`, `video` |
+| `modalities` | object/null | `input` (`text`, `image`, `audio`, `video`, `pdf`) and `output` (`text`, `image`, `audio`, `video`) arrays |
 | `capabilities` | object/null | Boolean flags — absent key = unsupported or unknown (see Capabilities enum) |
+| `behavior` | object/null | Sparse runtime adaptation traits (thinking mode/style, accepted efforts, sampling/stop rules, cache minimums) |
 | `context_window` | int/null | Max input tokens |
 | `max_output_tokens` | int/null | Max output tokens |
 | `pricing` | object/null | Pricing in USD per million tokens (see Pricing) |
-| `parameters` | object/null | Request parameter constraints |
 | `rankings` | object/null | Benchmark scores (see Rankings) |
 
 ### Provider Models

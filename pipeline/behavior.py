@@ -2,8 +2,8 @@
 
 GoModel reads ``family``, ``owned_by``, and ``behavior`` to adapt requests
 without hardcoding per-model prefix tables in Go. This stage runs after
-consistency normalization and before curated ``overrides.json``, so any
-verified override can supersede an inferred field.
+consistency normalization and curated ``overrides.json`` (so overridden modes
+are honored) while preserving any explicit override keys already present.
 """
 
 from __future__ import annotations
@@ -100,6 +100,14 @@ _CLAUDE_MID_TURN_SYSTEM_PREFIXES = (
     "claude-sonnet-5",
     "claude-haiku-5-5",
 )
+_CLAUDE_FLOATING_LATEST_TARGETS = {
+    "claude-fable-latest": "claude-fable-5-2",
+    "claude-mythos-latest": "claude-mythos-5-2",
+    "claude-opus-latest": "claude-opus-5-5",
+    "claude-sonnet-latest": "claude-sonnet-5-5",
+    "claude-haiku-latest": "claude-haiku-5-5",
+}
+_HOST_DECIMAL_P_RE = re.compile(r"(?<=\d)p(?=\d)")
 _MINIMAX_REASONING_MODELS = frozenset(
     {
         "minimax-m2",
@@ -121,11 +129,15 @@ def _fold_separators(model_id: str) -> str:
     return model_id.lower().replace(".", "-").replace("_", "-")
 
 
+def _normalize_host_version(model_id: str) -> str:
+    return _HOST_DECIMAL_P_RE.sub(".", model_id.lower())
+
+
 def _gpt_version(model_id: str) -> tuple[int, int] | None:
     if not model_id.startswith("gpt-"):
         return None
     rest = model_id[4:]
-    match = re.match(r"^(\d+)(?:\.(\d+))?(?:$|-)", rest)
+    match = re.match(r"^(\d+)(?:[.-](\d{1,2})(?=-|$))?(?:$|-)", rest)
     if not match:
         return None
     return int(match.group(1)), int(match.group(2) or 0)
@@ -163,15 +175,18 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
         return None
 
     m = model_key.strip().lower()
-    folded = _fold_separators(m)
+    vn = _normalize_host_version(m)
+    folded = _fold_separators(vn)
     family = model.get("family") or infer_family(m)
     caps = model.get("capabilities") or {}
     has_reasoning = caps.get("reasoning") is True
     out: dict[str, Any] = {}
 
     if family == "claude":
-        # Normalize dotted spellings (e.g. claude-opus-4.6 -> claude-opus-4-6)
-        cm = folded
+        # Resolve floating unversioned -latest aliases to their current generation,
+        # and normalize dotted spellings (e.g. claude-opus-4.6 -> claude-opus-4-6).
+        cm = _fold_separators(_CLAUDE_FLOATING_LATEST_TARGETS.get(m, vn))
+        is_unversioned_latest = cm.endswith("-latest") and not re.search(r"-\d", cm)
         if "fable-5" in cm or "mythos-5" in cm:
             out["prompt_cache_min_tokens"] = 512
         elif "mythos-preview" in cm or "opus-4-7" in cm:
@@ -183,10 +198,11 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
         else:
             out["prompt_cache_min_tokens"] = 1024
 
-        if _matches_prefix(cm, _CLAUDE_SAMPLING_REJECTED_PREFIXES):
-            out["sampling"] = "none"
-        else:
-            out["sampling"] = "exclusive_temp_top_p"
+        if not is_unversioned_latest:
+            if _matches_prefix(cm, _CLAUDE_SAMPLING_REJECTED_PREFIXES):
+                out["sampling"] = "none"
+            else:
+                out["sampling"] = "exclusive_temp_top_p"
 
         if _matches_prefix(cm, _CLAUDE_FORCED_TOOL_CHOICE_REJECTED_PREFIXES):
             out["forced_tool_choice"] = False
@@ -211,11 +227,13 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
                 out["reasoning_efforts"] = ["low", "medium", "high", "max"]
             else:
                 out["reasoning_efforts"] = ["low", "medium", "high", "xhigh", "max"]
-        elif has_reasoning or cm.startswith(("claude-3-7", "claude-sonnet-4", "claude-opus-4", "claude-haiku-4-5")):
+        elif not is_unversioned_latest and (
+            has_reasoning or cm.startswith(("claude-3-7", "claude-sonnet-4", "claude-opus-4", "claude-haiku-4-5"))
+        ):
             out["thinking_mode"] = "on_demand"
             out["thinking_style"] = "budget"
             out["min_thinking_budget"] = 1024
-        else:
+        elif not is_unversioned_latest and not has_reasoning:
             out["thinking_mode"] = "unsupported"
 
     elif family == "o-series":
@@ -230,9 +248,9 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
 
     elif family == "gpt":
         out["prompt_cache_min_tokens"] = 1024
-        if "gpt-5.6" in m or "gpt-5-6" in folded:
+        if "gpt-5.6" in vn or "gpt-5-6" in folded:
             out["explicit_prompt_cache"] = True
-        ver = _gpt_version(m)
+        ver = _gpt_version(vn)
         if ver is not None and ver[0] >= 5:
             major, minor = ver
             out["thinking_style"] = "effort"
@@ -241,7 +259,7 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
             out["uses_max_completion_tokens"] = True
             if major > 5 or (major == 5 and minor >= 6):
                 out["chat_tools_require_no_reasoning"] = True
-            rejects_no_reasoning = (major == 6 and minor == 1) or m.startswith("gpt-6-astra")
+            rejects_no_reasoning = (major == 6 and minor == 1) or folded.startswith("gpt-6-astra")
             if major == 5 and minor == 0:
                 out["thinking_mode"] = "always_on"
                 out["reasoning_efforts"] = ["minimal", "low", "medium", "high"]
@@ -258,7 +276,7 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
                 out["thinking_mode"] = "default_on"
                 out["reasoning_efforts"] = ["none", "low", "medium", "high", "xhigh"]
                 out["default_reasoning_effort"] = "medium"
-        elif m.startswith(("gpt-3.5", "gpt-4", "chatgpt-")):
+        elif vn.startswith(("gpt-3.5", "gpt-4", "chatgpt-")) and not has_reasoning:
             out["thinking_mode"] = "unsupported"
             out["max_stop_sequences"] = 4
 
@@ -269,39 +287,41 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
         out["default_reasoning_effort"] = "medium"
 
     elif family == "gemma":
-        out["thinking_mode"] = "unsupported"
+        if not has_reasoning:
+            out["thinking_mode"] = "unsupported"
         out["max_stop_sequences"] = 5
 
     elif family == "gemini":
         out["prompt_cache_min_tokens"] = 4096
         out["max_stop_sequences"] = 5
-        gen = _gemini_generation(m)
+        gen = _gemini_generation(vn)
         if gen is not None and gen[0] >= 3:
             out["sampling"] = "none"
-        is_image = "-image-" in m or m.endswith("-image") or "nano-banana" in m
+        is_image = "-image-" in vn or vn.endswith("-image") or "nano-banana" in vn
         if is_image or (gen is not None and (gen[0] < 2 or (gen[0] == 2 and gen[1] < 5))):
-            out["thinking_mode"] = "unsupported"
-        elif "gemini-2.5" in m:
+            if not has_reasoning:
+                out["thinking_mode"] = "unsupported"
+        elif "gemini-2.5" in vn:
             out["thinking_style"] = "budget"
             out["default_reasoning_effort"] = "medium"
-            if m.startswith("gemini-2.5-pro"):
+            if vn.startswith("gemini-2.5-pro"):
                 out["thinking_mode"] = "always_on"
                 out["min_thinking_budget"] = 128
             else:
                 out["thinking_mode"] = "default_on"
-        elif m.endswith("-latest") or (gen is not None and gen[0] >= 3):
+        elif vn.endswith("-latest") or (gen is not None and gen[0] >= 3):
             out["thinking_mode"] = "always_on"
             out["thinking_style"] = "level"
             out["default_reasoning_effort"] = "high"
             no_minimal = (
-                m.endswith("-latest")
+                vn.endswith("-latest")
                 or (gen is not None and gen[0] >= 4)
                 or any(
-                    m == fam or m.startswith(f"{fam}-")
+                    vn == fam or vn.startswith(f"{fam}-")
                     for fam in ("gemini-3-pro", "gemini-3.1-pro", "gemini-3.7-flash", "gemini-3.8-flash")
                 )
             )
-            supports_xhigh = m == "gemini-4-hydrogen" or m.startswith("gemini-4-hydrogen-")
+            supports_xhigh = vn == "gemini-4-hydrogen" or vn.startswith("gemini-4-hydrogen-")
             efforts = [] if no_minimal else ["minimal"]
             efforts.extend(["low", "medium", "high"])
             if supports_xhigh:
@@ -311,19 +331,20 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
 
     elif family == "grok":
         if (
-            "non-reasoning" in m
-            or m.startswith("grok-build")
-            or m.startswith("grok-2")
-            or (m.startswith("grok-3") and "mini" not in m)
+            "non-reasoning" in vn
+            or vn.startswith("grok-build")
+            or vn.startswith("grok-2")
+            or (vn.startswith("grok-3") and "mini" not in vn)
         ):
-            out["thinking_mode"] = "unsupported"
+            if not has_reasoning:
+                out["thinking_mode"] = "unsupported"
         else:
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "effort"
             out["default_reasoning_effort"] = "high"
-            supports_xhigh = "multi-agent" in m
-            if not supports_xhigh and m.startswith("grok-4."):
-                minor_match = re.match(r"^grok-4\.(\d+)", m)
+            supports_xhigh = "multi-agent" in vn
+            if not supports_xhigh and vn.startswith("grok-4."):
+                minor_match = re.match(r"^grok-4\.(\d+)", vn)
                 if minor_match:
                     minor = int(minor_match.group(1))
                     supports_xhigh = minor >= 6 and minor != 20
@@ -334,7 +355,7 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
             )
 
     elif family == "glm":
-        if m == "glm-5.3" or m.startswith("glm-5.3-"):
+        if vn == "glm-5.3" or vn.startswith("glm-5.3-"):
             out["thinking_mode"] = "always_on"
             out["thinking_style"] = "effort"
             out["reasoning_efforts"] = ["low", "high", "max"]
@@ -346,7 +367,7 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
             out["default_reasoning_effort"] = "max"
 
     elif family == "deepseek":
-        if has_reasoning or "reasoner" in m or "-r1" in m or m.startswith("deepseek-v4"):
+        if has_reasoning or "reasoner" in vn or "-r1" in vn or vn.startswith("deepseek-v4"):
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "effort"
             out["reasoning_efforts"] = ["none", "high", "max"]
@@ -354,7 +375,7 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
 
     elif family == "command":
         out["max_stop_sequences"] = 5
-        if "command-a-reasoning" in m or "command-a-plus" in m:
+        if "command-a-reasoning" in vn or "command-a-plus" in vn or has_reasoning:
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "budget"
             out["default_reasoning_effort"] = "high"
@@ -362,22 +383,33 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
             out["thinking_mode"] = "unsupported"
 
     elif family == "minimax":
-        if m in _MINIMAX_REASONING_MODELS:
+        if vn in _MINIMAX_REASONING_MODELS:
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "split"
-        else:
+        elif not has_reasoning:
             out["thinking_mode"] = "unsupported"
 
+    elif family == "llama":
+        if "r1-distill" in vn:
+            out["thinking_mode"] = "default_on"
+
     elif family == "qwen":
-        if m.startswith("qwen3") or m.startswith("qwq"):
+        is_non_thinking_qwen3 = (
+            vn.startswith("qwen3-coder")
+            or ("-instruct" in vn and "thinking" not in vn)
+            or "embedding" in vn
+        ) and not has_reasoning
+        if "r1-distill" in vn:
+            out["thinking_mode"] = "default_on"
+        elif (vn.startswith("qwen3") and not is_non_thinking_qwen3) or vn.startswith("qwq"):
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "effort"
-            out["default_reasoning_effort"] = "medium"
-            if _qwen_minor(m) >= 8:
+            if _qwen_minor(vn) >= 8:
+                out["default_reasoning_effort"] = "medium"
                 out["reasoning_efforts"] = ["none", "low", "medium", "high", "default"]
             else:
                 out["reasoning_efforts"] = ["none", "default"]
-        else:
+        elif not has_reasoning:
             out["thinking_mode"] = "unsupported"
 
     return out or None
