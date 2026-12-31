@@ -207,7 +207,7 @@ Fields absent from a window's `pricing` keep their base price, and outside every
 
 `flagship`, `budget`, `preview`, `beta`, `deprecated`, `legacy`, `multimodal`, `reasoning`, `long_context`, `fast`, `open_weight`, `fine_tunable`
 
-**Modalities**: `text`, `image`, `audio`, `video`
+**Modalities**: `text`, `image`, `audio`, `video`, `pdf` (`pdf` is input-only)
 
 ## Example
 
