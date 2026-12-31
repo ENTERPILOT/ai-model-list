@@ -582,9 +582,16 @@ def test_build_registry_artifacts_promotes_grok_from_pydantic_catalog(tmp_path: 
             "xai/grok-4-0709",
             "xai/grok-4-latest",
         ],
+        "behavior": {
+            "default_reasoning_effort": "high",
+            "reasoning_efforts": ["none", "minimal", "low", "medium", "high"],
+            "thinking_mode": "default_on",
+            "thinking_style": "effort",
+        },
         "context_window": 256000,
         "description": "Flagship model.",
         "display_name": "Grok 4",
+        "family": "grok",
         "modes": ["chat"],
         "owned_by": "xai",
         "pricing": {

@@ -26,6 +26,8 @@ PROVIDER_MODEL_FIELDS = frozenset(
         "pricing",
         "context_window",
         "max_output_tokens",
+        "capabilities",
+        "behavior",
         "rate_limits",
         "endpoints",
         "regions",

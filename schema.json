@@ -160,17 +160,6 @@
           "format": "uri",
           "description": "Documentation URL"
         },
-        "tags": {
-          "type": ["array", "null"],
-          "items": {
-            "type": "string",
-            "enum": [
-              "flagship", "budget", "preview", "beta", "deprecated", "legacy",
-              "multimodal", "reasoning", "long_context", "fast",
-              "open_weight", "fine_tunable"
-            ]
-          }
-        },
         "modes": {
           "type": "array",
           "minItems": 1,
@@ -225,10 +214,12 @@
             { "type": "null" }
           ]
         },
-        "parameters": {
-          "type": ["object", "null"],
-          "additionalProperties": { "$ref": "#/$defs/parameter_spec" },
-          "description": "Request parameter constraints for validation"
+        "behavior": {
+          "oneOf": [
+            { "$ref": "#/$defs/behavior" },
+            { "type": "null" }
+          ],
+          "description": "Sparse runtime request-adaptation and capability traits"
         },
         "rankings": {
           "type": ["object", "null"],
@@ -266,7 +257,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["text", "image", "audio", "video"]
+            "enum": ["text", "image", "audio", "video", "pdf"]
           }
         },
         "output": {
@@ -294,14 +285,12 @@
         "pdf_input": { "type": "boolean" },
         "json_mode": { "type": "boolean" },
         "structured_output": { "type": "boolean" },
-        "response_schema": { "type": "boolean" },
         "reasoning": { "type": "boolean" },
         "prompt_caching": { "type": "boolean" },
         "web_search": { "type": "boolean" },
         "computer_use": { "type": "boolean" },
         "assistant_prefill": { "type": "boolean" },
         "tool_choice": { "type": "boolean" },
-        "video_editing": { "type": "boolean" },
         "image_input_embedding": { "type": "boolean" }
       }
     },
@@ -501,7 +490,8 @@
       "properties": {
         "up_to_tokens": { "type": "integer" },
         "input_per_mtok": { "type": "number" },
-        "output_per_mtok": { "type": "number" }
+        "output_per_mtok": { "type": "number" },
+        "cached_input_per_mtok": { "type": ["number", "null"] }
       }
     },
     "image_generation_price": {
@@ -511,24 +501,73 @@
       "properties": {
         "quality": { "type": "string" },
         "size": { "type": "string" },
+        "resolution": { "type": "string" },
         "price": { "type": "number" }
       }
     },
-    "parameter_spec": {
+    "behavior": {
       "type": "object",
-      "required": ["type"],
+      "description": "Sparse runtime request-adaptation and capability traits for GoModel.",
       "additionalProperties": false,
       "properties": {
-        "type": {
+        "thinking_mode": {
           "type": "string",
-          "enum": ["float", "int", "bool", "string"]
+          "enum": ["unsupported", "on_demand", "default_on", "always_on"]
         },
-        "default": {},
-        "min": { "type": ["number", "null"] },
-        "max": { "type": ["number", "null"] },
-        "enum": {
-          "type": ["array", "null"],
-          "items": {}
+        "thinking_style": {
+          "type": "string",
+          "enum": ["effort", "adaptive", "budget", "level", "split"]
+        },
+        "reasoning_efforts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["none", "off", "minimal", "low", "medium", "high", "xhigh", "max", "default"]
+          }
+        },
+        "default_reasoning_effort": {
+          "type": "string",
+          "enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        "min_thinking_budget": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sampling": {
+          "type": "string",
+          "enum": ["full", "when_reasoning_off", "none", "exclusive_temp_top_p"]
+        },
+        "stop_sequences": {
+          "type": "string",
+          "enum": ["supported", "emulated", "unsupported"]
+        },
+        "max_stop_sequences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forced_tool_choice": {
+          "type": "boolean"
+        },
+        "chat_tools_require_no_reasoning": {
+          "type": "boolean"
+        },
+        "uses_max_completion_tokens": {
+          "type": "boolean"
+        },
+        "mid_turn_system_messages": {
+          "type": "boolean"
+        },
+        "reasoning_format_parsed": {
+          "type": "boolean"
+        },
+        "prompt_cache_min_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "explicit_prompt_cache": {
+          "type": "boolean"
         }
       }
     },
@@ -582,6 +621,18 @@
         },
         "max_output_tokens": {
           "type": ["integer", "null"]
+        },
+        "capabilities": {
+          "oneOf": [
+            { "$ref": "#/$defs/capabilities" },
+            { "type": "null" }
+          ]
+        },
+        "behavior": {
+          "oneOf": [
+            { "$ref": "#/$defs/behavior" },
+            { "type": "null" }
+          ]
         },
         "rate_limits": {
           "oneOf": [

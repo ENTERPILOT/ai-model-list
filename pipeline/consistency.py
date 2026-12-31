@@ -16,6 +16,7 @@ INPUT_MODALITY_CAPABILITIES = {
     "image": "vision",
     "audio": "audio_input",
     "video": "video_input",
+    "pdf": "pdf_input",
 }
 TEXT_MODES = frozenset({"chat", "responses", "completion"})
 # Names that say what a model is for, checked only when the sources left it
@@ -34,7 +35,12 @@ def apply_consistency_rules(registry: dict[str, Any]) -> list[dict[str, str]]:
     """Fix records in place and report each change."""
     changes: list[dict[str, str]] = []
     for key, model in registry.get("models", {}).items():
-        for rule in (_name_implied_mode, _capabilities_from_modalities, _embedding_has_no_output_price):
+        for rule in (
+            _name_implied_mode,
+            _capabilities_from_modalities,
+            _implied_capabilities,
+            _embedding_has_no_output_price,
+        ):
             change = rule(key, model)
             if change:
                 changes.append({"model": key, "change": change})
@@ -72,6 +78,19 @@ def _capabilities_from_modalities(key: str, model: dict[str, Any]) -> str | None
         for modality, capability in INPUT_MODALITY_CAPABILITIES.items()
         if modality in inputs and capability not in capabilities
     ]
+    if not added:
+        return None
+    model["capabilities"] = {**capabilities, **{capability: True for capability in added}}
+    return "capabilities + " + ", ".join(added)
+
+
+def _implied_capabilities(key: str, model: dict[str, Any]) -> str | None:
+    capabilities = model.get("capabilities")
+    if not isinstance(capabilities, dict) or not capabilities:
+        return None
+    added: list[str] = []
+    if capabilities.get("tool_choice") is True and "function_calling" not in capabilities:
+        added.append("function_calling")
     if not added:
         return None
     model["capabilities"] = {**capabilities, **{capability: True for capability in added}}

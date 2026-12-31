@@ -24,7 +24,6 @@ MODEL_FIELD_NAMES = {
     "release_date",
     "deprecation_date",
     "source_url",
-    "tags",
     "modes",
     "modalities",
     "capabilities",
@@ -38,7 +37,7 @@ MODEL_FIELD_NAMES = {
     "max_audio_per_request",
     "output_vector_size",
     "pricing",
-    "parameters",
+    "behavior",
     "rankings",
 }
 
@@ -51,10 +50,10 @@ FALLBACK_MODEL_FIELD_NAMES = {
     "release_date",
     "deprecation_date",
     "source_url",
-    "tags",
     "modes",
     "modalities",
     "capabilities",
+    "behavior",
     "output_vector_size",
 }
 DISPLAY_NAME_FALLBACK_SUPPORT_FIELDS = {
@@ -72,6 +71,8 @@ PROVIDER_MODEL_FIELD_NAMES = {
     "pricing",
     "context_window",
     "max_output_tokens",
+    "capabilities",
+    "behavior",
     "rate_limits",
     "endpoints",
     "regions",
@@ -88,7 +89,24 @@ def choose_field_value(field_name: str, candidates: list[SourceEvidence], policy
         return merge_pricing_values(ranked)
     if field_name == "modes":
         return merge_mode_values(ranked)
+    if field_name == "capabilities":
+        return merge_dict_values(ranked, "capabilities")
+    if field_name == "behavior":
+        return merge_dict_values(ranked, "behavior")
     return ranked[0].fields.get(field_name)
+
+
+def merge_dict_values(candidates: list[SourceEvidence], field_name: str) -> dict[str, Any] | None:
+    merged: dict[str, Any] = {}
+    for candidate in candidates:
+        mapping = candidate.fields.get(field_name)
+        if not isinstance(mapping, dict):
+            continue
+        for key, value in mapping.items():
+            if value is None or key in merged:
+                continue
+            merged[key] = deepcopy(value)
+    return merged or None
 
 
 def merge_pricing_values(candidates: list[SourceEvidence]) -> dict[str, Any] | None:

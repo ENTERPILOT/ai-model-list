@@ -119,8 +119,8 @@ MODE_HINTS = (
     ("realtime", "realtime"),
 )
 DISPLAY_NAME_ACRONYMS = {"ai", "api", "asr", "gpt", "json", "ocr", "oss", "pdf", "tts", "ui", "ux"}
-SUPPORTED_MODALITIES = {"text", "image", "audio", "video"}
-MODALITY_ORDER = {"text": 0, "image": 1, "audio": 2, "video": 3}
+SUPPORTED_MODALITIES = {"text", "image", "audio", "video", "pdf"}
+MODALITY_ORDER = {"text": 0, "image": 1, "audio": 2, "video": 3, "pdf": 4}
 OPENAI_RESPONSES_MODEL_PATTERN = re.compile(r"^(?:chatgpt-4o(?:[.-]|$)|gpt-(?:4(?:[.-]|$)|4o(?:[.-]|$)|5(?:[.-]|$)))")
 ENDPOINT_MODE_HINTS = {
     "/v1/images/generations": "image_generation",
@@ -144,13 +144,17 @@ MODE_MODALITY_HINTS = {
 OWNER_BY_MODEL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^claude"), "anthropic"),
     (re.compile(r"^(?:chatgpt|codex|curie|babbage|ada|davinci|dall-e|gpt(?:[-.]|$)|o[134](?:[-.]|$)|text-embedding|text-moderation|sora)"), "openai"),
-    (re.compile(r"^(?:gemini|gemma)"), "gemini"),
+    (re.compile(r"^(?:gemini|gemma|imagen|veo|chirp|multimodalembedding)"), "gemini"),
     (re.compile(r"^grok"), "xai"),
     (re.compile(r"^deepseek"), "deepseek"),
     (re.compile(r"^(?:command|embed|rerank)"), "cohere"),
     (re.compile(r"^(?:codestral|devstral|magistral|ministral|mistral|mixtral|open-mistral|pixtral)"), "mistral"),
     (re.compile(r"^(?:glm|cogview|cogvideox)"), "zai"),
     (re.compile(r"^(?:minimax|hailuo)"), "minimax"),
+    (re.compile(r"^kimi(?:[-.]|$)"), "kimicode"),
+    (re.compile(r"^mimo(?:[-.]|$)"), "xiaomi"),
+    (re.compile(r"^(?:llama|meta-llama)(?:[-.\d]|$)"), "meta"),
+    (re.compile(r"^(?:gen\d|act_two)"), "runway"),
 )
 # A catalog that files everything on googleapis.com under one "google" block
 # mixes the Gemini API with Vertex AI. Only Google's own families are served by
@@ -1456,6 +1460,7 @@ def extract_supported_fields(entry: Mapping[str, Any], provider_slug: str | None
     capability_flags = {
         "supports_function_calling": "function_calling",
         "supports_parallel_function_calling": "parallel_function_calling",
+        "supports_native_streaming": "streaming",
         "supports_system_messages": "system_messages",
         "supports_vision": "vision",
         "supports_audio_input": "audio_input",
@@ -1464,16 +1469,21 @@ def extract_supported_fields(entry: Mapping[str, Any], provider_slug: str | None
         "supports_pdf_input": "pdf_input",
         "supports_json_mode": "json_mode",
         "supports_structured_output": "structured_output",
-        "supports_response_schema": "response_schema",
+        "supports_native_structured_output": "structured_output",
+        "supports_response_schema": "structured_output",
         "supports_reasoning": "reasoning",
         "supports_prompt_caching": "prompt_caching",
         "supports_web_search": "web_search",
         "supports_computer_use": "computer_use",
+        "supports_assistant_prefill": "assistant_prefill",
         "supports_tool_choice": "tool_choice",
+        "supports_embedding_image_input": "image_input_embedding",
     }
     for source_field, target_field in capability_flags.items():
         if entry.get(source_field) is True:
             capabilities[target_field] = True
+    if capabilities.get("tool_choice") is True:
+        capabilities.setdefault("function_calling", True)
 
     supported_parameters = entry.get("supported_parameters")
     if isinstance(supported_parameters, Sequence) and not isinstance(supported_parameters, (str, bytes, bytearray)):
@@ -1482,9 +1492,12 @@ def extract_supported_fields(entry: Mapping[str, Any], provider_slug: str | None
             capabilities.setdefault("function_calling", True)
         if "tool_choice" in parameter_set:
             capabilities.setdefault("tool_choice", True)
-        if {"structured_outputs", "response_format"} & parameter_set:
+        if "parallel_tool_calls" in parameter_set:
+            capabilities.setdefault("parallel_function_calling", True)
+        if "response_format" in parameter_set:
+            capabilities.setdefault("json_mode", True)
+        if "structured_outputs" in parameter_set:
             capabilities.setdefault("structured_output", True)
-            capabilities.setdefault("response_schema", True)
         if {"reasoning", "reasoning_effort", "include_reasoning"} & parameter_set:
             capabilities.setdefault("reasoning", True)
     if capabilities:
