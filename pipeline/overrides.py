@@ -19,13 +19,16 @@ from typing import Any, Mapping
 
 NAME_SEPARATORS = re.compile(r"[^a-z0-9]+")
 
-# Fields that exist on a provider_models entry. Anything else (modes,
-# deprecation_date, capabilities, ...) describes the model itself.
+# Fields that exist on a provider_models entry (including provider-specific
+# capabilities and sparse behavior overrides). Anything else (modes,
+# deprecation_date, modalities, ...) describes the canonical model itself.
 PROVIDER_MODEL_FIELDS = frozenset(
     {
         "pricing",
         "context_window",
         "max_output_tokens",
+        "capabilities",
+        "behavior",
         "rate_limits",
         "endpoints",
         "regions",
@@ -126,6 +129,16 @@ def apply_overrides(registry: dict[str, Any], overrides: list[Mapping[str, Any]]
             # start from the inherited price instead of a one-field stub.
             inherited = (model or {}).get("pricing")
             patched_provider_model["pricing"] = deepcopy(inherited) if isinstance(inherited, dict) else {}
+        if (
+            scope != "model"
+            and not touch_model
+            and _touches_root_field(entry, "capabilities")
+            and "capabilities" not in patched_provider_model
+        ):
+            # A provider_models capabilities map replaces the model's map
+            # wholesale, so seed from inherited capabilities before patching.
+            inherited_caps = (model or {}).get("capabilities")
+            patched_provider_model["capabilities"] = deepcopy(inherited_caps) if isinstance(inherited_caps, dict) else {}
 
         for path, value in entry.get("set", {}).items():
             if _patches_provider_model(patched_provider_model, path, scope):
@@ -141,6 +154,10 @@ def apply_overrides(registry: dict[str, Any], overrides: list[Mapping[str, Any]]
             if record is not None and set(record.get("pricing", {"-": 0})) <= {"currency"}:
                 del record["pricing"]
                 record.pop("pricing_source_url", None)
+            if record is not None:
+                for map_field in ("capabilities", "behavior"):
+                    if record.get(map_field) == {}:
+                        del record[map_field]
 
         changed = _effective(patched_provider_model, model) != _effective(provider_model, model) or (
             patched_model is not None and patched_model != model
@@ -156,17 +173,36 @@ def apply_overrides(registry: dict[str, Any], overrides: list[Mapping[str, Any]]
 
 
 def _effective(provider_model: Mapping[str, Any], model: Mapping[str, Any] | None) -> dict[str, Any]:
-    """What a consumer reads for the provider entry: its own fields, else the model's."""
-    return {field: provider_model.get(field, (model or {}).get(field)) for field in PROVIDER_MODEL_FIELDS}
+    """What a consumer reads for the provider entry: its own fields, else the model's.
+
+    ``behavior`` is a sparse trait delta and merges key-by-key over the base model.
+    """
+    base = model or {}
+    out: dict[str, Any] = {}
+    for field in PROVIDER_MODEL_FIELDS:
+        if field == "behavior":
+            base_beh = base.get("behavior")
+            pm_beh = provider_model.get("behavior")
+            if isinstance(base_beh, dict) or isinstance(pm_beh, dict):
+                merged = {**(base_beh if isinstance(base_beh, dict) else {}), **(pm_beh if isinstance(pm_beh, dict) else {})}
+                out[field] = merged or None
+            else:
+                out[field] = pm_beh if pm_beh is not None else base_beh
+        else:
+            out[field] = provider_model.get(field, base.get(field))
+    return out
 
 
 def _patches_provider_model(provider_model: Mapping[str, Any], path: str, scope: str) -> bool:
     field = path.split(".", 1)[0]
     if scope == "model" or field not in PROVIDER_MODEL_FIELDS:
         return False
-    # Without a price of its own the entry inherits the model's, which the
-    # same override patches; adding a partial price here would hide the rest.
-    return field != "pricing" or "pricing" in provider_model
+    # Without a price or capability map of its own the entry inherits the
+    # model's, which the same override patches; adding a partial stub here
+    # would hide the rest. (behavior merges per-key.)
+    if field in {"pricing", "capabilities"}:
+        return field in provider_model or path == field
+    return True
 
 
 def _same_name(model_id: str, model_key: str | None) -> bool:
@@ -178,9 +214,13 @@ def _patches_model(path: str) -> bool:
     return path.split(".", 1)[0] not in PROVIDER_ONLY_FIELDS
 
 
-def _touches_pricing(entry: Mapping[str, Any]) -> bool:
+def _touches_root_field(entry: Mapping[str, Any], root: str) -> bool:
     paths = [*entry.get("set", {}), *entry.get("unset", [])]
-    return any(path.split(".", 1)[0] == "pricing" for path in paths)
+    return any(path.split(".", 1)[0] == root for path in paths)
+
+
+def _touches_pricing(entry: Mapping[str, Any]) -> bool:
+    return _touches_root_field(entry, "pricing")
 
 
 def _set_path(record: dict[str, Any], path: str, value: Any) -> None:
