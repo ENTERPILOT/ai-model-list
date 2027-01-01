@@ -32,6 +32,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from pipeline.normalize import (
     KNOWN_MODES,
     SUPPORTED_MODALITIES,
+    SUPPORTED_OUTPUT_MODALITIES,
     _maybe_url,
     extract_official_catalog_fields,
     infer_owned_by,
@@ -265,8 +266,9 @@ def _catalog_fields(
 def _clean_modalities(value: Any) -> dict[str, list[str]] | None:
     if not isinstance(value, Mapping):
         return None
+    allowed_by_dir = {"input": SUPPORTED_MODALITIES, "output": SUPPORTED_OUTPUT_MODALITIES}
     cleaned = {
-        direction: [item for item in value.get(direction) or [] if item in SUPPORTED_MODALITIES]
+        direction: [item for item in value.get(direction) or [] if item in allowed_by_dir[direction]]
         for direction in ("input", "output")
     }
     cleaned = {direction: items for direction, items in cleaned.items() if items}

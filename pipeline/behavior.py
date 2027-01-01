@@ -21,7 +21,7 @@ FAMILY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^dall-e(?:[-.]|$)"), "dall-e"),
     (re.compile(r"^whisper(?:[-.]|$)"), "whisper"),
     (re.compile(r"^o[134](?:[-.]|$)"), "o-series"),
-    (re.compile(r"^(?:chatgpt|gpt)(?:[-.]|$)"), "gpt"),
+    (re.compile(r"^(?:chatgpt|gpt(?!(?:[-.\s](?:j(?:t)?(?:[-.\s]|$)|neo))))(?:[-.]|$)"), "gpt"),
     (re.compile(r"^gemini(?:[-.]|$)"), "gemini"),
     (re.compile(r"^gemma(?:[-.\d]|$)"), "gemma"),
     (re.compile(r"^imagen(?:[-.]|$)"), "imagen"),
@@ -303,12 +303,15 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
                 out["thinking_mode"] = "unsupported"
         elif "gemini-2.5" in vn:
             out["thinking_style"] = "budget"
-            out["default_reasoning_effort"] = "medium"
-            if vn.startswith("gemini-2.5-pro"):
+            if vn == "gemini-2.5-flash-lite" or vn.startswith("gemini-2.5-flash-lite-"):
+                out["thinking_mode"] = "on_demand"
+            elif vn.startswith("gemini-2.5-pro"):
                 out["thinking_mode"] = "always_on"
+                out["default_reasoning_effort"] = "medium"
                 out["min_thinking_budget"] = 128
             else:
                 out["thinking_mode"] = "default_on"
+                out["default_reasoning_effort"] = "medium"
         elif vn.endswith("-latest") or (gen is not None and gen[0] >= 3):
             out["thinking_mode"] = "always_on"
             out["thinking_style"] = "level"
@@ -386,8 +389,6 @@ def infer_model_behavior(model_key: str, model: dict[str, Any]) -> dict[str, Any
         if vn in _MINIMAX_REASONING_MODELS:
             out["thinking_mode"] = "default_on"
             out["thinking_style"] = "split"
-        elif not has_reasoning:
-            out["thinking_mode"] = "unsupported"
 
     elif family == "llama":
         if "r1-distill" in vn:
@@ -490,3 +491,91 @@ def apply_family_and_behavior_rules(registry: dict[str, Any]) -> None:
                 pm["behavior"] = pm_behavior
         if pm_key == "opencode_zen/qwen3.7-max" and not pm.get("endpoints"):
             pm["endpoints"] = ["/v1/messages"]
+
+
+def reconcile_behavior_after_overrides(
+    registry: dict[str, Any],
+    overrides: list[dict[str, Any]],
+) -> None:
+    """Re-sync behavior when overrides altered modes/capabilities while honoring unset behavior keys."""
+    models = registry.get("models", {})
+    provider_models = registry.get("provider_models", {})
+
+    unset_model_behavior_keys: dict[str, set[str]] = {}
+    unset_pm_behavior_keys: dict[str, set[str]] = {}
+    touched_models: set[str] = set()
+
+    for entry in overrides:
+        pm_key = entry.get("key", "")
+        scope = entry.get("scope", "auto")
+        pm = provider_models.get(pm_key)
+        if not isinstance(pm, dict):
+            continue
+        model_key = pm.get("model_ref", "")
+        set_paths = set((entry.get("set") or {}).keys())
+        unset_paths = set(entry.get("unset") or [])
+        all_paths = set_paths | unset_paths
+        if any(
+            p in {"modes", "family", "capabilities"}
+            or p.startswith("capabilities.")
+            for p in all_paths
+        ):
+            touched_models.add(model_key)
+        for p in unset_paths:
+            if p == "behavior":
+                if scope != "provider":
+                    unset_model_behavior_keys.setdefault(model_key, set()).add("*")
+                if scope != "model":
+                    unset_pm_behavior_keys.setdefault(pm_key, set()).add("*")
+            elif p.startswith("behavior."):
+                subkey = p.split(".", 1)[1]
+                if scope != "provider":
+                    unset_model_behavior_keys.setdefault(model_key, set()).add(subkey)
+                if scope != "model":
+                    unset_pm_behavior_keys.setdefault(pm_key, set()).add(subkey)
+
+    for model_key, model in models.items():
+        modes = set(model.get("modes") or [])
+        if not (TEXT_MODES & modes):
+            model.pop("behavior", None)
+            continue
+        if model_key not in touched_models:
+            continue
+        if not model.get("family"):
+            family = infer_family(model_key)
+            if family is not None:
+                model["family"] = family
+        unset_keys = unset_model_behavior_keys.get(model_key, set())
+        if "*" in unset_keys:
+            continue
+        inferred = infer_model_behavior(model_key, model) or {}
+        for k in unset_keys:
+            inferred.pop(k, None)
+        if inferred:
+            existing = model.get("behavior")
+            if isinstance(existing, dict):
+                model["behavior"] = {**inferred, **existing}
+            else:
+                model["behavior"] = inferred
+
+    for pm_key, pm in provider_models.items():
+        model_key = pm.get("model_ref", "")
+        model = models.get(model_key, {})
+        modes = set(model.get("modes") or [])
+        if not (TEXT_MODES & modes):
+            pm.pop("behavior", None)
+            continue
+        if model_key not in touched_models:
+            continue
+        unset_keys = unset_pm_behavior_keys.get(pm_key, set())
+        if "*" in unset_keys:
+            continue
+        pm_inferred = infer_provider_model_behavior(pm_key, model_key, model) or {}
+        for k in unset_keys:
+            pm_inferred.pop(k, None)
+        if pm_inferred:
+            existing = pm.get("behavior")
+            if isinstance(existing, dict):
+                pm["behavior"] = {**pm_inferred, **existing}
+            else:
+                pm["behavior"] = pm_inferred

@@ -144,7 +144,7 @@ MODE_MODALITY_HINTS = {
 }
 OWNER_BY_MODEL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^claude"), "anthropic"),
-    (re.compile(r"^(?:chatgpt|codex|curie|babbage|ada|davinci|dall-e|gpt(?:[-.]|$)|o[134](?:[-.]|$)|text-embedding-(?:3|ada)|text-moderation|sora)"), "openai"),
+    (re.compile(r"^(?:chatgpt|codex|curie|babbage|ada|davinci|dall-e|gpt(?!(?:[-.\s](?:j(?:t)?(?:[-.\s]|$)|neo)))(?:[-.\s]|$)|o[134](?:[-.\s]|$)|text-embedding-(?:3|ada)|text-moderation|sora)"), "openai"),
     (re.compile(r"^(?:gemini|gemma|imagen|veo|chirp|multimodalembedding)"), "gemini"),
     (re.compile(r"^grok"), "xai"),
     (re.compile(r"^deepseek"), "deepseek"),

@@ -1,8 +1,14 @@
 import json
 from pathlib import Path
 
-from pipeline.behavior import apply_family_and_behavior_rules, infer_family, infer_model_behavior
+from pipeline.behavior import (
+    apply_family_and_behavior_rules,
+    infer_family,
+    infer_model_behavior,
+    reconcile_behavior_after_overrides,
+)
 from pipeline.consistency import apply_consistency_rules
+from pipeline.curated_catalogs import _clean_modalities
 from pipeline.normalize import infer_owned_by
 from pipeline.overrides import apply_overrides
 from pipeline.render import render_runtime_registry
@@ -225,3 +231,43 @@ def test_consistency_and_dotted_overrides_preserve_provider_capabilities_and_beh
     assert registry["provider_models"]["azure/gpt-4o-audio"]["capabilities"]["audio_input"] is True
     assert registry["provider_models"]["azure/gpt-4o-audio"]["capabilities"]["reasoning"] is True
     assert registry["provider_models"]["azure/gpt-4o-audio"]["behavior"] == {"max_stop_sequences": 5}
+
+
+def test_round3_review_edge_cases() -> None:
+    # 1. Third-party GPT-JT / GPT-Neo models are not assigned to OpenAI or family 'gpt'.
+    assert infer_owned_by("gpt-jt-moderation-6b", "GPT-JT Moderation 6B") is None
+    assert infer_family("gpt-jt-moderation-6b") is None
+
+    # 2. Gemini 2.5 Flash-Lite has thinking disabled by default (on_demand).
+    fl = infer_model_behavior("gemini-2.5-flash-lite", {"modes": ["chat"]})
+    assert fl is not None and fl["thinking_mode"] == "on_demand" and "default_reasoning_effort" not in fl
+
+    # 3. Missing reasoning capability on unlisted MiniMax models does not stamp unsupported.
+    assert infer_model_behavior("minimax-m1", {"modes": ["chat"]}) is None
+
+    # 4. Curated catalog cleaner strips PDF from output modalities.
+    assert _clean_modalities({"input": ["text", "pdf"], "output": ["text", "pdf"]}) == {
+        "input": ["text", "pdf"],
+        "output": ["text"],
+    }
+
+    # 5. Override unset on inferred behavior key stays removed after reconciliation.
+    reg = {
+        "providers": {"openai": {"display_name": "OpenAI"}},
+        "models": {"gpt-5.5": {"display_name": "GPT-5.5", "modes": ["chat"]}},
+        "provider_models": {"openai/gpt-5.5": {"model_ref": "gpt-5.5", "enabled": True}},
+    }
+    overrides = [
+        {
+            "key": "openai/gpt-5.5",
+            "scope": "model",
+            "unset": ["behavior.sampling"],
+            "source_url": "https://developers.openai.com",
+            "verified_at": "2026-12-31",
+        }
+    ]
+    apply_family_and_behavior_rules(reg)
+    res = apply_overrides(reg, overrides)
+    reconcile_behavior_after_overrides(reg, overrides)
+    assert res == [{"key": "openai/gpt-5.5", "status": "applied"}]
+    assert "sampling" not in reg["models"]["gpt-5.5"]["behavior"]

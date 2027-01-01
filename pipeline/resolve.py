@@ -71,7 +71,6 @@ PROVIDER_MODEL_FIELD_NAMES = {
     "pricing",
     "context_window",
     "max_output_tokens",
-    "capabilities",
     "behavior",
     "rate_limits",
     "endpoints",
